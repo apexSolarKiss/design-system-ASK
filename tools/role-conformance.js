@@ -816,7 +816,13 @@
      hides that way names nothing, punctuation left around them included. It
      proves that a record names an object, an actor and a scope, not that
      they are the right ones or that its letters form a name, that a
-     condition it omits is immaterial, or that the decision was made. It
+     condition it omits is immaterial, or that the decision was made. Its
+     inert rule binds every .review-record, a node in a static figure
+     included. An inspectable decision node in an interactive diagram that
+     admits Review State (review-semantics.md v0.5) is the diagram's own
+     selectable mark, never a .review-record, so C18 does not judge it; the
+     panel the diagram's inspector shows for its record is one, judged as any
+     panel. It
      compares a node's fill with --review-<role> and its words with
      --review-<role>-ink, and a panel's edge, its bloom's color and its
      outcome label's border with --review-<role>, as each resolves at the
