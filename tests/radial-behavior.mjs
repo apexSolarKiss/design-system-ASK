@@ -67,7 +67,10 @@
         the legend slot or a wrapper of it is closed to every reader, and open where a disclosure
         folds it; and Evidence State's keyed legend, on the step-free-access shell, swept the same
         way, its six word rows with their meanings and its three declarations each readable, and its
-        mount refused in its own words where a wrapper hides the slot
+        mount refused in its own words where a wrapper hides the slot; and Review State's keyed
+        legend, on the works-plan shell, swept the same way, its five word rows and its subject each
+        readable, kept open over the pill a decided selection opens, and its mount refused in its own
+        words where a wrapper hides the slot, or where the shell lists the export module
      X  controls: the isolation, teardown, reach, relation, chrome-collision, press-focus,
         keyed-legend, restored-legend and open-key checks each fail for their intended reason
 
@@ -1300,10 +1303,11 @@ async function run() {
       }
 
       /* C20: the shells themselves, opened directly as generated: the reference specimen, the synthetic
-         composition, the facilities composition and the step-free-access composition, each with the
-         complete module stack */
+         composition, the facilities composition, the step-free-access composition and the works-plan
+         composition, each with the complete module stack it lists (the works plan's has no export) */
       for (const [label, file] of [['the reference shell', 'diagram-interactive-radial.html'], ['the synthetic shell', 'diagram-interactive-radial.neutral.html'],
-                                   ['the facilities shell', 'diagram-interactive-radial.facilities.html'], ['the step-free-access shell', 'diagram-interactive-radial.access.html']]) {
+                                   ['the facilities shell', 'diagram-interactive-radial.facilities.html'], ['the step-free-access shell', 'diagram-interactive-radial.access.html'],
+                                   ['the works-plan shell', 'diagram-interactive-radial.review.html']]) {
         const sh = await open(b, `${base}/patterns/_preview/${file}`, { width: 1600, height: 1000, ready: false });
         await sh.ev(`document.fonts.ready.then(() => new Promise((r) => setTimeout(r, 200)))`);
         const shellAt = async (w, h) => { await sh.size(w, h); await sh.frames(); await sh.ev('new Promise((r) => setTimeout(r, 120))');
@@ -1468,6 +1472,48 @@ async function run() {
         check('C37 the step-free-access shell\'s legend slot in a hidden wrapper: the mount is refused KEY_REQUIRED in Evidence State\'s words, the host left as it was',
           door.code === 'KEY_REQUIRED' && door.msg === 'radial mount KEY_REQUIRED: an Evidence State instance is drawn keyed only: its legend must be open to every reader, and a wrapper of its legend slot carries hidden' && door.same, J(door));
         check('C38 no uncaught error on the step-free-access shell through the sweep', kp.errors.length === 0, kp.errors.join(' | '));
+        await kp.close();
+      }
+      /* C39-C43: Review State's keyed legend, on the works-plan shell, swept as C34-C36 sweep the step-free-access shell: its five
+         word rows and its subject each scrolled whole into the panel and the canvas, on top; withdrawn with every other trigger where
+         the canvas gives no 72px; kept open over the pill a decided selection opens. A wrapper that hides its slot refuses the mount in
+         the system's own words, and so does the shell's module list with the export added, its module loaded for the attempt */
+      const REV = 'diagram-interactive-radial.review.html';
+      {
+        const kp = await open(b, `${base}/patterns/_preview/${REV}`, { width: 1600, height: 1000, ready: false });
+        await kp.ev(`document.fonts.ready.then(() => new Promise((r) => setTimeout(r, 200)))`);
+        await kp.ev(KL); await settleC(kp);
+        const k = await keyedSweep(kp, J(['Proposed', 'Correction requested', 'Open question', 'Accepted', 'Declined', 'Subject']),
+          `RADIAL_MAP.layout.nodes.find((n) => n.kind === 'leaf' && n.state === 'correction-requested').id`);
+        measures.reviewLegend = k.table;
+        check('C39 the works-plan shell, keyed, at 1024x768, 390x844, 393x666, 844x390 and 568x320: the legend\'s trigger is offered, a real press opens the legend, and each of its five word rows and its subject scrolls whole into the panel and the canvas, on top',
+          k.c27.ok, J(k.c27.fails).slice(0, 400));
+        check('C40 the works-plan shell at 520x190 and 320x170, with nothing selected and with a selection: every trigger is withdrawn, the trigger row hidden and nothing open',
+          k.c28.ok, J(k.c28.fails).slice(0, 400));
+        check('C41 the works-plan shell at the same compact sizes, with a decided leaf selected: a real press on the legend\'s trigger folds the sheet to its pill and opens the legend, which stays open through the next measure, not set aside, and as readable, where the pill leaves the panels\' own room below 72px at one size at least',
+          k.c29.ok, J({ tight: k.c29.tight, fails: k.c29.fails }).slice(0, 400));
+        /* its slot wrapped in a hidden element, then the shell's own modules with the export added: each mount is refused in Review
+           State's words, the host left as it was */
+        const door = await kp.ev(`(async () => { const host = document.querySelector('[data-radial]'), slot = host.querySelector('[data-radial-slot="legend"]');
+          /* the shell loads no export module: it is loaded here, so a list naming it reaches the refusal */
+          await new Promise((res, rej) => { const s = document.createElement('script'); s.src = '../diagram-interactive-radial/diagrams-radial-export.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+          RADIAL_MAP.destroy(); window.RADIAL_MAP = null;
+          const S = window.RADIAL_REVIEW, N = window.RADIAL_NEUTRAL, mods = N.modules.filter((m) => m !== 'export'), out = {};
+          const attempt = (adapter, modules) => { const before = host.outerHTML;
+            try { DIAGRAM_RADIAL.mount({ host, data: S.data, adapter, modules }).destroy(); return { code: 'mounted' }; }
+            catch (e) { return { code: e.code, msg: e.message, same: host.outerHTML === before }; } };
+          const w = document.createElement('div'); w.setAttribute('hidden', ''); slot.parentNode.insertBefore(w, slot); w.appendChild(slot);
+          out.hidden = attempt(N.adapterFor(S.data, S.adapter), mods);
+          w.parentNode.insertBefore(slot, w); w.remove();
+          const a = N.adapterFor(S.data, S.adapter); a.export = { filenameBase: 'radial-review', profiles: { page: true } };
+          out.exported = attempt(a, N.modules);
+          out.control = attempt(N.adapterFor(S.data, S.adapter), mods);
+          window.RADIAL_MAP = DIAGRAM_RADIAL.mount({ host, data: S.data, adapter: N.adapterFor(S.data, S.adapter), modules: mods });
+          return out; })()`);
+        check('C42 the works-plan shell\'s legend slot in a hidden wrapper is refused KEY_REQUIRED, and its modules with the export added RECORD_WHOLE, each in Review State\'s words and leaving the host as it was; as published it mounts',
+          door.hidden.code === 'KEY_REQUIRED' && door.hidden.msg === 'radial mount KEY_REQUIRED: a Review State instance is drawn keyed only: its legend must be open to every reader, and a wrapper of its legend slot carries hidden' && door.hidden.same &&
+          door.exported.code === 'RECORD_WHOLE' && /^radial mount RECORD_WHOLE: a Review State instance exports no image: /.test(door.exported.msg) && door.exported.same && door.control.code === 'mounted', J(door));
+        check('C43 no uncaught error on the works-plan shell through the sweep', kp.errors.length === 0, kp.errors.join(' | '));
         await kp.close();
       }
       /* C32-C33: the key is open to every reader, or the mount is refused. The same shell, its legend slot

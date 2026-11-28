@@ -5,7 +5,7 @@
      node tests/fill-paint-engines.mjs --out DIR    and keep results.json in DIR
 
    It serves this repository read-only on 127.0.0.1 and opens the spine's and the radial's gallery previews,
-   and the radial's synthetic composition, its visitor-facilities composition and its step-free-access composition, in headless Chrome (Node
+   and the radial's synthetic composition, its visitor-facilities composition, its step-free-access composition and its works-plan composition, in headless Chrome (Node
    22+, Chrome at $CHROME or the default locations; no npm dependency), in the light and the dark scheme.
    Hover is a real pointer and keyboard focus real keys; selection, zoom and Fit go through the page's own
    API, or a dispatched click on a node or a zoom button.
@@ -46,6 +46,11 @@
    transparent inside at full opacity, never the wash, and a dashed lavender-gray edge, at the Fit, zoomed in and in
    the page plate; an unrecorded leaf, a container and the root keep the 15% wash of var(--fg-1); with every Spectral
    State and Criterion Assessment role token held at a sentinel, no evidence mark moves.
+   Review State, on the works-plan composition: a leaf with a recorded decision is filled at 100% of its outcome's
+   var(--review-<role>), Correction requested of var(--review-proposed), by that reference, a wordless shape; a leaf with
+   none, a container and the root keep the 15% wash of var(--fg-1); the inspector's decision panel for a decision of
+   each outcome draws its perimeter and its outcome label's border in that value and takes no fill; with every other
+   system's role tokens held at a sentinel, no decision mark moves.
 
    The negative controls turn the fill paint's stylesheet off and require the paint check to fail, and paint the
    structural state its former yellow and require the state and ink maps, not the binding checks, to fail; on the
@@ -53,7 +58,8 @@
    the sentinel check to fail, plant caution as an alias of favorable and require the favorable check to fail,
    and turn criterion-assessment.css off and require the paint check to fail; on the step-free-access composition they
    plant not yet testable filled, washed and solid-stroked, supported as an alias of earned, and evidence-state.css off,
-   and require the paint check to fail for each reason. */
+   and require the paint check to fail for each reason; on the works-plan composition they plant accepted as an alias of
+   earned, a word in a decision node, and review-semantics.css off, and require the paint check to fail for each reason. */
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -470,6 +476,40 @@ const EVIDENCE_DASH = `(function(){var M=window.RADIAL_MAP,k=M.view().k,out={k:k
   var g=document.getElementById(M.id+'-n'+i);if(!g)return;var c=getComputedStyle(g.querySelector('.radial-mark'));out.n++;out.dash=c.strokeDasharray;
   if(c.fill!=='rgba(0, 0, 0, 0)'||c.strokeDasharray==='none')out.bad.push([n.id,c.fill,c.strokeDasharray]);});out.screen=out.dash&&out.dash!=='none'?parseFloat(out.dash)*k:0;return out;})()`;
 
+/* the works-plan composition, under Review State. A leaf with a recorded decision at 100% of its outcome's value, by reference:
+   its --st and its fill paint's color are var(--review-<paint role>), Correction requested var(--review-proposed), never a --state-*,
+   --assessment-* or --evidence-* token; its chip a hole; the node a wordless shape, with no text in it. Every leaf with none, container
+   and the root keeps the 15% wash of var(--fg-1). */
+const RV_PAINT_ROLE = { proposed: 'proposed', 'correction-requested': 'proposed', open: 'open', accepted: 'accepted', declined: 'declined' };
+/* the review map, as values, never read from the owner: the emphasis magenta and cyan, the foundation's green and red, bound directly
+   (review-semantics.css v0.4), one value in both themes */
+const REVIEW_FILL = { proposed: 'rgb(255, 0, 255)', 'correction-requested': 'rgb(255, 0, 255)', open: 'rgb(0, 190, 255)', accepted: 'rgb(56, 250, 56)', declined: 'rgb(250, 56, 56)' };
+const REVIEW_COUNTS = [['accepted', 114], ['correction-requested', 20], ['declined', 12], ['open', 18], ['proposed', 27]];
+const REVIEW_PAINT = `(function(){${RESOLVE}var M=window.RADIAL_MAP,P=${JSON.stringify(RV_PAINT_ROLE)},V=${JSON.stringify(REVIEW_FILL)},out={filled:{},wash:{},bad:[]},fg=res('var(--fg-1)');
+  M.layout.nodes.forEach(function(n,i){
+  var g=document.getElementById(M.id+'-n'+i);if(!g)return;var m=g.querySelector('.radial-mark'),c=getComputedStyle(m),st=g.style.getPropertyValue('--st'),sf=g.style.getPropertyValue('--surface-fill-color'),chip=g.querySelector('.radial-chip');
+  if(/--state-|--assessment-|--evidence-/.test(st+sf))out.bad.push([n.id,'a foreign token',st,sf]);
+  if(g.querySelector('text')||g.textContent.trim())out.bad.push([n.id,'words',g.textContent.trim().slice(0,20)]);
+  if(n.kind==='leaf'&&P[n.state]){out.filled[n.state]=(out.filled[n.state]||0)+1;var tok='var(--review-'+P[n.state]+')',want=res(tok);
+    if(st!==tok||sf!==tok)out.bad.push([n.id,'reference',st,sf]);
+    if(!m.classList.contains('surface-fill')||m.classList.contains('radial-mark--hollow')||c.fill!==want||c.stroke!==want||c.fillOpacity!=='1')out.bad.push([n.id,'fill',c.fill,want,c.fillOpacity]);
+    if(c.fill!==V[n.state])out.bad.push([n.id,'review map',n.state,c.fill]);
+    if(chip){var mk=m.getAttribute('mask'),el=mk&&document.getElementById(mk.slice(5,-1));if(!el||!el.querySelector('circle[style*="#000"]')||getComputedStyle(chip).fill!=='none')out.bad.push([n.id,'chip hole']);}}
+  else{var w=n.kind==='leaf'?n.state:n.kind;out.wash[w]=(out.wash[w]||0)+1;
+    if(st!=='var(--fg-1)'||sf!==''||m.classList.contains('surface-fill')||m.classList.contains('radial-mark--hollow')||c.fill!==fg||c.stroke!==fg||c.fillOpacity!=='0.15')out.bad.push([n.id,'wash',st,c.fill,c.fillOpacity]);}});
+  return out;})()`;
+const reviewPaintOk = (o) => o.bad.length === 0 && JSON.stringify(Object.entries(o.filled).sort()) === JSON.stringify(REVIEW_COUNTS) &&
+  o.wash.none === 29 && o.wash.container === 28 && o.wash.root === 1 && Object.keys(o.wash).length === 3;
+/* the record a decision mark opens: for a leaf of each outcome selected, the inspector's decision panel draws its perimeter and its
+   outcome label's border in that outcome's value, by the record's own binding, and takes no fill: the node is filled, its record is a
+   panel on the shared neutral material */
+const REVIEW_RECORDS = `(async function(){${RESOLVE}var M=window.RADIAL_MAP,P=${JSON.stringify(RV_PAINT_ROLE)},V=${JSON.stringify(REVIEW_FILL)},out=[];
+  for(var o in P){var n=M.layout.nodes.find(function(x){return x.kind==='leaf'&&x.state===o;});M.select(n.id);await new Promise(function(r){requestAnimationFrame(function(){requestAnimationFrame(r);});});
+    var p=document.querySelector('[data-radial-slot="inspector"] .review-record'),l=p&&p.querySelector('.review-record-outcome'),c=p&&getComputedStyle(p),lc=l&&getComputedStyle(l);
+    out.push([o,!!p&&p.getAttribute('data-review')===P[o]&&c.borderTopColor===V[o]&&c.borderLeftColor===V[o]&&lc.borderTopColor===V[o]&&c.backgroundColor!==V[o]&&!p.classList.contains('surface-fill'),
+      p?p.getAttribute('data-review'):null,c?c.borderTopColor:null,lc?lc.borderTopColor:null,c?c.backgroundColor:null]);}
+  M.select(null);return out;})()`;
+
 /* ----------------------------------------------------------------- run -- */
 const { srv, base } = await serve(ROOT);
 const b = await launch();
@@ -477,6 +517,7 @@ const SP = `${base}/patterns/_preview/diagram-interactive-spine.html`, RP = `${b
 const RN = `${base}/patterns/_preview/diagram-interactive-radial.neutral.html`, AF = `${base}/tests/radial-arrows-fixture.html`;
 const RC = `${base}/patterns/_preview/diagram-interactive-radial.facilities.html`;
 const RE = `${base}/patterns/_preview/diagram-interactive-radial.access.html`;
+const RW = `${base}/patterns/_preview/diagram-interactive-radial.review.html`;
 const errors = [];
 try {
   for (const scheme of ['light', 'dark']) {
@@ -747,6 +788,38 @@ try {
     const nSheet = await p.evaluate(EVIDENCE_PAINT);
     check(`${S}N10`, `control, ${scheme}: with evidence-state.css off, V1 fails, every filled mark off the evidence map and every not-yet-testable edge off lavender-gray`,
       !evidencePaintOk(nSheet) && badBy(nSheet, 'evidence map') === 183 && badBy(nSheet, 'hollow edge') === 21, { failures: nSheet.bad.length, offMap: badBy(nSheet, 'evidence map'), edge: badBy(nSheet, 'hollow edge') });
+    errors.push(...p.errors); await p.close();
+
+    /* ---- radial, the works-plan composition: the same specimen under Review State ---- */
+    p = await page(b, RW, scheme);
+    const wp = await p.evaluate(REVIEW_PAINT);
+    check(`${S}W1`, `works-plan radial, ${scheme}: every leaf with a recorded decision at 100% of var(--review-<role>), Correction requested of var(--review-proposed), by that reference and never a --state-*, --assessment-* or --evidence-* one, at the review map's value, its chip a hole, the node a wordless shape; every leaf with none, container and the root at the 15% wash of var(--fg-1)`,
+      reviewPaintOk(wp), { filled: wp.filled, wash: wp.wash, bad: wp.bad.slice(0, 5) });
+    const wh = await p.evaluate(RADIAL_HOLES), wr = await p.evaluate(REVIEW_RECORDS);
+    check(`${S}W2`, `works-plan radial, ${scheme}: its filled rings are holed at their chips' geometry; a decision mark of each outcome selected, the inspector's decision panel draws its perimeter and its outcome label's border in that outcome's value, data-review its paint role, and takes no fill`,
+      wh.holes > 0 && wh.bad.length === 0 && wr.length === 5 && wr.every((x) => x[1]), { holes: wh.holes, bad: wh.bad.slice(0, 3), records: wr.filter((x) => !x[1]).slice(0, 3) });
+    /* aliasing: every Spectral State, Criterion Assessment and Evidence State role token held at a sentinel moves no decision mark */
+    const EV_SENTINEL = ':root{' + ['supported', 'partially-supported', 'weakened', 'contradicted', 'unresolved', 'not-yet-testable'].map((r) => `--evidence-${r}:rgb(1,2,3) !important`).join(';') + '}';
+    await p.evaluate(OVERRIDE(STATE_SENTINEL + EV_SENTINEL + ':root{--assessment-favorable:rgb(1,2,3) !important;--assessment-caution:rgb(1,2,3) !important;--assessment-adverse:rgb(1,2,3) !important}'));
+    const wheld = await p.evaluate(REVIEW_PAINT);
+    await p.evaluate(NO_OVERRIDE);
+    check(`${S}W3`, `works-plan radial, ${scheme}: with every --state-*, --assessment-* and --evidence-* role token at rgb(1,2,3), W1 still holds: no decision mark reads another system's token`,
+      reviewPaintOk(wheld), { bad: wheld.bad.slice(0, 3) });
+    /* the negative controls: accepted aliased to earned; a word planted in a decision node; the Review State stylesheet off. Each fails W1 for its reason */
+    const rvControl = async (css) => { await p.evaluate(OVERRIDE(css)); const o = await p.evaluate(REVIEW_PAINT); await p.evaluate(NO_OVERRIDE); return o; };
+    const wAlias = await rvControl(':root{--review-accepted:var(--state-earned) !important}' + STATE_SENTINEL);
+    check(`${S}N11`, `control, ${scheme}: with accepted planted as an alias of --state-earned, W3's reading fails on exactly the 114 accepted marks, off the review map`,
+      !reviewPaintOk(wAlias) && badBy(wAlias, 'review map') === 114 && wAlias.bad.every((x) => x[2] === 'accepted' || x[1] === 'fill'), { bad: wAlias.bad.length, first: wAlias.bad[0] });
+    const wWord = await p.evaluate(`(function(){var M=window.RADIAL_MAP,i=M.layout.nodes.findIndex(function(n){return n.kind==='leaf'&&n.state==='accepted';}),g=document.getElementById(M.id+'-n'+i);
+      var t=document.createElementNS('http://www.w3.org/2000/svg','text');t.setAttribute('data-test-plant','');t.textContent='Accepted';g.appendChild(t);return 1;})()`);
+    const wWorded = await p.evaluate(REVIEW_PAINT);
+    await p.evaluate(`[].forEach.call(document.querySelectorAll('[data-test-plant]'),function(t){t.remove();})`);
+    check(`${S}N12`, `control, ${scheme}: with a word planted in one decision node, W1 fails on that node's words, and on nothing else`,
+      wWord === 1 && !reviewPaintOk(wWorded) && badBy(wWorded, 'words') === 1 && wWorded.bad.length === 1, { bad: wWorded.bad });
+    await p.evaluate(`[].forEach.call(document.styleSheets,function(s){if(s.href&&/review-semantics\\.css$/.test(s.href))s.disabled=true;})`);
+    const wSheet = await p.evaluate(REVIEW_PAINT);
+    check(`${S}N13`, `control, ${scheme}: with review-semantics.css off, W1 fails, every decision mark off the review map`,
+      !reviewPaintOk(wSheet) && badBy(wSheet, 'review map') === 191, { failures: wSheet.bad.length, offMap: badBy(wSheet, 'review map') });
     errors.push(...p.errors); await p.close();
 
     /* ---- radial, the arrow fixture: short relations, a filled triangle, overlapping filled marks ---- */

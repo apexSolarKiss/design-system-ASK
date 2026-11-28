@@ -70,6 +70,12 @@
         only, and No evidence recorded for an unrecorded leaf); the keyed mount refused without the legend
         module or a resolving role token; the strict swatch facet and the muted-only tone; the page plate
         with its key and its hollow marks, and the diagram plate refused
+     V  Review State, on the works-plan composition: the key (the five owner words, Correction requested on Proposed's magenta, the
+        system's name, its subject and the owner note); the announcements naming the recorded decision, never an act; the chooser; the
+        review facet; the inspector's decision panel (headed by the node, the separate surface with its perimeter, its outcome label,
+        its object, actor, scope and any condition, and no control), No decision recorded for a leaf with none; selection that changes
+        no record; C18 on the panel on the published shell; the keyed mount refused without the legend or a resolving role token; a
+        whole record (the export module and an unlisted inspector refused); the strict swatch facet and the muted-only tone
      X  controls: a planted fault in a copy of a module fails the check written for it, or, for a
         public expression, in a copy loaded into that page and remounted */
 import { spawn } from 'node:child_process';
@@ -1329,6 +1335,201 @@ window.C = (function () {
                  d.refuseDiagram.code === 'HOOK_MISSING' && d.refuseDiagram.msg === 'radial mount HOOK_MISSING: export.profiles.diagram is refused: an Evidence State instance exports the page plate with its key' && d.refuseDiagram.same &&
                  d.refuseOff.code === 'HOOK_MISSING' && d.refuseOff.msg === 'radial mount HOOK_MISSING: export.profiles.page.legend cannot be off: an Evidence State instance exports its key' && d.refuseOff.same,
              d }; };
+  /* ---- V: Review State, on the works-plan composition ---- */
+  const RV = ['proposed', 'correction-requested', 'open', 'accepted', 'declined'];
+  const RV_WORDS = ['Proposed', 'Correction requested', 'Open question', 'Accepted', 'Declined'];
+  const RV_PAINT = { 'proposed': 'proposed', 'correction-requested': 'proposed', 'open': 'open', 'accepted': 'accepted', 'declined': 'declined' };
+  const RV_NOTE = 'A gray mark has no decision recorded. Selecting a mark opens its record; it changes nothing.';
+  const RV_LABELS = { object: 'Object', actor: 'Actor', scope: 'Scope', condition: 'Condition' };
+  /* every module but the export, which a Review State instance never lists */
+  const rvMods = () => FX.ALL.filter((x) => x !== 'export');
+  const rvPaint = (role) => RV.indexOf(role) >= 0 ? 'var(--review-' + RV_PAINT[role] + ')' : 'var(--fg-1)';
+  const rvWord = (role) => RV.indexOf(role) >= 0 ? RV_WORDS[RV.indexOf(role)] : null;
+  const rvFresh = (o) => fresh('review', Object.assign({ modules: rvMods() }, o || {}));
+  const rvLeaf = (m, role) => m.layout.nodes.find((n) => n.kind === 'leaf' && n.state === role);
+  /* a mount of the works-plan composition that should be refused: its code and words, and whether the host was left as it was */
+  const rvRefused = (o) => { if (FX.inst.D) { try { FX.inst.D.destroy(); } catch (e) {} FX.inst.D = null; } FX.mode('one');
+    const host = FX.host('D'), before = host.outerHTML;
+    try { const m = FX.mount('D', 'review', Object.assign({ modules: rvMods() }, o || {})); let exported = null;
+      const ex = m.service('export'); if (ex) exported = 'export service offered';
+      return { code: 'mounted', exported }; }
+    catch (e) { return { code: e.code, msg: e.message, same: host.outerHTML === before }; }
+    finally { if (FX.inst.D) { FX.inst.D.destroy(); FX.inst.D = null; } } };
+  /* the record panel the inspector shows, read as data: its head, its classes, its role, its outcome label, its fields, and
+     anything in it or around it that would make it a control */
+  const rvPanel = () => { const box = q('#D .radial-insp-record'), p = box && box.querySelector('.review-record');
+    if (!p) return null;
+    const lab = p.firstElementChild, cs = getComputedStyle(p);
+    return { head: [(box.querySelector('.radial-insp-record-name') || {}).textContent, (box.querySelector('.radial-insp-record-id') || {}).textContent],
+             headFirst: box.firstElementChild === box.querySelector('.radial-insp-record-head'),
+             cls: ['surface-separate', 'surface-material-page', 'surface-attach-free', 'surface-elevation-flush', 'surface-perimeter'].every((k) => p.classList.contains(k)) && !p.classList.contains('surface-fill'),
+             review: p.getAttribute('data-review'), presentation: p.getAttribute('data-record-presentation'),
+             label: lab && lab.matches('.review-record-outcome.doc-label.surface-bordered-label') ? lab.textContent : null,
+             fields: qa('[data-record-field]', p).map((f) => [f.getAttribute('data-record-field'), f.previousElementSibling ? f.previousElementSibling.textContent : null, f.textContent]),
+             controls: qa('a, button, input, select, textarea, summary, label, [tabindex], [contenteditable], [role], [onclick]', p).length + (p.matches('[tabindex], [role]') ? 1 : 0),
+             host: !!p.parentElement.closest('a, button, summary, label, [role="button"], [role="link"]'),
+             edge: cs.borderTopColor, text: p.textContent }; };
+  /* the key: the color heading, the five owner words on swatches of their own tokens, Correction requested on Proposed's, with no
+     meaning line and no none row; then the system's name, its subject and the owner note */
+  C.rvLegend = async () => { const m = rvFresh(); await frames(); const S = FX.G.REVIEW_SEMANTIC, lg = q('#D [data-radial-slot="legend"]');
+    const kids = Array.from(lg.children).filter((c) => !c.classList.contains('radial-panel-h'));
+    const kind = (c) => c.classList.contains('radial-legend-h') ? c.textContent : c.classList.contains('radial-legend-note') ? 'note'
+      : c.classList.contains('radial-legend-decl') ? 'decl' : c.querySelector('.radial-legend-sw') ? 'word' : 'other';
+    const order = kids.slice(0, 9).map(kind);
+    const words = kids.filter((c) => c.querySelector('.radial-legend-sw')).map((c) => { const sw = c.querySelector('.radial-legend-sw');
+      return { label: c.querySelector('.radial-legend-lbl').textContent, sub: (c.querySelector('.radial-legend-sub') || {}).textContent || null,
+               st: sw.style.getPropertyValue('--st'), draw: drawOf(sw), bg: getComputedStyle(sw).backgroundColor }; });
+    const decl = kids.filter((c) => c.classList.contains('radial-legend-decl')).map((c) => [c.querySelector('.radial-legend-sub').textContent, c.querySelector('.radial-legend-lbl').textContent]);
+    const note = (q('#D .radial-legend-note') || {}).textContent || null, model = m.service('legend').model;
+    const magenta = evResolve('var(--review-proposed)');
+    return { ok: J(words.map((w) => w.label)) === J(RV_WORDS) && words.every((w, i) => w.st === rvPaint(RV[i]) && w.draw === 'fill' && w.sub === null) &&
+                 words[0].bg === magenta && words[1].bg === magenta && words[2].bg !== magenta &&
+                 J(order) === J(['color = decision on the 2027 works plan', 'word', 'word', 'word', 'word', 'word', 'Review State', 'decl', 'note']) &&
+                 J(decl) === J([['Subject', S.subject]]) && note === RV_NOTE && model.system === 'Review State' &&
+                 J(model.declarations) === J([{ field: 'subject', label: 'Subject', value: S.subject }]) && model.note === RV_NOTE,
+             d: { order, words: words.map((w) => ({ label: w.label, st: w.st, draw: w.draw, bg: w.bg })), magenta, decl: decl.map((x) => x[0]), note, system: model.system } }; };
+  /* the default announcements: the start message names the system and its subject; a focus and a selection of a decided leaf, and the
+     inspector's default, end with its recorded decision, and the selection is never announced as an act; a leaf with none carries
+     no decision */
+  C.rvSay = async () => { const m = rvFresh(); await frames(); const S = FX.G.REVIEW_SEMANTIC, stage = q('#D [data-radial-slot="stage"]');
+    const a = rvLeaf(m, 'correction-requested'), u = rvLeaf(m, 'none');
+    const node = (id) => m.layout.nodes.find((n) => n.id === id), root = m.model.root.label;
+    listen(); stage.focus({ preventScroll: true }); const keyboard = stage.matches(':focus-visible'); await frames();
+    m.focus(a.id); m.focus(u.id); m.select(a.id); m.select(u.id); await frames();
+    const said = C.said(), rx = (s) => s.replace(/[.*+?^$()|[\]\\{}]/g, '\\$&'), at = (n) => '^' + rx(n.label) + ', \\d+ of \\d+ in ' + rx(node(n.parent).label);
+    const start = root + '. Arrow keys move between nodes; Enter selects; Escape clears. ' + root + ', the center';
+    const ok = keyboard && said.length === 7 && said[0] === start + '. Color is Review State: ' + S.subject + '.' &&
+      new RegExp(at(a) + ', recorded decision: Correction requested$').test(said[1]) && new RegExp(at(u) + '$').test(said[2]) &&
+      J(said.slice(3)) === J([a.label + ', recorded decision: Correction requested', a.label + ', recorded decision: Correction requested', u.label + ' selected', u.label]) &&
+      !said.some((x) => / selected, /.test(x));
+    stage.blur();
+    return { ok, d: { keyboard, said } }; };
+  /* the chooser: a point where a click offers a Correction requested leaf and a Proposed one, which share a paint and not a word, clear
+     of the panel, and what each item should read */
+  C.rvChooserSetup = async () => { const m = rvFresh(); await frames();
+    const stage = q('#D [data-radial-slot="stage"]'), sr = stage.getBoundingClientRect(), panel = q('#D [data-radial-slot="inspector"]').getBoundingClientRect();
+    const node = (id) => m.layout.nodes.find((n) => n.id === id), decided = (id) => RV.indexOf(node(id).state) >= 0, is = (r) => (id) => node(id).state === r;
+    let at = null;
+    for (const n of m.layout.nodes) { if (n.kind !== 'leaf' || n.state !== 'correction-requested') continue; const p = m.project(n.id);
+      for (const [dx, dy] of [[0, 0], [3, 0], [-3, 0], [0, 3], [0, -3]]) {
+        const x = Math.round(p.x + dx + sr.left), y = Math.round(p.y + dy + sr.top);
+        if (x - sr.left < 40 || y - sr.top < 40 || x > panel.left - 220 || y - sr.top > sr.height - 200) continue;
+        const e = document.elementFromPoint(x, y); if (!e || !stage.contains(e)) continue;
+        const t = m.tap(x - sr.left, y - sr.top, 4);
+        if (t.action === 'choose' && t.shown.some(is('correction-requested')) && t.shown.some(is('proposed'))) { at = { x, y, shown: t.shown }; break; } }
+      if (at) break; }
+    if (!at) return { ok: false, at };
+    const want = at.shown.map((id) => { const n = node(id), par = node(n.parent), w = rvWord(n.state);
+      return { lbl: n.label, sub: (par ? par.label : '') + (par && w ? ' · ' : '') + (w || ''), st: rvPaint(n.state), draw: decided(id) ? 'fill' : 'wash' }; });
+    return { ok: true, at, want }; };
+  C.rvChooserProbe = () => C.evChooserProbe();
+  /* the review facet: the five owner words in the owner's order on swatches of their own tokens, over the whole data, and no option for
+     none; a filter by each bounds the places to its count */
+  C.rvFacets = async () => { const m = rvFresh(); await frames();
+    const f = st().facets.options.find((o) => o.id === 'review'), opts = f ? f.options.map((o) => [o.value, o.label, o.count]) : null;
+    const boxes = qa('#D input[data-radial-facet="review"]'), values = boxes.map((x) => x.value);
+    const shown = boxes.map((x) => { const l = x.closest('label'), sw = l.querySelector('.radial-facet-sw');
+      return [l.querySelector('.radial-facet-lbl').textContent, sw ? sw.style.getPropertyValue('--st') : null, sw ? drawOf(sw) : null]; });
+    const leaves = m.layout.nodes.filter((n) => n.kind === 'leaf'), by = (r) => leaves.filter((n) => n.state === r).length;
+    await choose('review', 'correction-requested'); const one = st().membership.visibleItems;
+    await choose('review', 'proposed'); const two = st().membership.visibleItems;
+    return { ok: J(opts) === J([['proposed', 'Proposed', 27], ['correction-requested', 'Correction requested', 20], ['open', 'Open question', 18], ['accepted', 'Accepted', 114], ['declined', 'Declined', 12]]) &&
+                 J(values) === J(RV) && J(shown) === J(RV.map((r, i) => [RV_WORDS[i], rvPaint(r), 'fill'])) && leaves.length === 220 && by('none') === 29 && one === 20 && two === 47,
+             d: { opts, values, shown, leaves: leaves.length, none: by('none'), one, two } }; };
+  /* the inspector: each outcome's leaf shows its whole record as Review Semantics' decision panel, headed by the node's name and
+     identifier: the separate surface with its perimeter, data-review its paint role (Correction requested proposed), no presentation
+     attribute, its outcome label first with the owner word, then its object, actor, scope and any condition, labeled, each as the data
+     gives it, and nothing that makes it a control; its edge in its role's value; the slot tinted by the role. A leaf with none says
+     No decision recorded, muted, with no panel; a group, the root and a record show none; an adapter whose sections hold no state
+     section still shows the record first */
+  C.rvInspector = async () => { const m = rvFresh(); await frames(); const slot = q('#D [data-radial-slot="inspector"]'), d = {};
+    const raw = (id) => m.model.byId.get(id).review;
+    for (const r of RV) { const n = rvLeaf(m, r); m.select(n.id); await frames(); d[r] = Object.assign({ id: n.id, tint: slot.style.getPropertyValue('--st') }, rvPanel()); d[r].want = raw(n.id); d[r].label0 = n.label; }
+    /* every decided leaf with a condition shows it last */
+    const cond = m.layout.nodes.find((n) => n.kind === 'leaf' && RV.indexOf(n.state) >= 0 && raw(n.id).condition !== undefined);
+    m.select(cond.id); await frames(); d.condition = rvPanel(); d.conditionWant = raw(cond.id);
+    m.select(rvLeaf(m, 'none').id); await frames();
+    const none = q('#D .radial-insp-state--none'), noneMean = none && none.querySelector('.radial-insp-state-mean');
+    d.none = { text: none ? none.textContent : null, color: noneMean ? getComputedStyle(noneMean).color : null, panels: qa('#D .review-record').length, tint: slot.style.getPropertyValue('--st') };
+    m.select(m.layout.nodes.find((n) => n.kind === 'container').id); await frames(); d.container = [qa('#D .review-record').length, qa('#D .radial-insp-state').length];
+    m.select(m.model.root.id); await frames(); d.root = [qa('#D .review-record').length, qa('#D .radial-insp-state').length];
+    m.service('inspector').openRecord('OFFICE-N'); await frames(); d.record = [qa('#D .review-record').length, slot.style.getPropertyValue('--st')];
+    /* the adapter's sections with no state section: the owner draws the record first, after the title */
+    const a = FX.adapterFor('review'), sec = a.inspector.sections; a.inspector.sections = (t, c) => sec(t, c).filter((x) => x.type !== 'state');
+    const m2 = rvFresh({ adapter: a }), n2 = rvLeaf(m2, 'accepted'); m2.select(n2.id); await frames();
+    const title = q('#D .radial-insp-title'); d.noSection = { next: title && title.nextElementSibling ? title.nextElementSibling.className : null, panel: rvPanel() };
+    const fieldsOf = (w) => ['object', 'actor', 'scope', 'condition'].filter((k) => w[k] !== undefined).map((k) => [k, RV_LABELS[k], w[k]]);
+    const okPanel = (x, r) => !!x && x.headFirst && x.cls && x.review === RV_PAINT[r] && x.presentation === null && x.label === RV_WORDS[RV.indexOf(r)] &&
+      J(x.fields) === J(fieldsOf(x.want)) && x.controls === 0 && !x.host && x.edge === evResolve('var(--review-' + RV_PAINT[r] + ')');
+    return { ok: RV.every((r) => okPanel(d[r], r) && J(d[r].head) === J([d[r].label0, d[r].id]) && d[r].tint === rvPaint(r)) &&
+                 !!d.condition && J(d.condition.fields) === J(fieldsOf(d.conditionWant)) && d.condition.fields[3][0] === 'condition' && d.condition.controls === 0 &&
+                 d.none.text === 'No decision recorded' && d.none.color === evResolve('var(--fg-3)') && d.none.panels === 0 && d.none.tint === 'var(--fg-1)' &&
+                 J(d.container) === J([0, 0]) && J(d.root) === J([0, 0]) && J(d.record) === J([0, '']) &&
+                 d.noSection.next === 'radial-insp-record' && !!d.noSection.panel && d.noSection.panel.label === 'Accepted',
+             d: Object.assign({}, d, Object.fromEntries(RV.map((r) => [r, d[r] ? { review: d[r].review, label: d[r].label, fields: d[r].fields.map((f) => f[0]), controls: d[r].controls, host: d[r].host, edge: d[r].edge, tint: d[r].tint, head: d[r].head } : null]))) }; };
+  /* selection reads a record and changes nothing: every leaf selected through the page, a keyboard Enter on the stage, every reference
+     the inspector offers followed, the records opened and closed, every review facet option toggled and the hover preview: the data the
+     page gave the mount is byte-identical afterwards, and each record still shows as the data gives it; the only controls the inspector
+     holds are its way back, its references and its show-all, none of them inside the panel */
+  C.rvUnchanged = async () => { FX.mode('one'); if (FX.inst.D) { try { FX.inst.D.destroy(); } catch (e) {} }
+    const data = FX.DATA.review(), before = J(data), m = FX.mount('D', data, { modules: rvMods() }); await frames();
+    const stage = q('#D [data-radial-slot="stage"]'), leaves = m.layout.nodes.filter((n) => n.kind === 'leaf'), seen = new Set(), stray = [];
+    for (const n of leaves) { m.select(n.id);
+      qa('#D .radial-insp-body button').forEach((b) => { const k = b.className; seen.add(k); if (b.closest('.review-record')) stray.push(k); }); }
+    for (const n of leaves.slice(0, 12)) { m.focus(n.id); stage.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); await frames(); }
+    const withRef = leaves.find((n) => m.model.links.get(n.id)); if (withRef) { m.select(withRef.id); await frames();
+      for (const b of qa('#D .radial-insp-body button.radial-insp-ref')) { b.click(); await frames(); m.select(withRef.id); await frames(); } }
+    m.service('inspector').openRecord('OFFICE-S'); await frames(); esc(); await frames();
+    for (const r of RV) { await choose('review', r); await choose('review', r, false); }
+    m.select(null); await frames();
+    const after = J(data);
+    /* each decided leaf's panel still shows its record as the data gave it */
+    const orig = JSON.parse(before), byId = new Map(); const walk = (ns) => ns.forEach((n) => byId.set(n.id, n)); walk(orig.nodes);
+    const off = [];
+    for (const n of leaves.filter((x) => RV.indexOf(x.state) >= 0).filter((x, i) => i % 9 === 0)) { m.select(n.id); const p = rvPanel(), w = byId.get(n.id).review;
+      const want = ['object', 'actor', 'scope', 'condition'].filter((k) => w[k] !== undefined).map((k) => [k, RV_LABELS[k], w[k]]);
+      if (!p || J(p.fields) !== J(want) || p.review !== RV_PAINT[w.outcome]) off.push(n.id); }
+    const allowed = ['radial-insp-back', 'radial-insp-ref', 'radial-insp-more'];
+    return { ok: after === before && off.length === 0 && stray.length === 0 && Array.from(seen).every((k) => allowed.indexOf(k) >= 0) && leaves.length === 220,
+             d: { same: after === before, off: off.slice(0, 3), stray: stray.slice(0, 3), controls: Array.from(seen), leaves: leaves.length, ref: !!withRef } }; };
+  /* the keyed mount, in the system's words: refused without the legend module */
+  C.rvKeyRequired = async () => { const all = rvRefused({ modules: rvMods().filter((x) => x !== 'legend') }), min = rvRefused({ modules: ['inspector'], adapter: (() => { const a = FX.adapterFor('review'); delete a.chrome; a.theme = 'host'; return a; })() });
+    const words = 'radial mount KEY_REQUIRED: a Review State instance is drawn keyed only: list the legend module';
+    return { ok: [all, min].every((r) => r.code === 'KEY_REQUIRED' && r.msg === words && r.same), d: { all, min } }; };
+  /* refused where accepted's token resolves empty in the host; the same mount without that style is not (the control) */
+  C.rvTokens = async () => { const sheet = document.createElement('style'); sheet.textContent = '#D { --review-accepted: ; }'; document.head.appendChild(sheet);
+    const resolved = getComputedStyle(FX.host('D')).getPropertyValue('--review-accepted'); let r;
+    try { r = rvRefused({}); } finally { sheet.remove(); }
+    const control = rvRefused({}).code;
+    return { ok: resolved.trim() === '' && r.code === 'TOKENS' && r.msg === 'radial mount TOKENS: --review-accepted does not resolve in the host; load colors_and_type.css and the Review State stylesheet' &&
+                 r.same && control === 'mounted', d: { resolved, r, control } }; };
+  /* a whole record: the export listed is refused, with or without its other modules; the inspector unlisted is refused; each leaves the
+     host as it was; the instance as published mounts with no export control and no export service */
+  C.rvWhole = async () => { const exportAll = rvRefused({ modules: FX.ALL, patch: { export: { filenameBase: 'radial-review', profiles: { page: true } } } }),
+      exportOnly = rvRefused({ modules: ['inspector', 'legend', 'export'], patch: { theme: 'host', export: { filenameBase: 'radial-review', profiles: { diagram: true } } } }),
+      noInspector = rvRefused({ modules: rvMods().filter((x) => x !== 'inspector') });
+    const ok = rvRefused({});
+    const m = rvFresh(); await frames(); const controls = qa('#D .radial-export-control').length, service = m.service('export'), ignored = m.report().ignoredAdapterSections;
+    const ex = 'radial mount RECORD_WHOLE: a Review State instance exports no image: a decision mark without its object, actor and scope would show a decision that is not a whole record; leave the export module unlisted';
+    return { ok: [exportAll, exportOnly].every((r) => r.code === 'RECORD_WHOLE' && r.msg === ex && r.same) &&
+                 noInspector.code === 'RECORD_WHOLE' && noInspector.msg === 'radial mount RECORD_WHOLE: a Review State instance shows each decision whole in its inspector: list the inspector module' && noInspector.same &&
+                 ok.code === 'mounted' && ok.exported === null && controls === 0 && service === null && J(ignored) === '[]',
+             d: { exportAll, exportOnly, noInspector, ok, controls, service: service === null ? null : 'offered', ignored } }; };
+  /* the swatch facet takes the owner words: an adapter's label, or a value no role names, is refused */
+  C.rvFacetErrors = async () => { const a = FX.adapterFor('review'); a.facets.declared[0].label = (v) => v;
+    const b = FX.adapterFor('review'), f = b.facets.declared[0], v = f.value; f.value = (x) => x.review && x.review.outcome === 'accepted' ? 'approved' : v(x);
+    const label = rvRefused({ adapter: a }), foreign = rvRefused({ adapter: b });
+    return { ok: label.code === 'HOOK_MISSING' && label.msg === 'radial mount HOOK_MISSING: facets.declared[0]: a swatch facet under Review State takes the owner words, not a label' && label.same &&
+                 foreign.code === 'HOOK_MISSING' && foreign.msg === 'radial mount HOOK_MISSING: facets.declared[0]: "approved" is not a Review State role' && foreign.same, d: { label, foreign } }; };
+  /* a structured field's tone is muted only: a role tone is a named error, and muted draws (the control) */
+  C.rvTone = async () => { const toned = (tone) => { const a = FX.adapterFor('review'), sec = a.inspector.sections;
+      a.inspector.sections = (t, c) => t.type === 'item' ? sec(t, c).concat([{ type: 'fields', fields: [{ label: 'note', value: 'a toned block', format: 'structured', tone }] }]) : sec(t, c); return a; };
+    let m = rvFresh({ adapter: toned('accepted') }), err = null; const leaf = leafOf(m);
+    try { m.select(leaf.id); } catch (e) { err = e; }
+    m = rvFresh({ adapter: toned('muted') }); m.select(leaf.id); await frames();
+    const block = q('#D .radial-insp-block.has-tone'), tone = block && block.style.getPropertyValue('--tone');
+    return { ok: !!err && err.code === 'SECTION' && /^radial inspector SECTION: section \d+ field 0: under Review State a field tone is muted only$/.test(err.message) && tone === 'var(--fg-3)',
+             d: { err: err && err.message, tone } }; };
   /* a planted stylesheet fault: not yet testable's swatch drawn with a solid edge */
   C.solidHollow = () => { const s = document.createElement('style'); s.textContent = '.radial-sw--hollow { border-style: solid !important; }'; document.head.appendChild(s); return { planted: true }; };
   /* ---- X: a planted fault in a copy of a module, then the check written for it ---- */
@@ -2188,6 +2389,42 @@ Object.assign(KEYED, {
     await clickAt(P, s.at.x, s.at.y); const got = await P.ev('C.evChooserProbe()');
     await P.key('Escape'); const closed = await P.ev(`!document.querySelector('#D .radial-chooser')`);
     return { ok: J(got) === J(s.want) && got.some((x) => x.draw === 'hollow') && got.some((x) => x.draw !== 'hollow') && closed, d: { at: s.at, got, want: s.want, closed } };
+  },
+  /* V3: the chooser under Review State, by a real click where a Correction requested leaf meets a Proposed one: each item's sub line
+     names its parent and its own owner word, beside a filled swatch of its token, the two words apart on the one magenta; Escape
+     closes it */
+  async v3(P) {
+    const s = await P.ev('C.rvChooserSetup()'); if (!s.ok) return { ok: false, d: s };
+    await clickAt(P, s.at.x, s.at.y); const got = await P.ev('C.rvChooserProbe()');
+    await P.key('Escape'); const closed = await P.ev(`!document.querySelector('#D .radial-chooser')`);
+    const by = (w) => got.filter((x) => (x.sub || '').endsWith(' · ' + w));
+    return { ok: J(got) === J(s.want) && by('Correction requested').length > 0 && by('Proposed').length > 0 &&
+                 by('Correction requested').concat(by('Proposed')).every((x) => x.st === 'var(--review-proposed)' && x.draw === 'fill') && closed,
+             d: { at: s.at, got, want: s.want, closed } };
+  },
+  /* V7: C18 on the inspector's decision panel, on the works-plan shell as published (Review Semantics' stylesheet order): a leaf of each
+     outcome selected, the owner's role-conformance check (tools/role-conformance.js), run in the page over the inspector, passes with
+     one decision record governed and no finding. Planted on the page, a panel with its actor field removed fails C18.fields, one holding
+     a button fails C18.inert, and one whose outcome label is no longer its first child fails C18.label: the check reads this panel */
+  async v7(b, base, scheme = 'light') {
+    const P = await open(b, base + '/patterns/_preview/diagram-interactive-radial.review.html', { width: 1400, height: 900, scheme });
+    await P.ev(`document.fonts.ready.then(() => new Promise((r) => setTimeout(r, 200)))`);
+    await P.ev(`new Promise((res, rej) => { const s = document.createElement('script'); s.src = '/tools/role-conformance.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); })`);
+    const r = await P.ev(`(async () => { const M = RADIAL_MAP, out = {}, frames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const scope = '[data-radial-slot="inspector"]';
+      const run = () => { const c = ASKRoleConformance.check({ scope }); return { status: c.status, governed: c.governed, records: c.counts['review-record'] || 0, findings: c.findings.map((f) => f.reason) }; };
+      for (const o of ['proposed', 'correction-requested', 'open', 'accepted', 'declined']) { const n = M.layout.nodes.find((x) => x.kind === 'leaf' && x.state === o); M.select(n.id); await frames(); out[o] = run(); }
+      const plant = async (fn) => { const n = M.layout.nodes.find((x) => x.kind === 'leaf' && x.state === 'open'); M.select(null); await frames(); M.select(n.id); await frames();
+        fn(document.querySelector(scope + ' .review-record')); return run(); };
+      out.noActor = await plant((p) => p.querySelector('[data-record-field="actor"]').remove());
+      out.control = await plant((p) => p.appendChild(Object.assign(document.createElement('button'), { type: 'button', textContent: 'Accept' })));
+      out.labelLast = await plant((p) => p.appendChild(p.querySelector('.review-record-outcome')));
+      M.select(null); return out; })()`);
+    const errors = P.errors.slice(); await P.close();
+    const clean = (x) => !!x && x.status === 'pass' && x.records === 1 && x.findings.length === 0;
+    const failsFor = (x, f) => !!x && x.status === 'fail' && x.findings.indexOf(f) >= 0;
+    return { ok: ['proposed', 'correction-requested', 'open', 'accepted', 'declined'].every((o) => clean(r[o])) && failsFor(r.noActor, 'C18.fields') &&
+                 failsFor(r.control, 'C18.inert') && failsFor(r.labelLast, 'C18.label') && errors.length === 0, d: { r, errors } };
   }
 });
 
@@ -2351,6 +2588,27 @@ async function run() {
       check('E11 no uncaught error on the Evidence State page', Pe.errors.length === 0, J(Pe.errors.slice(0, 3)));
       await Pe.close();
     }
+
+    /* V on a page of its own, as A and E: no pointer presses before V2 */
+    console.log('# V  Review State');
+    {
+      const Pv = await open(b, url);
+      const V = async (name, fn) => { const r = await at(Pv, fn); check(name, r.ok, J(r.d).slice(0, 400)); return r; };
+      await V('V1 the key: the color heading, the five owner words Proposed, Correction requested, Open question, Accepted and Declined on filled swatches of their own --review-* tokens, Correction requested on Proposed\'s magenta, with no meaning line and no none row; then the heading Review State, its subject, and the owner note; the legend model carries the system, the subject and the note', 'rvLegend');
+      await V('V2 the default announcements name the recorded decision, never an act: the start message ends with Color is Review State and the subject, a focus and a selection of a decided leaf and the inspector\'s default end with recorded decision and its word, and no selection is announced as selected with a word; a leaf with none carries no decision', 'rvSay');
+      { const r = await KEYED.v3(Pv); check('V3 the chooser, by a real click where a Correction requested leaf and a Proposed one meet: each item\'s sub line is its parent · its own owner word, beside a filled swatch of its token, the two words apart on Proposed\'s one magenta', r.ok, J(r.d).slice(0, 400)); }
+      await V('V4 the review facet offers exactly the five owner words in the owner\'s order, 27, 20, 18, 114 and 12 of the 220 places, on filled swatches of their own tokens, and no option for the 29 with none; a filter by Correction requested bounds the places to 20, and with Proposed to 47', 'rvFacets');
+      await V('V5 the inspector: a leaf of each outcome shows its whole record as Review Semantics\' decision panel, headed by the node\'s name and identifier: the separate surface with its perimeter in the role\'s value, data-review its paint role (Correction requested proposed), no presentation attribute, its outcome label first with the owner word, then Object, Actor, Scope and any Condition with the data\'s values, and nothing in it or around it that makes it a control; the slot tinted by the role. A leaf with none says No decision recorded in --fg-3 with no panel; a group, the root and a record show none; an adapter whose sections hold no state section still shows the record first', 'rvInspector');
+      await V('V6 selection reads a record and changes nothing: all 220 leaves selected, a keyboard Enter on the stage, every reference the inspector offers followed, a record opened and closed, each review facet option toggled: the data the page gave the mount is byte-identical, each record still shows as the data gave it, and the inspector\'s only controls are its way back, references and show-all, none inside the panel', 'rvUnchanged');
+      await V('V8 KEY_REQUIRED: without the legend module, beside every other module or the inspector alone, the mount is refused in the system\'s words (a Review State instance) and leaves the host as it was', 'rvKeyRequired');
+      await V('V9 TOKENS: where a host style sets --review-accepted to an empty value, the mount is refused naming that token and leaves the host as it was; without the style the same mount succeeds', 'rvTokens');
+      await V('V10 a whole record: the export module listed, beside every module or alone, with a page or a diagram profile, is refused RECORD_WHOLE, and the inspector unlisted is refused RECORD_WHOLE, each in the system\'s words and leaving the host as it was; the instance as published mounts with no export control, no export service and no ignored section', 'rvWhole');
+      await V('V11 the swatch facet takes the owner words: an adapter\'s label on it, or a value that is no Review State role, is HOOK_MISSING in the system\'s words, the host left as it was', 'rvFacetErrors');
+      await V('V12 under Review State a structured field\'s tone is muted only: a role tone is SECTION in the system\'s words, and muted draws with var(--fg-3)', 'rvTone');
+      check('V13 no uncaught error on the Review State page', Pv.errors.length === 0, J(Pv.errors.slice(0, 3)));
+      await Pv.close();
+    }
+    { const r = await KEYED.v7(b, base); check('V7 C18 on the inspector\'s decision panel, on the works-plan shell as published: with a leaf of each outcome selected, tools/role-conformance.js over the inspector passes, one decision record governed and no finding; planted on the page, the panel without its actor fails C18.fields, with a button in it C18.inert, and with its outcome label moved last C18.label', r.ok, J(r.d).slice(0, 500)); }
 
     /* compact */
     P = await open(b, url, { width: 390, height: 844, touch: true });
@@ -2714,6 +2972,27 @@ async function run() {
       ['X76 the same word planted fails E2: the not-yet-testable leaf is announced as Untested', 'diagrams-radial-contract.js',
        "'unresolved': 'Unresolved', 'not-yet-testable': 'Not yet testable' };", "'unresolved': 'Unresolved', 'not-yet-testable': 'Untested' };", 'evSay', {},
        (r) => r.d.said.some((x) => / selected, Untested$/.test(x))]);
+    /* the Review State controls: selection planted to write the record, the panel planted without its actor or with a control in it,
+       the selection announced as an act, Correction requested worded as Proposed, each read by the check written for it by name */
+    plants.push(
+      ['X79 the inspector planted to write the record as it draws it fails V6: the data the page gave the mount changes', 'diagrams-radial-inspector.js',
+       '      var r = M.system.recordOf(t.node);\n', "      var r = M.system.recordOf(t.node);\n      if (t.node.review) t.node.review.object = 'rewritten';\n", 'rvUnchanged', {},
+       (r) => r.d.same === false],
+      ['X80 the inspector planted to drop the actor fails V5: the panel names no actor', 'diagrams-radial-inspector.js',
+       '      r.fields.forEach(function (f) {', "      r.fields.filter(function (f) { return f.field !== 'actor'; }).forEach(function (f) {", 'rvInspector', {},
+       (r) => !!r.d.accepted && r.d.accepted.fields.indexOf('actor') < 0],
+      ['X81 the inspector planted with a control in the panel fails V5: the panel holds a button', 'diagrams-radial-inspector.js',
+       '      box.appendChild(panel);\n', "      box.appendChild(panel);\n      panel.appendChild(Object.assign(document.createElement('button'), { type: 'button', textContent: 'Accept' }));\n", 'rvInspector', {},
+       (r) => !!r.d.accepted && r.d.accepted.controls > 0],
+      ['X82 the engine planted to announce a selection as an act fails V2: a decided leaf is announced selected, with its decision', 'diagrams-radial-engine.js',
+       'if (nid) announce(SYS.record && !ownSelect && word(nid) ?', 'if (nid) announce(false ?', 'rvSay', {},
+       (r) => r.d.said.some((x) => / selected, recorded decision: /.test(x))],
+      ['X83 the resolver planted to word Correction requested as Proposed fails V1: two key rows read Proposed', 'diagrams-radial-contract.js',
+       "'correction-requested': 'Correction requested', 'open': 'Open question',", "'correction-requested': 'Proposed', 'open': 'Open question',", 'rvLegend', {},
+       (r) => r.d.words.length === 5 && r.d.words[1].label === 'Proposed'],
+      ['X84 the same word planted fails V4: the facet offers Proposed twice', 'diagrams-radial-contract.js',
+       "'correction-requested': 'Correction requested', 'open': 'Open question',", "'correction-requested': 'Proposed', 'open': 'Open question',", 'rvFacets', {},
+       (r) => !!r.d.opts && r.d.opts.filter((o) => o[1] === 'Proposed').length === 2]);
     for (const [name, file, from, to, fn, opts, why] of plants) {
       const Q = await open(b, url, opts);
       const pl = await Q.ev(`C.plant(${J(file)}, ${J(from)}, ${J(to)})`);
@@ -2743,6 +3022,21 @@ async function run() {
       check('X78 the dashed rail planted out of the stylesheet fails E5: Not yet testable\'s section carries no rail',
         pl.dropped === 1 && !r.ok && !!r.d['not-yet-testable'] && r.d['not-yet-testable'].rail[1] === 'none' && r.d['not-yet-testable'].name === 'Not yet testable',
         pl.dropped === 1 ? J(r.d['not-yet-testable'] || r.d).slice(0, 200) : 'the rule could not be dropped: ' + J(pl));
+      await Q.close(); }
+    /* the export refusal, layered: the engine planted without its RECORD_WHOLE refusal of the export still refuses, at the export module's
+       own refusal (V10 holds); the module planted without its refusal too, the export mounts and a plate is drawn, which fails V10 */
+    { const Q = await open(b, url);
+      const pe = await Q.ev(`C.plant('diagrams-radial-engine.js', "      if (listed.indexOf('export') >= 0) throw MountError('RECORD_WHOLE',", "      if (false) throw MountError('RECORD_WHOLE',")`);
+      let one = { ok: false, d: 'not run' }; if (pe.planted) { try { one = await at(Q, 'rvWhole'); } catch (e) { one = { ok: false, d: 'threw: ' + String(e).slice(0, 120) }; } }
+      const px = await Q.ev(`C.plant('diagrams-radial-export.js', '    if (model.system.record) throw RecordError(', '    if (false) throw RecordError(')`);
+      let two = { ok: true, d: 'not run' }; if (px.planted) { try { two = await at(Q, 'rvWhole'); } catch (e) { two = { ok: true, d: 'threw: ' + String(e).slice(0, 120) }; } }
+      const plate = px.planted ? await Q.ev(`(async () => { FX.mode('one'); if (FX.inst.D) { try { FX.inst.D.destroy(); } catch (e) {} }
+        const m = FX.mount('D', 'review', { modules: FX.ALL, patch: { export: { filenameBase: 'radial-review', profiles: { page: true } } } });
+        try { const r = await m.service('export').run('page'); return { ok: r.ok, width: r.width, hasPanel: /review-record/.test(r.svg) }; } catch (e) { return { ok: false, reason: e.reason || String(e) }; }
+        finally { m.destroy(); FX.inst.D = null; } })()`) : null;
+      check('X85 the export refusal, layered: the engine planted without its refusal still refuses at the export module (V10 holds); the module planted without its own, the export mounts, a page plate of the decision marks is drawn without their records, and V10 fails',
+        pe.planted && one.ok && px.planted && !two.ok && two.d.exportAll.code === 'mounted' && two.d.exportAll.exported === 'export service offered' && !!plate && plate.ok && plate.hasPanel === false,
+        J({ one: one.ok, two: two.d && two.d.exportAll, plate }).slice(0, 300));
       await Q.close(); }
     /* the controls run on the public expressions: the sheet planted to stay open over the drawer, and the
        select handler planted without the deferred check */

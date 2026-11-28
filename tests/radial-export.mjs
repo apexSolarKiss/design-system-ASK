@@ -2,7 +2,8 @@
 /* radial-export.mjs — the export harness of the interactive radial pattern: the export module's
    page and diagram plates, on the synthetic specimen, and the page plate with its key on the
    visitor-facilities composition, the specimen under Criterion Assessment (E23-E28), and on the
-   step-free-access composition, the specimen under Evidence State (E29-E34).
+   step-free-access composition, the specimen under Evidence State (E29-E34); and, on the works-plan
+   composition, the specimen under Review State, the refusal of every image export (E35-E37).
 
      node tests/radial-export.mjs              run every check; exit 1 on any failure
      node tests/radial-export.mjs --out DIR    and keep the review PNGs and test-results.json in DIR
@@ -599,6 +600,65 @@ try {
   const ctlE = readE(Object.assign({}, pageL, { png: null }));
   check('E34b', 'negative control: E32\'s reading fails on the specimen\'s page plate, for its reasons: no Supported, no Evidence State heading, --state- tokens, no hollow mark',
     ctlE.missing === 'Supported' && !ctlE.heading && ctlE.state > 0 && ctlE.hollow === 0 && ctlE.swatches.length === 0, { missing: ctlE.missing, heading: ctlE.heading, state: ctlE.state, hollow: ctlE.hollow });
+
+  /* ---------------------------------------- E35-E37 Review State -- */
+  /* The works-plan composition, the specimen under Review State: a decision mark is shown only with its whole record, which the
+     inspector shows, so no image of the map is exported. The mount refuses the export module, whatever its profiles, before anything
+     is drawn (RECORD_WHOLE), and refuses an instance that lists no inspector; without the export the same instance mounts and offers no
+     control. The refusal is layered: the export module refuses itself where the engine's refusal is planted out, and only with both
+     planted out is a plate drawn, which E35's reading then fails. */
+  const WHYR = 'radial mount RECORD_WHOLE: a Review State instance exports no image: a decision mark without its object, actor and scope would show a decision that is not a whole record; leave the export module unlisted';
+  const NOINSP = 'radial mount RECORD_WHOLE: a Review State instance shows each decision whole in its inspector: list the inspector module';
+  /* each attempt mounts the works-plan composition with a temporary inspector slot and a minimal inspector section, and reports
+     whether it was refused, in which words, with the host as it was, and, where it mounted, whether an export ran */
+  const ATTEMPTS = `(async () => { if (FX.map) { FX.map.destroy(); FX.map = null; }
+    const S = window.RADIAL_REVIEW, R = window.DIAGRAM_RADIAL, canvas = FX.host.querySelector('[data-radial-slot="canvas"]');
+    const slot = document.createElement('div'); slot.className = 'radial-inspector radial-glass'; slot.setAttribute('data-radial-slot', 'inspector');
+    canvas.appendChild(slot); const pristine = FX.host.outerHTML, out = {};
+    const attempt = async (modules, profiles) => { const a = JSON.parse(JSON.stringify(S.adapter));
+      a.inspector = { header: (t) => ({ title: t.node.label }), sections: () => [{ type: 'state' }] };
+      if (profiles) a.export = Object.assign(FX.section(), { filenameBase: 'radial-review', profiles });
+      let m; try { m = R.mount({ host: FX.host, data: S.data, adapter: a, modules }); }
+      catch (e) { return [e.name, e.code, e.message, FX.host.outerHTML === pristine]; }
+      const ex = m.service('export'), controls = FX.host.querySelectorAll('.radial-export-control').length; let plate = null;
+      if (ex) { try { const r = await ex.run('page'); plate = { ok: r.ok, width: r.width, legend: /REVIEW STATE/.test(r.svg), record: /review-record|data-record-field/.test(r.svg) }; } catch (e) { plate = { ok: false, reason: e.reason }; } }
+      m.destroy(); return ['mounted', controls, plate]; };
+    out.page = await attempt(['legend', 'chrome', 'inspector', 'export'], { page: true });
+    out.diagram = await attempt(['legend', 'chrome', 'inspector', 'export'], { diagram: true });
+    out.both = await attempt(['legend', 'chrome', 'inspector', 'export'], { page: true, diagram: true });
+    out.noInspector = await attempt(['legend', 'chrome', 'export'], { page: true });
+    out.without = await attempt(['legend', 'chrome', 'inspector'], null);
+    slot.remove(); out.restored = FX.host.outerHTML === FX.pristine; return out; })()`;
+  const refusedR = await ev(ATTEMPTS);
+  const isRefused = (x, words) => JSON.stringify(x) === JSON.stringify(['MountError', 'RECORD_WHOLE', words, true]);
+  const readR = (o) => ['page', 'diagram', 'both'].every((k) => isRefused(o[k], WHYR)) && isRefused(o.noInspector, NOINSP);
+  check('E35', 'Review State: the export module listed, with a page profile, a diagram profile or both, fails the mount (MountError RECORD_WHOLE: no image of a decision mark without its record) before anything is drawn, the host as it was; an instance listing no inspector fails RECORD_WHOLE too',
+    readR(refusedR), refusedR);
+  check('E36', 'Review State: without the export module the same instance mounts, with no export control and no export service; the host is restored after the attempts',
+    JSON.stringify(refusedR.without) === JSON.stringify(['mounted', 0, null]) && refusedR.restored, { without: refusedR.without, restored: refusedR.restored });
+  /* the layered refusal: a copy of the engine without its refusal of the export loaded into the page, then a copy of the export module
+     without its own; the originals are loaded back afterwards */
+  const layered = await ev(`(async () => { const base = '../patterns/diagram-interactive-radial/', out = {};
+    const src = async (f) => (await fetch(base + f)).text();
+    const load = (text) => (0, eval)(text);
+    const engine = await src('diagrams-radial-engine.js'), exporter = await src('diagrams-radial-export.js');
+    const e1 = "      if (listed.indexOf('export') >= 0) throw MountError('RECORD_WHOLE',", x1 = '    if (model.system.record) throw RecordError(';
+    out.anchors = [engine.split(e1).length, exporter.split(x1).length];
+    if (out.anchors[0] !== 2 || out.anchors[1] !== 2) return out;
+    try {
+      load(engine.replace(e1, "      if (false) throw MountError('RECORD_WHOLE',"));
+      out.engineOnly = await ${ATTEMPTS};
+      load(exporter.replace(x1, '    if (false) throw RecordError('));
+      out.both = await ${ATTEMPTS};
+    } finally { load(engine); load(exporter); }
+    return out; })()`);
+  const one = layered.engineOnly, two = layered.both;
+  check('E37a', 'the refusal is layered: with the engine\'s refusal of the export planted out, the export module refuses itself, in the same words, and E35\'s reading holds',
+    JSON.stringify(layered.anchors) === '[2,2]' && !!one && ['page', 'diagram', 'both'].every((k) => isRefused(one[k], WHYR)) && readR(one), { anchors: layered.anchors, one });
+  check('E37b', 'negative control: with both refusals planted out the export mounts, its control is drawn and a page plate of the decision marks is produced, with no record in it, and E35\'s reading fails',
+    !!two && !readR(two) && two.page[0] === 'mounted' && two.page[1] === 1 && !!two.page[2] && two.page[2].ok === true && two.page[2].width === 3840 && two.page[2].record === false, { page: two && two.page, diagram: two && two.diagram });
+  const backR = await ev(ATTEMPTS);
+  check('E37c', 'the original modules loaded back: E35\'s reading holds again', readR(backR), backR);
   await ev('(FX.mount(), true)');
 
   check('E17', 'no page error or console error during the run', p.errors.length === 0, p.errors.slice(0, 5));
