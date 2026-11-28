@@ -32,6 +32,9 @@
 (function (root) {
   'use strict';
 
+  /* a system's title with its article: a Criterion Assessment instance, an Evidence State instance */
+  function an(title) { return (/^[AEIOU]/.test(title) ? 'an ' : 'a ') + title; }
+
   var R = root.DIAGRAM_RADIAL = root.DIAGRAM_RADIAL || {};
   R.modules = R.modules || {};
   var NS = 'http://www.w3.org/2000/svg';
@@ -157,7 +160,7 @@
        drawn without its key, and passes. The markup is read at the mount, never the host's
        stylesheets */
     if (SYS.keyed) {
-      if (listed.indexOf('legend') < 0) throw MountError('KEY_REQUIRED', 'a ' + SYS.title + ' instance is drawn keyed only: list the legend module');
+      if (listed.indexOf('legend') < 0) throw MountError('KEY_REQUIRED', an(SYS.title) + ' instance is drawn keyed only: list the legend module');
       var keySlot = host.querySelector('[data-radial-slot="legend"]');
       var disclosed = listed.indexOf('chrome') >= 0 && adapter.chrome.panels.some(function (x) { return x.slot === 'legend'; });
       for (var w = keySlot; w && w !== host && !w.contains(stage); w = w.parentElement) {
@@ -166,7 +169,7 @@
           : w.hasAttribute('hidden') && !(w === keySlot && disclosed) ? 'carries hidden'
           : w.localName === 'dialog' && typeof w.showModal === 'function' && !w.open ? 'is a closed <dialog>'
           : w.hasAttribute('popover') && typeof w.showPopover === 'function' && !w.matches(':popover-open') ? 'is a popover not showing' : null;
-        if (shut) throw MountError('KEY_REQUIRED', 'a ' + SYS.title + ' instance is drawn keyed only: its legend must be open to every reader, and ' +
+        if (shut) throw MountError('KEY_REQUIRED', an(SYS.title) + ' instance is drawn keyed only: its legend must be open to every reader, and ' +
           (w === keySlot ? 'its legend slot' : 'a wrapper of its legend slot') + ' ' + shut);
       }
       var tcs = root.getComputedStyle(host);

@@ -2473,7 +2473,7 @@ async function run() {
        "      word: function (role) { return asserts(role) ? ASSESSMENT_WORDS[role] : role === 'unassessed' ? 'Unassessed' : null; },", KEYED.a3, {},
        (r) => !!r.d.got && r.d.got.some((x) => / · Unassessed$/.test(x.sub || ''))],
       ['X70 the export planted to accept the diagram profile under Criterion Assessment fails A10: an adapter that declares it mounts', 'diagrams-radial-export.js',
-       "      if (model.system.keyed && name === 'diagram') throw ExportError('export.profiles.diagram is refused: a ' + model.system.title + ' instance exports the page plate with its key');\n", '', 'critExport', {},
+       "      if (model.system.keyed && name === 'diagram') throw ExportError('export.profiles.diagram is refused: ' + an(model.system.title) + ' instance exports the page plate with its key');\n", '', 'critExport', {},
        (r) => r.d.refuseDiagram.code === 'mounted']);
     for (const [name, file, from, to, fn, opts, why] of plants) {
       const Q = await open(b, url, opts);

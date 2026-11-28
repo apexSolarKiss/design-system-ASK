@@ -34,6 +34,9 @@
 (function (root) {
   'use strict';
 
+  /* a system's title with its article: a Criterion Assessment instance, an Evidence State instance */
+  function an(title) { return (/^[AEIOU]/.test(title) ? 'an ' : 'a ') + title; }
+
   var R = root.DIAGRAM_RADIAL = root.DIAGRAM_RADIAL || {};
   R.modules = R.modules || {};
   var KEYS = ['declared', 'search', 'name', 'title', 'close', 'note', 'reset', 'families', 'notOffered', 'announce'];
@@ -198,7 +201,7 @@
       pop.forEach(function (x) {
         var vs = values(f.value(x));
         if (strict(f)) vs = vs.filter(function (v) {
-          if (M.system.roles.indexOf(v) < 0) throw FacetsError('facets.declared[' + fi + ']: ' + JSON.stringify(String(v)) + ' is not a ' + M.system.title + ' role');
+          if (M.system.roles.indexOf(v) < 0) throw FacetsError('facets.declared[' + fi + ']: ' + JSON.stringify(String(v)) + ' is not ' + an(M.system.title) + ' role');
           return M.system.asserts(v);
         });
         of.set(f.family === 'items' ? x.id : x.key, vs);

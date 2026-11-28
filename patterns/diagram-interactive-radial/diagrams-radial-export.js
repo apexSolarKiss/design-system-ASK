@@ -35,6 +35,9 @@
 (function (root) {
   'use strict';
 
+  /* a system's title with its article: a Criterion Assessment instance, an Evidence State instance */
+  function an(title) { return (/^[AEIOU]/.test(title) ? 'an ' : 'a ') + title; }
+
   var R = root.DIAGRAM_RADIAL = root.DIAGRAM_RADIAL || {};
   R.modules = R.modules || {};
   var NS = 'http://www.w3.org/2000/svg';
@@ -205,8 +208,8 @@
       if (!given(cfg.profiles, name)) return;
       var v = cfg.profiles[name] === true ? {} : cfg.profiles[name];
       /* a keyed system is exported with its key: the page plate only, its legend always drawn */
-      if (model.system.keyed && name === 'diagram') throw ExportError('export.profiles.diagram is refused: a ' + model.system.title + ' instance exports the page plate with its key');
-      if (model.system.keyed && given(v, 'legend') && !v.legend) throw ExportError('export.profiles.page.legend cannot be off: a ' + model.system.title + ' instance exports its key');
+      if (model.system.keyed && name === 'diagram') throw ExportError('export.profiles.diagram is refused: ' + an(model.system.title) + ' instance exports the page plate with its key');
+      if (model.system.keyed && given(v, 'legend') && !v.legend) throw ExportError('export.profiles.page.legend cannot be off: ' + an(model.system.title) + ' instance exports its key');
       var P = { name: name, scale: given(v, 'scale') ? v.scale : 2 };
       if (given(v, 'detail')) {
         if (v.detail >= LC.tiers.length) throw ExportError('export.profiles.' + name + '.detail names no tier');
