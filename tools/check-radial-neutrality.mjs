@@ -124,6 +124,10 @@ criterion assessment favorable caution adverse unassessed direction scope basis 
 cannot does exports refused resolve stylesheet words colors css
 inert popover open wrapper
 hollow
+semanticevidence topevidence nodeevidence recordevidence evidence supported partially weakened contradicted unresolved
+testable yet unrecorded recorded gray dashed filled
+available supports bounded part qualified extent material undermines without sufficient sufficiently grounds reject current
+provides as stated within conditions may new grounded disposition warranted meaningful test ordinary uncollected enough
 `.split(/\s+/).filter(Boolean));
 
 const USAGE = `usage: check-radial-neutrality.mjs [--deny FILE] | --self-test`;

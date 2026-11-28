@@ -7,7 +7,7 @@
 
    It knows a containment hierarchy (a root, placed nodes, containers and leaves), undrawn
    records, typed edges, planes, kinds, and the one semantic system an instance declares: Spectral
-   State by default, or Criterion Assessment. It knows nothing about any consumer.
+   State by default, Criterion Assessment, or Evidence State. It knows nothing about any consumer.
 
    IDENTITY. Identifiers are opaque strings in one namespace across the root, the placed
    nodes and the records. They are held in Maps, so any string is a valid identifier,
@@ -41,15 +41,39 @@
      reads its roles from the data's own states; Criterion Assessment takes its owner's three words
      and the five declarations the peer example declares (its owner's four record fields and the
      rule that assigns them; criterion-assessment.md), and every leaf declares
-     its assessment. No other name is admitted, and nothing falls back from one system to another.
-     SYSTEMS, ASSESSMENT_ROLES and DECLARATIONS, which R.contract exposes, are frozen: no host script
-     can add a system, a role or a declaration to them. */
-  var SYSTEMS = Object.freeze(['spectral-state', 'criterion-assessment']);
+     its assessment. Evidence State takes its owner's six roles, each with its owner word and
+     meaning (evidence-state.md, The six roles), and three declarations, the claim, its scope and
+     the basis, and every leaf declares its evidence. No other name is admitted, and nothing falls
+     back from one system to another. SYSTEMS, ASSESSMENT_ROLES, DECLARATIONS and EVIDENCE_ROLES,
+     which R.contract exposes, are frozen: no host script can add a system, a role or a declaration
+     to them. */
+  var SYSTEMS = Object.freeze(['spectral-state', 'criterion-assessment', 'evidence-state']);
   var ASSESSMENT_ROLES = Object.freeze(['favorable', 'caution', 'adverse', 'unassessed']);
   var ASSESSED = ['favorable', 'caution', 'adverse'];
   var ASSESSMENT_WORDS = { favorable: 'Favorable', caution: 'Caution', adverse: 'Adverse' };
   var DECLARATIONS = Object.freeze(['criterion', 'direction', 'scope', 'basis', 'rule']);
   var DECLARATION_LABELS = { criterion: 'Criterion', direction: 'Direction', scope: 'Scope', basis: 'Basis', rule: 'Rule' };
+  /* Evidence State: the owner's six roles in its order, then unrecorded, no evidence recorded, which
+     takes no word, no key row and no facet option. The five chromatic roles are filled; not yet
+     testable is hollow, never filled; unrecorded is the structural wash. The words and meanings are
+     the owner's, verbatim, never the data's. */
+  var EVIDENCE_ROLES = Object.freeze(['supported', 'partially-supported', 'weakened', 'contradicted', 'unresolved', 'not-yet-testable', 'unrecorded']);
+  var EVIDENCE_SHOWN = ['supported', 'partially-supported', 'weakened', 'contradicted', 'unresolved', 'not-yet-testable'];
+  var EVIDENCE_FILLED = ['supported', 'partially-supported', 'weakened', 'contradicted', 'unresolved'];
+  var EVIDENCE_WORDS = { 'supported': 'Supported', 'partially-supported': 'Partially supported', 'weakened': 'Weakened',
+                         'contradicted': 'Contradicted', 'unresolved': 'Unresolved', 'not-yet-testable': 'Not yet testable' };
+  var EVIDENCE_MEANINGS = {
+    'supported': 'available evidence supports the claim.',
+    'partially-supported': 'available evidence supports only a bounded part or a qualified extent of the claim.',
+    'weakened': 'material adverse evidence undermines the claim, without sufficient grounds to reject it.',
+    'contradicted': 'current evidence provides sufficient grounds to reject the claim as stated, within its declared scope and conditions; the assignment may change with new evidence.',
+    'unresolved': 'no sufficiently grounded positive or adverse disposition is warranted.',
+    'not-yet-testable': 'a meaningful test is unavailable at the current stage; ordinary missing or uncollected evidence is not enough.'
+  };
+  var EVIDENCE_DECLARATIONS = ['claim', 'scope', 'basis'];
+  var EVIDENCE_LABELS = { claim: 'Claim', scope: 'Scope', basis: 'Basis' };
+  var EVIDENCE_NOTE = 'A gray mark records no evidence. Not yet testable is drawn hollow and dashed, never filled.';
+  var EVIDENCE_NONE = 'No evidence recorded';
 
   /* every key set is closed; `data` is the one opaque value */
   var KEYS = {
@@ -63,12 +87,17 @@
     edge: ['id', 'from', 'to', 'plane', 'type', 'note'],
     options: ['emptyContainers'],
     /* the semantic declaration, and the key sets a Criterion Assessment instance takes in place of
-       Spectral State's: no states, and an assessment where a state was */
+       Spectral State's: no states, and an assessment where a state was; an Evidence State instance
+       likewise, with evidence where a state was */
     semanticSpectral: ['system'],
     semanticCriterion: ['system', 'criterion', 'direction', 'scope', 'basis', 'rule'],
     topCriterion: ['root', 'nodes', 'records', 'planes', 'kinds', 'edges', 'options', 'semantic'],
     nodeCriterion: ['id', 'label', 'parent', 'container', 'kind', 'assessment', 'data'],
-    recordCriterion: ['id', 'label', 'kind', 'assessment', 'data']
+    recordCriterion: ['id', 'label', 'kind', 'assessment', 'data'],
+    semanticEvidence: ['system', 'claim', 'scope', 'basis'],
+    topEvidence: ['root', 'nodes', 'records', 'planes', 'kinds', 'edges', 'options', 'semantic'],
+    nodeEvidence: ['id', 'label', 'parent', 'container', 'kind', 'evidence', 'data'],
+    recordEvidence: ['id', 'label', 'kind', 'evidence', 'data']
   };
 
   function ContractError(code, detail) {
@@ -129,29 +158,30 @@
   }
 
   /* The semantic declaration: absent, or { system } for Spectral State, which is the same; or
-     Criterion Assessment's system and its five non-empty declarations. */
+     Criterion Assessment's system and its five non-empty declarations; or Evidence State's system
+     and its three. */
   function semantic(d) {
-    if (absent(d, 'semantic')) return { name: 'spectral-state', criterion: false, decl: null };
+    if (absent(d, 'semantic')) return { name: 'spectral-state', criterion: false, evidence: false, decl: null };
     var s = d.semantic;
     need(plain(s), 'SEMANTIC_SYSTEM', 'semantic must be a plain object when present, got ' + show(s));
     need(has(s, 'system') && typeof s.system === 'string' && SYSTEMS.indexOf(s.system) >= 0, 'SEMANTIC_SYSTEM',
          'semantic.system must be one of ' + SYSTEMS.join(', ') + ', got ' + show(s.system));
-    var crit = s.system === 'criterion-assessment';
-    closed(s, crit ? 'semanticCriterion' : 'semanticSpectral', 'semantic');
-    if (!crit) return { name: 'spectral-state', criterion: false, decl: null };
+    var crit = s.system === 'criterion-assessment', evid = s.system === 'evidence-state';
+    closed(s, crit ? 'semanticCriterion' : evid ? 'semanticEvidence' : 'semanticSpectral', 'semantic');
+    if (!crit && !evid) return { name: 'spectral-state', criterion: false, evidence: false, decl: null };
     var decl = {};
-    DECLARATIONS.forEach(function (k) {
+    (crit ? DECLARATIONS : EVIDENCE_DECLARATIONS).forEach(function (k) {
       need(text(s[k]), 'SEMANTIC_DECLARATION', 'semantic.' + k + ' must be a non-empty string, got ' + show(s[k]));
       decl[k] = s[k];
     });
-    return { name: 'criterion-assessment', criterion: true, decl: decl };
+    return { name: s.system, criterion: crit, evidence: evid, decl: decl };
   }
 
   /* Validation. Structural errors throw; unresolved and unsupported references are returned. */
   function validate(d) {
     need(plain(d), 'NOT_AN_OBJECT', 'contract must be a plain object, got ' + show(d));
     var sem = semantic(d);
-    closed(d, sem.criterion ? 'topCriterion' : 'top', 'contract');
+    closed(d, sem.criterion ? 'topCriterion' : sem.evidence ? 'topEvidence' : 'top', 'contract');
     var nodes = list(d, 'nodes'), records = list(d, 'records'), planesIn = list(d, 'planes'),
         statesIn = list(d, 'states'), kindsIn = list(d, 'kinds'), edges = list(d, 'edges');
     closed(d.root, 'root', 'root');
@@ -195,14 +225,14 @@
 
     var ids = new Map([[d.root.id, 'root']]);     // one namespace: the root, placed nodes, records
     nodes.forEach(function (n, i) {
-      closed(n, sem.criterion ? 'nodeCriterion' : 'node', 'nodes[' + i + ']');
+      closed(n, sem.criterion ? 'nodeCriterion' : sem.evidence ? 'nodeEvidence' : 'node', 'nodes[' + i + ']');
       need(text(n.id), 'NODE', 'nodes[' + i + '].id must be a non-empty string, got ' + show(n.id));
       req(n, 'label', 'NODE', 'node ' + show(n.id));
       need(!ids.has(n.id), 'DUPLICATE_ID', show(n.id));
       ids.set(n.id, 'node');
     });
     records.forEach(function (r, i) {
-      closed(r, sem.criterion ? 'recordCriterion' : 'record', 'records[' + i + ']');
+      closed(r, sem.criterion ? 'recordCriterion' : sem.evidence ? 'recordEvidence' : 'record', 'records[' + i + ']');
       need(text(r.id), 'RECORD', 'records[' + i + '].id must be a non-empty string, got ' + show(r.id));
       req(r, 'label', 'RECORD', 'record ' + show(r.id));
       need(!ids.has(r.id), 'DUPLICATE_ID', show(r.id));
@@ -244,6 +274,22 @@
       });
       records.forEach(function (r) {
         need(absent(r, 'assessment'), 'ASSIGNMENT_SCOPE', show(r.id) + ' is an undrawn record: only a leaf takes an assessment');
+      });
+    }
+    /* Evidence State: every leaf declares its evidence, unrecorded included; a container and an
+       undrawn record take none, and nothing is inferred or aggregated */
+    if (sem.evidence) {
+      nodes.forEach(function (n) {
+        if (n.container === true || children.get(n.id).length > 0) {
+          need(absent(n, 'evidence'), 'ASSIGNMENT_SCOPE', show(n.id) + ' is a container: only a leaf takes evidence');
+          return;
+        }
+        need(!absent(n, 'evidence'), 'NODE_ASSIGNMENT', show(n.id) + ': every leaf declares its evidence, one of ' + EVIDENCE_ROLES.join(', '));
+        need(typeof n.evidence === 'string' && EVIDENCE_ROLES.indexOf(n.evidence) >= 0, 'NODE_ASSIGNMENT',
+             show(n.id) + ': evidence ' + show(n.evidence) + ' is not one of ' + EVIDENCE_ROLES.join(', '));
+      });
+      records.forEach(function (r) {
+        need(absent(r, 'evidence'), 'ASSIGNMENT_SCOPE', show(r.id) + ' is an undrawn record: only a leaf takes evidence');
       });
     }
 
@@ -305,7 +351,12 @@
      color at 15% inside its own line). Under Spectral State and Criterion Assessment a role that
      asserts is filled and anything else washed; asserts(role) stays, true of every role that takes
      a key row and a word. A keyed system declares zero or more declarations: no module reads its
-     first one without asking whether it has one. */
+     first one without asking whether it has one. `note` is the key's one owner note, or null;
+     `inspect` says what the inspector's state section draws besides the role's row: the
+     declarations, and the words for a leaf that asserts none, or nothing. */
+  /* what an inspector's state section draws besides the role's own row: nothing, for a system that
+     shows its declarations only in its key */
+  var INSPECT_ROW = Object.freeze({ declarations: false, none: null });
   function spectralSystem(states) {
     var rows = [], tokens = ['--state-neutral'];
     states.forEach(function (s, role) {
@@ -326,7 +377,9 @@
       treatment: function (role) { return !!role && role !== 'neutral' ? 'fill' : 'wash'; },
       paint: function (role) { return 'var(--state-' + (role || 'neutral') + ')'; },
       word: function (role) { var s = states.get(role); return s ? s.label : null; },
-      stateOf: function (x) { return x && x.state !== undefined ? states.get(x.state) || null : null; }
+      stateOf: function (x) { return x && x.state !== undefined ? states.get(x.state) || null : null; },
+      note: null,
+      inspect: INSPECT_ROW
     });
   }
   function criterionSystem(decl) {
@@ -349,7 +402,41 @@
       treatment: function (role) { return asserts(role) ? 'fill' : 'wash'; },
       paint: function (role) { return asserts(role) ? 'var(--assessment-' + role + ')' : 'var(--fg-1)'; },
       word: function (role) { return asserts(role) ? ASSESSMENT_WORDS[role] : null; },
-      stateOf: function (x) { return x && asserts(x.assessment) ? byRole[x.assessment] : null; }
+      stateOf: function (x) { return x && asserts(x.assessment) ? byRole[x.assessment] : null; },
+      note: null,
+      inspect: INSPECT_ROW
+    });
+  }
+  /* Evidence State paints a filled role `var(--evidence-<role>)` by FILL PAINT, draws not yet testable
+     hollow from `var(--evidence-not-yet-testable)`, a dashed edge and no fill, and everything that
+     asserts none, an unrecorded leaf, a container, the root, the structural wash from `var(--fg-1)`:
+     no word, no key row. Its six rows carry the owner's words and meanings; its key, its owner note
+     and its three declarations are part of reading its color, and its inspector's state section
+     shows the declarations under the role and says when no evidence is recorded. */
+  function evidenceSystem(decl) {
+    function asserts(role) { return EVIDENCE_SHOWN.indexOf(role) >= 0; }
+    var rows = EVIDENCE_SHOWN.map(function (r) { return Object.freeze({ role: r, label: EVIDENCE_WORDS[r], meaning: EVIDENCE_MEANINGS[r] }); });
+    var byRole = {};
+    rows.forEach(function (x) { byRole[x.role] = x; });
+    return Object.freeze({
+      name: 'evidence-state',
+      title: 'Evidence State',
+      roles: Object.freeze(EVIDENCE_ROLES.slice()),
+      keyed: true,
+      declarations: Object.freeze(EVIDENCE_DECLARATIONS.map(function (k) {
+        return Object.freeze({ field: k, label: EVIDENCE_LABELS[k], value: decl[k] });
+      })),
+      none: 'unrecorded',
+      rows: Object.freeze(rows),
+      tokenNames: Object.freeze(EVIDENCE_SHOWN.map(function (r) { return '--evidence-' + r; })),
+      roleOf: function (x) { return x.evidence === undefined ? 'unrecorded' : x.evidence; },
+      asserts: asserts,
+      treatment: function (role) { return EVIDENCE_FILLED.indexOf(role) >= 0 ? 'fill' : role === 'not-yet-testable' ? 'hollow' : 'wash'; },
+      paint: function (role) { return 'var(--' + (asserts(role) ? 'evidence-' + role : 'fg-1') + ')'; },
+      word: function (role) { return asserts(role) ? EVIDENCE_WORDS[role] : null; },
+      stateOf: function (x) { return x && asserts(x.evidence) ? byRole[x.evidence] : null; },
+      note: EVIDENCE_NOTE,
+      inspect: Object.freeze({ declarations: true, none: EVIDENCE_NONE })
     });
   }
 
@@ -425,12 +512,12 @@
       unresolved: v.unresolved, unsupported: v.unsupported, hiddenRefs: hiddenRefs,
       kinds: v.kinds, planes: v.planes, states: v.states, emptyContainers: v.emptyContainers,
       kindOf: function (id) { return v.ids.get(id); },
-      system: v.semantic.criterion ? criterionSystem(v.semantic.decl) : spectralSystem(v.states)
+      system: v.semantic.criterion ? criterionSystem(v.semantic.decl) : v.semantic.evidence ? evidenceSystem(v.semantic.decl) : spectralSystem(v.states)
     };
   }
 
   var R = root.DIAGRAM_RADIAL = root.DIAGRAM_RADIAL || {};
   R.contract = { SHAPES: SHAPES, STATE_ROLES: STATE_ROLES, DRAWN: DRAWN, LIMITS: LIMITS, KEYS: KEYS,
-                 SYSTEMS: SYSTEMS, ASSESSMENT_ROLES: ASSESSMENT_ROLES, DECLARATIONS: DECLARATIONS,
+                 SYSTEMS: SYSTEMS, ASSESSMENT_ROLES: ASSESSMENT_ROLES, DECLARATIONS: DECLARATIONS, EVIDENCE_ROLES: EVIDENCE_ROLES,
                  ContractError: ContractError, validate: validate, assemble: assemble, plain: plain };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -25,9 +25,17 @@
    C  the Criterion Assessment contract: every refusal with its code and its exact message, the
       visitor-facilities composition accepted with its counts, its geometry the specimen's, and the
       admission tables frozen
+   M4 Evidence State's resolver: its seven roles, six rows with the owner's words and meanings (read
+      against evidence-state.md), its tokens, paint and treatment (five filled, not yet testable
+      hollow, unrecorded washed), its key note and its inspector section; M5 every system's
+      treatment, Spectral State and Criterion Assessment filling exactly what they assert
+   E  the Evidence State contract: every refusal with its code and its exact message, each role
+      accepted, the test's own composition over the specimen accepted with its geometry, and the role
+      table frozen
    X  negative controls: each check fails for its intended reason, including X6, mutated copies of
-      the labels module with the old bookkeeping put back, and X7, mutated copies of the contract
-      module with one plausible regression of the semantic system each */
+      the labels module with the old bookkeeping put back, X7, mutated copies of the contract
+      module with one plausible regression of the semantic system each, and X8, the same for
+      Evidence State: not yet testable filled, washed, dropped from the key or relabeled among them */
 import vm from 'node:vm';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -631,11 +639,11 @@ function criterion(RC, P = FIX) {
   refuses('C1.null', 'C1 semantic: null is SEMANTIC_SYSTEM, not "the default"', tiny({ semantic: null }), 'SEMANTIC_SYSTEM', 'semantic must be a plain object when present, got null');
   refuses('C1.array', 'C1 semantic given as an array is SEMANTIC_SYSTEM', tiny({ semantic: [] }), 'SEMANTIC_SYSTEM', 'semantic must be a plain object when present, got an array');
   refuses('C1.missing', 'C1 a semantic declaration without its system is SEMANTIC_SYSTEM', tiny({ semantic: {} }), 'SEMANTIC_SYSTEM',
-    'semantic.system must be one of spectral-state, criterion-assessment, got undefined');
-  refuses('C1.unknown', 'C1 a system outside the two is SEMANTIC_SYSTEM, with no fallback to Spectral State', tiny({ semantic: { system: 'criterion' } }), 'SEMANTIC_SYSTEM',
-    'semantic.system must be one of spectral-state, criterion-assessment, got "criterion"');
+    'semantic.system must be one of spectral-state, criterion-assessment, evidence-state, got undefined');
+  refuses('C1.unknown', 'C1 a system outside the admitted ones is SEMANTIC_SYSTEM, with no fallback to Spectral State', tiny({ semantic: { system: 'criterion' } }), 'SEMANTIC_SYSTEM',
+    'semantic.system must be one of spectral-state, criterion-assessment, evidence-state, got "criterion"');
   refuses('C1.number', 'C1 a system given as a number is SEMANTIC_SYSTEM', tiny({ semantic: { system: 2 } }), 'SEMANTIC_SYSTEM',
-    'semantic.system must be one of spectral-state, criterion-assessment, got 2');
+    'semantic.system must be one of spectral-state, criterion-assessment, evidence-state, got 2');
   refuses('C2.extra', 'C2 an extra key on the Criterion Assessment declaration is UNKNOWN_FIELD', crit({}, { ...CRIT, weight: 'w' }), 'UNKNOWN_FIELD', 'semantic: weight');
   refuses('C2.spectral', 'C2 a declaration key on { system: "spectral-state" } is UNKNOWN_FIELD', tiny({ semantic: { system: 'spectral-state', criterion: 'c' } }), 'UNKNOWN_FIELD', 'semantic: criterion');
   refuses('C2.states', 'C2 top-level states under Criterion Assessment are UNKNOWN_FIELD', crit({ states: [{ role: 'earned', label: 'e', meaning: 'e' }] }), 'UNKNOWN_FIELD', 'contract: states');
@@ -708,6 +716,180 @@ function criterion(RC, P = FIX) {
   for (const r of criterion(R)) check(r.name, r.ok, r.detail);
 }
 
+/* ------------------------------------------------------------------ E -- */
+/* Evidence State: its resolver (M4), the treatment of every role under all three systems (M5), and
+   its contract's refusals and acceptance (E1-E8). The
+   owner's six words are written here; the six meanings are written here too and read against
+   evidence-state.md, so a paraphrase in either place fails. */
+const EV = ['supported', 'partially-supported', 'weakened', 'contradicted', 'unresolved', 'not-yet-testable'];
+const EV_ALL = [...EV, 'unrecorded'];
+const EV_FILLED = ['supported', 'partially-supported', 'weakened', 'contradicted', 'unresolved'];
+const EV_WORDS = { 'supported': 'Supported', 'partially-supported': 'Partially supported', 'weakened': 'Weakened',
+                   'contradicted': 'Contradicted', 'unresolved': 'Unresolved', 'not-yet-testable': 'Not yet testable' };
+const EV_MEANINGS = {
+  'supported': 'available evidence supports the claim.',
+  'partially-supported': 'available evidence supports only a bounded part or a qualified extent of the claim.',
+  'weakened': 'material adverse evidence undermines the claim, without sufficient grounds to reject it.',
+  'contradicted': 'current evidence provides sufficient grounds to reject the claim as stated, within its declared scope and conditions; the assignment may change with new evidence.',
+  'unresolved': 'no sufficiently grounded positive or adverse disposition is warranted.',
+  'not-yet-testable': 'a meaningful test is unavailable at the current stage; ordinary missing or uncollected evidence is not enough.'
+};
+const EV_NOTE = 'A gray mark records no evidence. Not yet testable is drawn hollow and dashed, never filled.';
+const EV_DECLARED = [['claim', 'Claim'], ['scope', 'Scope'], ['basis', 'Basis']];
+const EVSEM = { system: 'evidence-state', claim: 'the place meets its posted visitor standard',
+                scope: 'every place in the fictional Vellmark park system; groups are not assessed',
+                basis: 'synthetic inspection notes, assigned for the exercise' };
+const EV_PROBES = [...PROBES, ...EV_ALL, 'Supported', 'not yet testable', 'Not yet testable'];
+/* the test's own Evidence State composition: the visitor-facilities specimen with every leaf's
+   assessment replaced by an evidence role in turn, so every role and unrecorded occur on many leaves;
+   synthetic, written for these checks, and not the published specimen */
+function evidenceOf(fac) {
+  const c = clone(fac);
+  c.semantic = { ...EVSEM };
+  leavesOf(c).forEach((n, i) => { delete n.assessment; n.evidence = EV_ALL[i % EV_ALL.length]; });
+  return c;
+}
+const EVFIX = evidenceOf(FIX.facilities);
+const evid = (extra, sem = EVSEM) => Object.assign({ root: { id: 'R', label: 'root' }, semantic: sem, nodes: [{ id: 'n', label: 'n', evidence: 'supported' }] }, extra);
+/* the six meanings as evidence-state.md states them, each after its role in The six roles */
+const OWNER_MD = fs.readFileSync(path.join(ROOT, 'evidence-state.md'), 'utf8');
+function evidenceResolver(RC, P = EVFIX) {
+  const out = [], add = (key, name, ok, detail) => out.push({ key, name, ok: !!ok, detail });
+  const asm = (d) => { try { return RC.contract.assemble(d); } catch (e) { return { error: e.message }; } };
+  const A = asm(P), S = A.system || {};
+  const data = !A.error && S.name === 'evidence-state' && S.title === 'Evidence State' && S.keyed === true && S.none === 'unrecorded' &&
+    JSON.stringify(S.roles) === JSON.stringify(EV_ALL) &&
+    same(S.declarations, EV_DECLARED.map(([field, label]) => ({ field, label, value: EVSEM[field] }))) &&
+    JSON.stringify(S.tokenNames) === JSON.stringify(EV.map((r) => '--evidence-' + r));
+  add('M4.data', 'M4 Evidence State\'s resolver: keyed, its seven roles with unrecorded last, none unrecorded, its three declarations Claim, Scope and Basis, and the six --evidence-* tokens',
+    data, A.error || `roles ${JSON.stringify(S.roles)} · declarations ${(S.declarations || []).map((x) => x.label).join(' · ')} · tokens ${(S.tokenNames || []).length}`);
+  const rows = S.rows || [];
+  add('M4.rows', 'M4 its key has six rows, the owner\'s roles in the owner\'s order, not yet testable its own row, unrecorded none',
+    rows.length === 6 && JSON.stringify(rows.map((r) => r.role)) === JSON.stringify(EV), JSON.stringify(rows.map((r) => r.role)));
+  add('M4.words', 'M4 each row and word() carries the owner\'s word, "Not yet testable" included, and unrecorded and anything else no word',
+    rows.length === 6 && rows.every((r) => r.label === EV_WORDS[r.role]) &&
+    EV_PROBES.every((r) => call(S.word, r) === (EV.includes(r) ? EV_WORDS[r] : null)),
+    rows.map((r) => r.label).join(' · '));
+  const lines = EV.map((r) => [r, OWNER_MD.includes('- **`' + r + '`** // ' + EV_MEANINGS[r])]);
+  add('M4.meanings', 'M4 each row carries its role\'s meaning, verbatim as evidence-state.md states it under The six roles',
+    rows.length === 6 && rows.every((r) => r.meaning === EV_MEANINGS[r.role]) && lines.every(([, ok]) => ok),
+    lines.filter(([, ok]) => !ok).map(([r]) => r + ' not in evidence-state.md').join(' · ') || rows.filter((r) => r.meaning !== EV_MEANINGS[r.role]).map((r) => r.role + ' off').join(' · ') || 'six of six');
+  const offPaint = EV_PROBES.map((r) => [r, call(S.paint, r), EV.includes(r) ? 'var(--evidence-' + r + ')' : 'var(--fg-1)']).filter(([, v, w]) => v !== w);
+  add('M4.paint', 'M4 each of the six roles paints var(--evidence-<role>), not yet testable included, and unrecorded, null and anything else the structural wash var(--fg-1), never a --state-* token',
+    offPaint.length === 0, offPaint.length ? 'off ' + JSON.stringify(offPaint) : EV.length + ' roles · wash ' + call(S.paint, 'unrecorded'));
+  const offTreat = EV_PROBES.map((r) => [r, call(S.treatment, r), EV_FILLED.includes(r) ? 'fill' : r === 'not-yet-testable' ? 'hollow' : 'wash']).filter(([, v, w]) => v !== w);
+  add('M4.treatment', 'M4 the five chromatic roles are filled, not yet testable is hollow, never filled and never washed, and unrecorded and anything else washed',
+    offTreat.length === 0, offTreat.length ? 'off ' + JSON.stringify(offTreat) : 'fill ×5 · hollow: not-yet-testable · wash');
+  const offAsserts = EV_PROBES.filter((r) => call(S.asserts, r) !== EV.includes(r));
+  add('M4.asserts', 'M4 asserts() is true of the six roles, which take a key row and a word, and false of unrecorded and anything else',
+    offAsserts.length === 0, offAsserts.length ? 'off ' + JSON.stringify(offAsserts) : 'six');
+  const kids = new Set(P.nodes.map((n) => n.parent).filter(Boolean));
+  const leaves = P.nodes.filter((n) => !kids.has(n.id) && n.container !== true), groups = P.nodes.filter((n) => kids.has(n.id) || n.container === true);
+  const offLeaf = leaves.filter((n) => call(S.roleOf, n) !== n.evidence ||
+    !same(call(S.stateOf, n), EV.includes(n.evidence) ? { role: n.evidence, label: EV_WORDS[n.evidence], meaning: EV_MEANINGS[n.evidence] } : null));
+  const offGroup = groups.filter((n) => call(S.stateOf, n) !== null || call(S.roleOf, n) !== 'unrecorded');
+  add('M4.nodes', 'M4 each leaf\'s role is its evidence and its state its row, an unrecorded leaf\'s none; a group asserts none and is unrecorded',
+    !A.error && leaves.length > 0 && offLeaf.length === 0 && offGroup.length === 0 && call(S.stateOf, null) === null,
+    A.error || `${leaves.length} leaves, ${groups.length} groups` + (offLeaf.length ? ` · leaves off ${offLeaf.length}` : '') + (offGroup.length ? ` · groups off ${offGroup.length}` : ''));
+  add('M4.key', 'M4 its key\'s owner note, and its inspector shows the declarations and "No evidence recorded" for a leaf with none',
+    S.note === EV_NOTE && same(S.inspect, { declarations: true, none: 'No evidence recorded' }), `${JSON.stringify(S.note)} · ${JSON.stringify(S.inspect)}`);
+  /* M5: every system's treatment is one of three words, and Spectral State and Criterion Assessment fill
+     exactly the roles they assert, with no note and nothing more in the inspector */
+  const systems = [['Spectral State', asm(FIX.specimen).system], ['an explicit spectral-state', asm(Object.assign(clone(FIX.specimen), { semantic: { system: 'spectral-state' } })).system],
+                   ['Criterion Assessment', asm(FIX.facilities).system], ['Evidence State', S]];
+  const m5 = systems.map(([name, X]) => {
+    if (!X) return { name, ok: false, why: 'no system' };
+    const words = EV_PROBES.map((r) => call(X.treatment, r));
+    const three = words.every((w) => w === 'fill' || w === 'hollow' || w === 'wash');
+    const keyedOld = X.name !== 'evidence-state';
+    const asWas = !keyedOld || EV_PROBES.every((r) => call(X.treatment, r) === (call(X.asserts, r) ? 'fill' : 'wash'));
+    const plain = !keyedOld || (X.note === null && same(X.inspect, { declarations: false, none: null }));
+    return { name, ok: three && asWas && plain, why: !three ? 'a fourth word ' + JSON.stringify(words.filter((w) => !['fill', 'hollow', 'wash'].includes(w))) : !asWas ? 'treatment is not fill-where-asserted' : !plain ? 'a note or an inspector section' : '' };
+  });
+  add('M5', 'M5 treatment() answers fill, hollow or wash for every probe under every system; Spectral State, explicit or absent, and Criterion Assessment fill exactly what they assert and wash the rest, with no key note and no inspector section beyond the row',
+    m5.every((x) => x.ok), m5.map((x) => x.name + (x.ok ? '' : ': ' + x.why)).join(' · '));
+  return out;
+}
+function evidenceContract(RC, P = EVFIX) {
+  const out = [], add = (key, name, ok, detail) => out.push({ key, name, ok: !!ok, detail });
+  const result = (data) => { try { RC.contract.assemble(data); return { ok: true }; } catch (e) { return { ok: false, code: e.code, message: e.message }; } };
+  const refuses = (key, name, data, code, msg) => {
+    const o = result(data), want = `radial contract ${code}: ${msg}`;
+    add(key, name, !o.ok && o.code === code && o.message === want, o.ok ? `accepted; expected ${code}` : o.message.slice(0, 170));
+  };
+  /* E1: the system's name, and nothing like it */
+  add('E1.name', 'E1 { system: "evidence-state" } with its three declarations is admitted', result(evid({})).ok, result(evid({})).message || 'accepted');
+  refuses('E1.near', 'E1 a near name is SEMANTIC_SYSTEM, with no fallback to another system', tiny({ semantic: { system: 'evidence' } }), 'SEMANTIC_SYSTEM',
+    'semantic.system must be one of spectral-state, criterion-assessment, evidence-state, got "evidence"');
+  /* E2: the key sets an Evidence State instance takes */
+  refuses('E2.extra', 'E2 an extra key on the Evidence State declaration is UNKNOWN_FIELD', evid({}, { ...EVSEM, weight: 'w' }), 'UNKNOWN_FIELD', 'semantic: weight');
+  refuses('E2.criterion', 'E2 a Criterion Assessment declaration on Evidence State is UNKNOWN_FIELD', evid({}, { ...EVSEM, criterion: 'c' }), 'UNKNOWN_FIELD', 'semantic: criterion');
+  refuses('E2.states', 'E2 top-level states under Evidence State are UNKNOWN_FIELD', evid({ states: [{ role: 'earned', label: 'e', meaning: 'e' }] }), 'UNKNOWN_FIELD', 'contract: states');
+  refuses('E2.nodeState', 'E2 a node state under Evidence State is UNKNOWN_FIELD', evid({ nodes: [{ id: 'n', label: 'n', state: 'earned' }] }), 'UNKNOWN_FIELD', 'nodes[0]: state');
+  refuses('E2.assessment', 'E2 an assessment under Evidence State is UNKNOWN_FIELD', evid({ nodes: [{ id: 'n', label: 'n', assessment: 'favorable' }] }), 'UNKNOWN_FIELD', 'nodes[0]: assessment');
+  refuses('E2.recordState', 'E2 a record state under Evidence State is UNKNOWN_FIELD', evid({ records: [{ id: 'r', label: 'r', state: 'earned' }] }), 'UNKNOWN_FIELD', 'records[0]: state');
+  refuses('E2.root', 'E2 root.evidence is UNKNOWN_FIELD: the framing root takes none', evid({ root: { id: 'R', label: 'root', evidence: 'supported' } }), 'UNKNOWN_FIELD', 'root: evidence');
+  refuses('E2.underCriterion', 'E2 evidence under Criterion Assessment is UNKNOWN_FIELD', crit({ nodes: [{ id: 'n', label: 'n', evidence: 'supported' }] }), 'UNKNOWN_FIELD', 'nodes[0]: evidence');
+  refuses('E2.underSpectral', 'E2 evidence under Spectral State is UNKNOWN_FIELD', tiny({ nodes: [{ id: 'n', label: 'n', evidence: 'supported' }] }), 'UNKNOWN_FIELD', 'nodes[0]: evidence');
+  /* E3: each declaration missing, empty, a number and an object, the others present */
+  for (const [k] of EV_DECLARED) {
+    const got = [[without(EVSEM, k), 'undefined'], [{ ...EVSEM, [k]: '' }, '""'], [{ ...EVSEM, [k]: 7 }, '7'], [{ ...EVSEM, [k]: { text: 'x' } }, 'an object']].map(([sem, shown]) => {
+      const o = result(evid({}, sem)), want = `radial contract SEMANTIC_DECLARATION: semantic.${k} must be a non-empty string, got ${shown}`;
+      return { ok: !o.ok && o.code === 'SEMANTIC_DECLARATION' && o.message === want, got: o.ok ? 'accepted' : o.message };
+    });
+    add('E3.' + k, `E3 semantic.${k} missing, empty, a number or an object is SEMANTIC_DECLARATION, naming the field`, got.every((g) => g.ok),
+      got.filter((g) => !g.ok).map((g) => g.got).join(' · ') || 'missing · empty · 7 · an object');
+  }
+  /* E4: every leaf declares one of the seven */
+  const ONE = 'one of ' + EV_ALL.join(', ');
+  refuses('E4.missing', 'E4 a leaf without evidence is NODE_ASSIGNMENT: nothing is inferred, not even unrecorded', evid({ nodes: [{ id: 'n', label: 'n' }] }), 'NODE_ASSIGNMENT',
+    `"n": every leaf declares its evidence, ${ONE}`);
+  refuses('E4.second', 'E4 every leaf is checked: the second leaf without evidence is named', evid({ nodes: [{ id: 'a', label: 'a', evidence: 'weakened' }, { id: 'b', label: 'b' }] }), 'NODE_ASSIGNMENT',
+    `"b": every leaf declares its evidence, ${ONE}`);
+  for (const [key, v, shown] of [['word', 'proven', '"proven"'], ['spectral', 'earned', '"earned"'], ['criterion', 'favorable', '"favorable"'], ['label', 'Not yet testable', '"Not yet testable"'],
+                                 ['spaced', 'not yet testable', '"not yet testable"'], ['retired', 'external', '"external"'], ['number', 1, '1'], ['null', null, 'null']])
+    refuses('E4.' + key, `E4 evidence ${shown} is NODE_ASSIGNMENT: only the seven roles, by their names`, evid({ nodes: [{ id: 'n', label: 'n', evidence: v }] }), 'NODE_ASSIGNMENT',
+      `"n": evidence ${shown} is not ${ONE}`);
+  /* E5: a container and an undrawn record take none */
+  refuses('E5.container', 'E5 evidence on a declared container is ASSIGNMENT_SCOPE', evid({ nodes: [{ id: 'g', label: 'g', container: true, evidence: 'supported' }, { id: 'n', label: 'n', evidence: 'supported' }] }),
+    'ASSIGNMENT_SCOPE', '"g" is a container: only a leaf takes evidence');
+  refuses('E5.parent', 'E5 evidence on a node with children is ASSIGNMENT_SCOPE, nothing aggregated', evid({ nodes: [{ id: 'g', label: 'g', evidence: 'contradicted' }, { id: 'n', label: 'n', parent: 'g', evidence: 'contradicted' }] }),
+    'ASSIGNMENT_SCOPE', '"g" is a container: only a leaf takes evidence');
+  refuses('E5.unrecorded', 'E5 even unrecorded on a container is ASSIGNMENT_SCOPE', evid({ nodes: [{ id: 'g', label: 'g', container: true, evidence: 'unrecorded' }, { id: 'n', label: 'n', parent: 'g', evidence: 'unresolved' }] }),
+    'ASSIGNMENT_SCOPE', '"g" is a container: only a leaf takes evidence');
+  refuses('E5.record', 'E5 evidence on an undrawn record is ASSIGNMENT_SCOPE', evid({ records: [{ id: 'r', label: 'r', evidence: 'supported' }] }), 'ASSIGNMENT_SCOPE',
+    '"r" is an undrawn record: only a leaf takes evidence');
+  /* E6: acceptance: each role on a leaf, a container and a record with none, and the test's composition */
+  const each = EV_ALL.filter((r) => !result(evid({ nodes: [{ id: 'n', label: 'n', evidence: r }] })).ok);
+  const grouped = result(evid({ nodes: [{ id: 'g', label: 'g', container: true }, { id: 'n', label: 'n', parent: 'g', evidence: 'not-yet-testable' }], records: [{ id: 'r', label: 'r' }] }));
+  add('E6.roles', 'E6 each of the seven roles is accepted on a leaf, not yet testable and unrecorded included, and a container and a record with none', each.length === 0 && grouped.ok,
+    each.length ? 'refused: ' + each.join(', ') : grouped.ok ? EV_ALL.join(' · ') : grouped.message);
+  const po = result(P), L = leavesOf(P), tally = {};
+  L.forEach((n) => { tally[n.evidence] = (tally[n.evidence] || 0) + 1; });
+  add('E6.composition', 'E6 the test\'s Evidence State composition is accepted: 220 leaves, every one of the seven roles on at least 31 of them; 28 containers and 2 records with none',
+    po.ok && L.length === 220 && EV_ALL.every((r) => tally[r] >= 31) && Object.keys(tally).length === 7 &&
+    P.nodes.filter((n) => !L.includes(n)).every((n) => n.evidence === undefined && n.assessment === undefined) && P.records.every((r) => r.evidence === undefined) && P.states === undefined,
+    po.ok ? `${L.length} leaves ${JSON.stringify(tally)}` : po.message);
+  /* E7: the same specimen under Evidence State: the geometry the parks specimen has */
+  const geo = ['weighted', 'equal'].map((allocation) => { try { return { allocation, ...sameGeometry(RC, FIX.specimen, P, allocation) }; } catch (e) { return { allocation, ok: false, error: e.message }; } });
+  add('E7', 'E7 the Evidence State layout is the specimen\'s: every identifier in the same order at the same position, radius, bearing, depth and parent, under both allocations',
+    geo.every((g) => g.ok && g.nodes === 249), geo.map((g) => g.error ? `${g.allocation}: ${g.error}` : `${g.allocation}: ${g.nodes} nodes, ${g.moved.length} moved`).join(' · '));
+  /* E8: EVIDENCE_ROLES is frozen as the other admission tables are, and lists the seven */
+  const t = (() => {
+    const a = RC.contract.EVIDENCE_ROLES; if (!a) return { exposed: false };
+    const n = a.length; let threw = false;
+    try { a.push('magenta'); } catch (e) { threw = e.name === 'TypeError'; }
+    const kept = a.length === n; if (!kept) a.length = n;
+    return { exposed: true, frozen: Object.isFrozen(a), threw, kept, roles: Array.from(a) };
+  })();
+  add('E8', 'E8 R.contract.EVIDENCE_ROLES lists the seven roles and is frozen: a host script\'s push throws and leaves it as it was',
+    t.exposed && t.frozen && t.threw && t.kept && JSON.stringify(t.roles) === JSON.stringify(EV_ALL), JSON.stringify(t));
+  return out;
+}
+{
+  for (const r of evidenceResolver(R)) check(r.name, r.ok, r.detail);
+  for (const r of evidenceContract(R)) check(r.name, r.ok, r.detail);
+}
 /* ------------------------------------------------------------------ X -- */
 { const L = layout(assemble(G.shallow(D))); const n = L.nodes.find((x) => x.kind === 'leaf'); n.ang += 1.0;
   check('X1 the invariant check detects a node pushed outside its parent\'s wedge', invariants(L).contain === 1); }
@@ -823,7 +1005,7 @@ rejects('X4 a kind with a shape outside the owner set', (() => { const m = G.bas
     ['the unassessed wash painted from a Spectral State token', 'M3', [["'var(--fg-1)'; }", "'var(--state-neutral)'; }"]]],
     ['Spectral State painting an absent role as no token', 'M1.paint', [["(role || 'neutral')", '(role)']]],
     ['an explicit spectral-state declaration reordering the declared states', 'M2', [["statesIn = list(d, 'states')", "statesIn = has(d, 'semantic') ? list(d, 'states').slice().reverse() : list(d, 'states')"]]],
-    ['the system names left open to a host script', 'C8', [["var SYSTEMS = Object.freeze(['spectral-state', 'criterion-assessment']);", "var SYSTEMS = ['spectral-state', 'criterion-assessment'];"]]],
+    ['the system names left open to a host script', 'C8', [["var SYSTEMS = Object.freeze(['spectral-state', 'criterion-assessment', 'evidence-state']);", "var SYSTEMS = ['spectral-state', 'criterion-assessment', 'evidence-state'];"]]],
   ];
   MUTATIONS.forEach(([what, target, pairs]) => {
     const text = mutate(pairs);
@@ -850,6 +1032,43 @@ rejects('X4 a kind with a shape outside the owner set', (() => { const m = G.bas
   check('X7 the M2 comparison sees inside the contract module\'s Maps and Sets: states reordered, a label changed, containers hidden each differ; the same content is equal',
     !same(A0.states, Ar.states) && !same(A0.byId, Al.byId) && !same(Hs.hidden, Hh.hidden) && same(A0.states, assemble(clone(sp)).states) && same(Hh.hidden, assemble(clone(FIX.raggedHidden)).hidden) &&
     Hh.hidden.size === 2, `hidden ${Hs.hidden.size} · ${Hh.hidden.size}`);
+}
+/* X8: the M4, M5 and E checks against mutated copies of the contract module, each with one plausible
+   regression of Evidence State: not yet testable filled, washed, dropped from the key or relabeled,
+   unrecorded given a row or a state token, a meaning paraphrased, a rule dropped, a key set widened,
+   a declaration lost, the role table left open. Every mutation must fail the check written for it; a
+   replacement that no longer matches the source is itself a failure, as in X6 and X7. */
+{
+  const src = fs.readFileSync(path.join(DIR, 'diagrams-radial-contract.js'), 'utf8');
+  const mutate = (pairs) => pairs.reduce((t, [a, b]) => (t !== null && t.split(a).length === 2 ? t.split(a).join(b) : null), src);
+  const MUTATIONS = [
+    ['not yet testable filled', 'M4.treatment', [["var EVIDENCE_FILLED = ['supported', 'partially-supported', 'weakened', 'contradicted', 'unresolved'];",
+      "var EVIDENCE_FILLED = ['supported', 'partially-supported', 'weakened', 'contradicted', 'unresolved', 'not-yet-testable'];"]]],
+    ['not yet testable washed', 'M4.treatment', [[" : role === 'not-yet-testable' ? 'hollow' : 'wash'; },", " : 'wash'; },"]]],
+    ['not yet testable missing from the key', 'M4.rows', [['var rows = EVIDENCE_SHOWN.map(', 'var rows = EVIDENCE_FILLED.map(']]],
+    ['not yet testable relabeled', 'M4.words', [["'not-yet-testable': 'Not yet testable' };", "'not-yet-testable': 'Untestable' };"]]],
+    ['unrecorded given a key row and a word', 'M4.rows', [["var EVIDENCE_SHOWN = ['supported', 'partially-supported', 'weakened', 'contradicted', 'unresolved', 'not-yet-testable'];",
+      "var EVIDENCE_SHOWN = ['supported', 'partially-supported', 'weakened', 'contradicted', 'unresolved', 'not-yet-testable', 'unrecorded'];"]]],
+    ['the unrecorded wash painted from a Spectral State token', 'M4.paint', [["'fg-1') + ')'; },", "'state-neutral') + ')'; },"]]],
+    ['a meaning paraphrased', 'M4.meanings', [["'supported': 'available evidence supports the claim.',", "'supported': 'the evidence supports the claim.',"]]],
+    ['a leaf without evidence accepted as unrecorded', 'E4.missing', [["need(!absent(n, 'evidence'), 'NODE_ASSIGNMENT', show(n.id) + ': every leaf declares its evidence, one of ' + EVIDENCE_ROLES.join(', '));",
+      "if (absent(n, 'evidence')) return;"]]],
+    ['evidence on a container accepted', 'E5.container', [["need(absent(n, 'evidence'), 'ASSIGNMENT_SCOPE', show(n.id) + ' is a container: only a leaf takes evidence');", '']]],
+    ['evidence on an undrawn record accepted', 'E5.record', [["need(absent(r, 'evidence'), 'ASSIGNMENT_SCOPE', show(r.id) + ' is an undrawn record: only a leaf takes evidence');", '']]],
+    ['states admitted beside Evidence State', 'E2.states', [["topEvidence: ['root', 'nodes', 'records', 'planes', 'kinds', 'edges', 'options', 'semantic']",
+      "topEvidence: ['root', 'nodes', 'records', 'planes', 'states', 'kinds', 'edges', 'options', 'semantic']"]]],
+    ['the basis declaration dropped', 'E3.basis', [["var EVIDENCE_DECLARATIONS = ['claim', 'scope', 'basis'];", "var EVIDENCE_DECLARATIONS = ['claim', 'scope'];"]]],
+    ['the evidence roles left open to a host script', 'E8', [["var EVIDENCE_ROLES = Object.freeze(['supported', 'partially-supported', 'weakened', 'contradicted', 'unresolved', 'not-yet-testable', 'unrecorded']);",
+      "var EVIDENCE_ROLES = ['supported', 'partially-supported', 'weakened', 'contradicted', 'unresolved', 'not-yet-testable', 'unrecorded'];"]]],
+    ['Criterion Assessment given a hollow role', 'M5', [["treatment: function (role) { return asserts(role) ? 'fill' : 'wash'; },", "treatment: function (role) { return role === 'caution' ? 'hollow' : asserts(role) ? 'fill' : 'wash'; },"]]],
+  ];
+  MUTATIONS.forEach(([what, target, pairs]) => {
+    const text = mutate(pairs);
+    if (text === null) { check(`X8 ${what}: the mutation applies`, false, 'a replacement no longer matches the contract source'); return; }
+    const RC = load(null, text), res = [...evidenceResolver(RC), ...evidenceContract(RC)], failing = res.filter((r) => !r.ok).map((r) => r.key);
+    const hit = res.find((r) => r.key === target);
+    check(`X8 ${what} fails ${target}`, failing.includes(target), `failing: ${failing.join(', ') || 'none'} · ${hit ? String(hit.detail).slice(0, 110) : 'no such check'}`);
+  });
 }
 
 console.log(`\nRESULT ${failed === 0 ? 'ALL PASS' : failed + ' FAILED'} · ${passed} passed`);
