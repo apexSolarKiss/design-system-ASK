@@ -1048,6 +1048,28 @@ C  Criterion Assessment's contract: every SEMANTIC_SYSTEM, SEMANTIC_DECLARATION,
    identifier for identifier, under both allocations; C8 SYSTEMS, ASSESSMENT_ROLES and
    DECLARATIONS frozen, each refusing a host script's push, and a system name pushed onto SYSTEMS
    still SEMANTIC_SYSTEM
+M4 Evidence State's resolver, on the test's own composition (the visitor-facilities specimen with an
+   evidence role on each leaf in turn, every role and unrecorded on 31 leaves or more; written for
+   these checks, not the published specimen): keyed, its seven roles with unrecorded last, none
+   unrecorded, Claim, Scope and Basis, the six --evidence-* tokens; six rows in the owner's order with
+   the owner's words and meanings, each meaning read against evidence-state.md, The six roles; every
+   role's paint, its treatment (five filled, not yet testable hollow, unrecorded and anything else
+   washed) and asserts(); each leaf's role and row; the key's owner note and the inspector's
+   declarations and "No evidence recorded"
+M5 treatment() under every system: fill, hollow or wash for every probe, Spectral State, explicit or
+   absent, and Criterion Assessment filling exactly what they assert and washing the rest, with no
+   key note and no inspector words
+E  Evidence State's contract: E1 the system admitted and a near name refused SEMANTIC_SYSTEM; E2 every
+   key outside its sets UNKNOWN_FIELD (an extra or a Criterion declaration, states, a node's or a
+   record's state, a node's assessment, the root's evidence, evidence under the other two systems);
+   E3 each declaration missing, empty, a number or an object SEMANTIC_DECLARATION, naming the field;
+   E4 a leaf without evidence, or with any value but the seven roles, NODE_ASSIGNMENT, nothing
+   inferred; E5 evidence on a container, a node with children (unrecorded included) or a record
+   ASSIGNMENT_SCOPE; E6 each role accepted on a leaf, and the test's composition with its counts; E7
+   its layout the specimen's, identifier for identifier, under both allocations; E8
+   R.contract.EVIDENCE_ROLES frozen; E9 the legend model built in Node: the six rows, Evidence State,
+   the three declarations and the note, Criterion Assessment's with no note; E10 a keyed system with
+   no declarations: an empty declaration list and no error
 X  negative controls: the invariant checks and the geometry comparison each fail for their
    reason; X4 rejects Spectral State's retired external role, declared or on a node or a record,
    with a message that names it retired, and accepts each of the seven remaining roles; X6 runs
@@ -1061,7 +1083,13 @@ X  negative controls: the invariant checks and the geometry comparison each fail
    token, an absent role painted as no token, an explicit declaration reordering the states, the
    system names left open to a host script), each
    failing the check written for it, and shows the geometry and model comparisons detect a moved
-   leaf, a 1e-9 displacement, a reordered state, a changed label and a hidden container
+   leaf, a 1e-9 displacement, a reordered state, a changed label and a hidden container; X8 runs the
+   M4, M5 and E checks on mutated copies of the contract module (not yet testable filled, washed,
+   dropped from the key or relabeled; unrecorded given a key row and a word, or its wash painted from
+   a --state- token; a meaning paraphrased; a leaf without evidence accepted, evidence on a container
+   or a record accepted, states admitted beside Evidence State, the basis declaration dropped, the
+   role table left open to a host script; Criterion Assessment given a hollow role), each failing the
+   check written for it
 ```
 
 **The retired role's control is the contract before Spectral State v2.0.** Run against that
@@ -1465,7 +1493,7 @@ C  the responsive chrome, on the third host and once on the specimen shell: one 
    a phone turned, both themes, destroy and remount, chrome configuration errors; no flip or
    refit loop where the Fit straddles a tier, a selection never changing the arrangement, Escape
    forgetting a set-aside panel, no unreadable legend strip on a short wide canvas, focus never
-   passing through another control, refits carrying their cause; C20 opens all three shells;
+   passing through another control, refits carrying their cause; C20 opens all four shells;
    C27 to C30 the visitor-facilities shell's keyed legend: offered, and opened by a real press, at
    1024x768, 390x844, 393x666, 844x390 and 568x320, its three words and five declarations each
    scrolled whole into the panel and the canvas and drawn on top; withdrawn with every other
@@ -1486,7 +1514,12 @@ C  the responsive chrome, on the third host and once on the specimen shell: one 
    declarations shown; the canvas, which holds the stage, hidden with the key, mounted and shown
    with it; an open <dialog>. X12, an engine copy without the open-key check, fails C32 with every
    closed legend mounted; X13, a check that walks past the element holding the map, fails C33 at
-   the hidden canvas
+   the hidden canvas. C34 to C38 the step-free-access shell's keyed legend, under Evidence State,
+   swept as C27 to C29: offered and opened by a real press at the same five sizes, its six word rows,
+   each with the owner's meaning, and its three declarations each scrolled whole into the panel and
+   the canvas, on top (C34); every trigger withdrawn at 520x190 and 320x170 (C35); kept open and
+   readable over the pill a not-yet-testable selection opens (C36); its slot in a hidden wrapper
+   refused KEY_REQUIRED in Evidence State's words, the host as it was (C37); no uncaught error (C38)
 ```
 
 M6 checks that `DIAGRAM_RADIAL.VERSION` is 3.
@@ -1590,8 +1623,9 @@ Headless touch emulation is **not** iPhone or Safari evidence; the pattern's dev
 
 The **full-stack harness** of [`diagram-interactive-radial`](../patterns/diagram-interactive-radial/README.md): every optional module (inspector,
 facets, legend, chrome, export, theme) on the synthetic composition, in two hosts, once on the
-reference specimen, which the fixture loads only when a check asks for it, and on the
-visitor-facilities composition under Criterion Assessment. Keys that peel layers
+reference specimen, which the fixture loads only when a check asks for it, on the
+visitor-facilities composition under Criterion Assessment, and on the step-free-access composition
+under Evidence State. Keys that peel layers
 arrive as trusted DevTools input; the other checks drive the modules' own controls in the page.
 Each check is an in-page function, and group X runs some of them again against a planted fault in
 a copy of a module, each of which must fail the check written for it.
@@ -1719,6 +1753,25 @@ A  Criterion Assessment on the visitor-facilities composition, on its own page: 
    plate, key and refusals; no uncaught error. X65 to X70 plant the Criterion paint read from a
    --state- token, an unassessed row, option or word, and the diagram plate accepted, each failing
    the A check written for it
+E  Evidence State on the step-free-access composition, on its own page: E1 the key (the six words,
+   each with its meaning read from evidence-state.md, on their own --evidence- tokens, the five
+   chromatic roles filled and Not yet testable a round dashed lavender-gray edge with nothing inside,
+   no unrecorded row, then Evidence State, Claim, Scope and Basis and the owner note); E2 the default
+   announcements carrying Not yet testable, an unrecorded leaf's none, and the start message the
+   claim; E3 the chooser by a real click where a not-yet-testable leaf meets another, its swatch
+   hollow; E4 the evidence facet's six options in the owner's order, 16, 73, 42, 29, 23 and 21, Not
+   yet testable's swatch hollow, no unrecorded option, a filter bounding the places to 21 and 37; E5
+   the inspector's section for each role (word, meaning, the three declarations, its tint), the 2px
+   dashed lavender-gray rail on Not yet testable's only, "No evidence recorded" in --fg-3 for an
+   unrecorded leaf, none for a group, the root or a record; E6 KEY_REQUIRED and E7 TOKENS (the
+   not-yet-testable token emptied) in the system's words, an Evidence State instance, the host
+   untouched; E8 the strict swatch facet and E9 the muted-only tone; E10 the export: one control,
+   the page plate with the six evidence tokens and no --state-, the key with its dashed circle for
+   Not yet testable, the declarations and the note, its 21 hollow marks with no fill and a dashed
+   edge, and the refusals; E11 no uncaught error. X71 to X76 plant not yet testable filled, washed,
+   dropped from the key or relabeled Untested in the contract module, failing E1 (and, relabeled,
+   E4 and E2); X77 plants its swatch's edge solid and X78 drops its inspector rail from the page,
+   failing E1 and E5
 X  planted faults: OR as AND, the record layer below the selection, rows without direction, an
    unbounded drawer, a panel without its claim, a locator linking anything, the root framed alone,
    a hidden selection kept, a selection refitting the opened sheet, the sheet claiming before it
@@ -1786,7 +1839,14 @@ KEY_REQUIRED and TOKENS, each leaving the host untouched; one control and the di
 at the click; the page plate in both themes carrying the three words, the system's name and the five
 declarations, its tokens the base five and the three assessment tokens, with no --state- token and no
 unassessed word; with controls for a key removed at the click ('key missing') and for that reading on
-the Spectral specimen, which fails it.
+the Spectral specimen, which fails it. Under Evidence State, on the step-free-access composition
+(E29 to E34): the same refusals at mount in the system's words, an Evidence State instance; KEY_REQUIRED
+and TOKENS (evidence-state.css off, naming --evidence-supported); one control; the page plate in both
+themes carrying the six words, the heading Evidence State, the claim, scope and basis and the owner
+note, its tokens the base five and the six evidence tokens, no --state- token and no unrecorded word,
+Not yet testable's key swatch a dashed circle with no fill, and its 21 marks kept hollow with no fill
+and a dashed edge; with controls for those marks planted with a solid edge before the click (E34a) and
+for that reading on the Spectral specimen (E34b), each failing it.
 
 ```
 node tests/radial-export.mjs             # --out DIR keeps the review PNGs and the results
@@ -1798,7 +1858,7 @@ Guards the interactive [`diagram-interactive-spine`](../patterns/diagram-interac
 [`diagram-interactive-radial`](../patterns/diagram-interactive-radial/README.md) on the surface treatments'
 fill paint ([`surface-treatments.css`](../surface-treatments.css), FILL PAINT). It serves the repository
 read-only and opens the spine's and the radial's gallery previews, the radial's synthetic composition, its
-visitor-facilities composition and its arrow fixture ([`radial-arrows-fixture.html`](radial-arrows-fixture.html)), in headless Chrome, in both schemes: hover and a locking click with a real pointer, keyboard focus with
+visitor-facilities and step-free-access compositions and its arrow fixture ([`radial-arrows-fixture.html`](radial-arrows-fixture.html)), in headless Chrome, in both schemes: hover and a locking click with a real pointer, keyboard focus with
 real keys, and the rest of selection, zoom and Fit through the page's own API or a dispatched click on a
 node or a zoom button.
 
@@ -1848,10 +1908,22 @@ C  the visitor-facilities composition, Criterion Assessment: every assessed mark
    moving no mark, swatch or dot (C3), and --assessment-favorable overridden moving exactly the
    favorable marks and their key, facet and dot (C4): equal values cannot tell aliasing apart, so
    this reads token references
+V  the step-free-access composition, Evidence State: every mark in a chromatic role at 100% of its
+   --evidence- token, by reference and against an independent value map, its chip a hole; all 21
+   not-yet-testable marks, and a ring's chip, hollow: no fill paint, a transparent inside at full
+   opacity (never the wash), a dashed lavender-gray edge; every unrecorded leaf, container and the
+   root at the 15% wash of --fg-1 (V1); the filled rings holed, and the page plate holding the six
+   evidence tokens and no --state- or --assessment- token, its hollow marks still hollow and dashed
+   (V2); zoomed in on a not-yet-testable leaf and back at the Fit, the same dash pattern, each dash at
+   least 2 screen pixels zoomed in (V3); every --state- and --assessment- role token at a sentinel
+   moving no evidence mark (V4)
 N  controls: with surface-treatments.css off, S's paint check fails (N1); with structural painted its
    former yellow, role and ink bound alike, the binding checks pass and S fails its state and ink maps on
    the structural nodes only (N2); the assessment tokens aliased to --state- tokens fail C3 (N3), caution
-   aliased to favorable fails C4 (N4), and criterion-assessment.css off fails C1 (N5)
+   aliased to favorable fails C4 (N4), and criterion-assessment.css off fails C1 (N5); not yet
+   testable planted filled (N6), washed (N7) or with a solid edge (N8) fails V1 on its 21 marks for
+   that reason alone, supported aliased to --state-earned fails V4's reading on the 16 supported
+   marks (N9), and evidence-state.css off fails V1 (N10)
 ```
 
 Each fix this guard was written for was reverted alone, in its own copy, and the suite run against it: the
