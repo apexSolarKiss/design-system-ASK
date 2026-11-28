@@ -6,9 +6,11 @@
    nothing with the reference specimen: other identifiers, other fields, another hierarchy. It
    derives everything from the data it is given, so the same function serves every hierarchy
    shape the owner tests use (base, shallow, ragged, deeper, flat), the visitor-facilities
-   composition, whose data declares Criterion Assessment, and the step-free-access composition,
-   whose data declares Evidence State: there the status facet becomes the system's swatch facet,
-   which takes the owner's words, and the export offers the page plate only.
+   composition, whose data declares Criterion Assessment, the step-free-access composition,
+   whose data declares Evidence State, and the works-plan composition, whose data declares Review
+   State: there the status facet becomes the system's swatch facet, which takes the owner's words,
+   and the export offers the page plate only, or, under Review State, nothing: the adapter declares
+   no export section, and its page lists no export module.
    DOWNSTREAM: write your own; nothing here is part of the owner contract. */
 (function (root) {
   'use strict';
@@ -76,12 +78,16 @@
        Evidence State declaration: the evidence facet, its six roles in the owner's order */
     var criterion = !!(data.semantic && data.semantic.system === 'criterion-assessment');
     var evidence = !!(data.semantic && data.semantic.system === 'evidence-state');
+    var review = !!(data.semantic && data.semantic.system === 'review-state');
     var colorFacet = criterion
       ? { id: 'assessment', title: 'visitor facilities', family: 'items', value: function (x) { return x.assessment; },
           order: ['favorable', 'caution', 'adverse'], swatch: true }
       : evidence
       ? { id: 'evidence', title: 'Evidence State', family: 'items', value: function (x) { return x.evidence; },
           order: ['supported', 'partially-supported', 'weakened', 'contradicted', 'unresolved', 'not-yet-testable'], swatch: true }
+      : review
+      ? { id: 'review', title: 'Review State', family: 'items', value: function (x) { return x.review ? x.review.outcome : undefined; },
+          order: ['proposed', 'correction-requested', 'open', 'accepted', 'declined'], swatch: true }
       : { id: 'status', title: 'status', family: 'items', value: function (x) { return x.state; },
           label: function (r) { return states.has(r) ? states.get(r).label : r; },
           order: (data.states || []).map(function (s) { return s.role; }), swatch: true };
@@ -106,7 +112,7 @@
       }
     };
 
-    return Object.assign({}, base, {
+    var out = Object.assign({}, base, {
       text: Object.assign({}, base.text || {}, {
         census: { complete: '{visible} of {total} places', filtered: '{visible} of {total} places \u00B7 {relations} links \u00B7 {active} filter{s}' },
         filtered: { on: '{visible} of {total}', off: '' },
@@ -126,6 +132,10 @@
       },
       theme: 'own'
     });
+    /* a Review State instance exports no image: its page lists no export module, and the adapter
+       declares none */
+    if (review) delete out.export;
+    return out;
   }
 
   root.RADIAL_NEUTRAL = { adapterFor: adapterFor, modules: ['inspector', 'facets', 'legend', 'chrome', 'export', 'theme'] };
