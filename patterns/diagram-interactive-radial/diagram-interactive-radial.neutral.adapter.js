@@ -5,9 +5,10 @@
    DEVELOPMENT AND TEST COMPOSITION. It shows the owner modules running on content that shares
    nothing with the reference specimen: other identifiers, other fields, another hierarchy. It
    derives everything from the data it is given, so the same function serves every hierarchy
-   shape the owner tests use (base, shallow, ragged, deeper, flat), and the visitor-facilities
-   composition, whose data declares Criterion Assessment: there the status facet becomes the
-   assessment facet, which takes the owner's words, and the export offers the page plate only.
+   shape the owner tests use (base, shallow, ragged, deeper, flat), the visitor-facilities
+   composition, whose data declares Criterion Assessment, and the step-free-access composition,
+   whose data declares Evidence State: there the status facet becomes the system's swatch facet,
+   which takes the owner's words, and the export offers the page plate only.
    DOWNSTREAM: write your own; nothing here is part of the owner contract. */
 (function (root) {
   'use strict';
@@ -71,11 +72,16 @@
       }
     };
 
-    /* a Criterion Assessment declaration: the assessment facet in place of the status facet */
+    /* a Criterion Assessment declaration: the assessment facet in place of the status facet; an
+       Evidence State declaration: the evidence facet, its six roles in the owner's order */
     var criterion = !!(data.semantic && data.semantic.system === 'criterion-assessment');
+    var evidence = !!(data.semantic && data.semantic.system === 'evidence-state');
     var colorFacet = criterion
       ? { id: 'assessment', title: 'visitor facilities', family: 'items', value: function (x) { return x.assessment; },
           order: ['favorable', 'caution', 'adverse'], swatch: true }
+      : evidence
+      ? { id: 'evidence', title: 'Evidence State', family: 'items', value: function (x) { return x.evidence; },
+          order: ['supported', 'partially-supported', 'weakened', 'contradicted', 'unresolved', 'not-yet-testable'], swatch: true }
       : { id: 'status', title: 'status', family: 'items', value: function (x) { return x.state; },
           label: function (r) { return states.has(r) ? states.get(r).label : r; },
           order: (data.states || []).map(function (s) { return s.role; }), swatch: true };
@@ -109,8 +115,8 @@
       inspector: inspector,
       facets: facets,
       export: {
-        filenameBase: criterion ? 'radial-facilities' : 'radial-specimen',
-        profiles: criterion ? { page: true } : { page: true, diagram: true },
+        filenameBase: criterion ? 'radial-facilities' : evidence ? 'radial-access' : 'radial-specimen',
+        profiles: criterion || evidence ? { page: true } : { page: true, diagram: true },
         mark: 'required',
         fonts: 'carrier',
         header: { subtitle: 'specimen \u00B7 synthetic data' },

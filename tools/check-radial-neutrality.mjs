@@ -61,6 +61,8 @@ const EXCLUDED = [
   P + 'diagram-interactive-radial.neutral.adapter.js',  // the synthetic composition's full-stack adapter: example content
   P + 'diagram-interactive-radial.facilities.html',     // the visitor-facilities composition's shell: example content
   P + 'diagram-interactive-radial.facilities.source.js', // its data and adapter, generated: example content
+  P + 'diagram-interactive-radial.access.html',         // the step-free-access composition's shell: example content
+  P + 'diagram-interactive-radial.access.source.js',    // its data and adapter, generated: example content
   P + 'README.md',                              // the contract's prose, which names its example
   P + 'diagrams-fit.js',                        // the shared Fit helper, byte-identical to its owner copy
   P + 'diagrams-pointer.js',                    // a generated mirror of the scanned canonical
