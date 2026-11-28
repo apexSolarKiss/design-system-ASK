@@ -344,7 +344,7 @@ export const ACCESS_SEMANTIC = {
   system: 'evidence-state',
   claim: 'the place can be entered and crossed step-free from its main entrance',
   scope: 'every place in the fictional Vellmark park system, built or proposed; groups take no evidence',
-  basis: 'a synthetic survey derived from each place’s generated surface and status, with no new draw: paved routes support the claim, grass and waterside paths support part of it, woodland trails weaken it and a stepped entrance contradicts it; works under way leave it unresolved, a proposed place cannot be tested until it is built, and a closed place was not surveyed'
+  basis: 'a synthetic route survey derived from each place\u2019s generated surface and status, with no new draw; closed places were not surveyed'
 };
 const ACCESS_SURFACE = { paved: 'supported', lawn: 'partially-supported', water: 'partially-supported', wooded: 'weakened', built: 'contradicted' };
 export function evidenceFor(n) {
@@ -364,7 +364,7 @@ export function access(D = parks()) {
 export const ACCESS_ADAPTER = Object.assign(JSON.parse(JSON.stringify(ADAPTER)), {
   legend: {
     headings: { state: 'color = evidence on step-free access', line: 'line = link kind', shape: 'shape = surface' },
-    bound: 'Distance from the center is depth and wedge width is size; position and adjacency encode nothing. Color is the evidence on the declared claim only, never a verdict on what is true: a place with no evidence recorded keeps the structural wash.'
+    bound: 'Distance from the center is depth and wedge width is size; position and adjacency encode nothing. Color is the evidence on the declared claim only, never a verdict on what is true. A proposed place cannot be tested until it is built; a closed place was not surveyed and keeps the structural wash.'
   }
 });
 
