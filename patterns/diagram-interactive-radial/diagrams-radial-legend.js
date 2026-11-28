@@ -1,7 +1,7 @@
 /* diagrams-radial-legend.js — the legend module of the interactive radial pattern: a legend
    model built from the declared system's key rows (Spectral State's declared states, or Criterion
-   Assessment's owner words, name and declarations), planes and kinds, and a live legend rendered into the
-   host's [data-radial-slot="legend"].
+   Assessment's or Evidence State's owner words, name, declarations and owner note), planes and
+   kinds, and a live legend rendered into the host's [data-radial-slot="legend"].
 
    design-system-ASK surface pattern `diagram-interactive-radial`. DS-owned: re-vendor
    byte-identical, never hand-edit in a consumer. Optional for an instance: list it as
@@ -11,7 +11,8 @@
    and escapes every string; the adapter supplies every word: the three headings, and an
    optional bound line stating what the geometry does not encode. Spectral State's labels and
    meanings, plane labels and kind labels come from the data's own declarations; Criterion
-   Assessment's words and declaration labels are its owner's, and its declared values the data's. Optionally the adapter
+   Assessment's and Evidence State's words, meanings, declaration labels and note are their owners',
+   and their declared values the data's. Optionally the adapter
    adds a note under a plane or a kind (notes.planes, notes.kinds, by id), and may replace the
    per-kind rows with one line of text (shapes) where its kinds are better read as a sentence. */
 (function (root) {
@@ -64,10 +65,12 @@
     var m = { headings: { state: cfg.headings.state, line: cfg.headings.line, shape: cfg.headings.shape },
               states: states, planes: planes, kinds: kinds, shapes: cfg.shapes === undefined ? null : cfg.shapes,
               bound: cfg.bound === undefined ? null : cfg.bound };
-    /* a keyed system's key carries its name and declarations, under its rows; Spectral's model is unchanged */
+    /* a keyed system's key carries its name and declarations, under its rows, and its owner note
+       where it has one; Spectral's model is unchanged */
     if (M.system.keyed) {
       m.system = M.system.title;
       m.declarations = (M.system.declarations || []).map(function (x) { return { field: x.field, label: x.label, value: x.value }; });
+      if (M.system.note) m.note = M.system.note;
     }
     return m;
   }
@@ -125,6 +128,7 @@
           frag.appendChild(r);
         });
       }
+      if (m.note) frag.appendChild(div('radial-legend-note', m.note));
     }
     if (m.planes.length) {
       frag.appendChild(div('radial-legend-h', m.headings.line));

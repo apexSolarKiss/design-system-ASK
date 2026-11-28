@@ -692,6 +692,8 @@
                 y += 7;
               });
             }
+            /* a keyed system's owner note, across the column, under its declarations */
+            if (note(m.note)) { y += cellText('meaning', m.note, x0, G.legendW, 12, 16, y); y += 7; }
           }
           if (m.planes.length) {
             heading(m.headings.line);

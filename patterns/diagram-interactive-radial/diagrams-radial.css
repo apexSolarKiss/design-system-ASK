@@ -5,7 +5,8 @@
    spectral-state.css, with surface-panel.css then surface-treatments.css: the fill paint that
    paints every role mark is theirs, so the core needs them as the modules' triggers do. An
    instance that declares Criterion Assessment also loads criterion-assessment.css after
-   spectral-state.css, for its role values. It
+   spectral-state.css, for its role values, and one that declares Evidence State loads
+   evidence-state.css there, for its. It
    owns the pattern's own metrics (label sizes, marks, chrome), so it
    stands outside the type-role checker's governed set by declared disposition, as the other
    diagram patterns do.
@@ -13,11 +14,12 @@
    ENCODING
      color   the instance's one declared system only: one --st custom property per mark, which
              the engine sets from that system's role — a --state-* role under Spectral State, an
-             --assessment-* role under Criterion Assessment. The system's treatment of the role
+             --assessment-* role under Criterion Assessment, an --evidence-* role under Evidence
+             State. The system's treatment of the role
              decides how it draws: a filled role at 100% by FILL PAINT (surface-treatments.css,
-             .surface-fill); a hollow role (.radial-mark--hollow) with no fill and a dashed edge in
-             its color; a mark that asserts none, an unassessed leaf included, is structure and
-             keeps this sheet's neutral wash
+             .surface-fill); a hollow role (.radial-mark--hollow, Evidence State's not yet testable)
+             with no fill and a dashed edge in its color; a mark that asserts none, an unassessed or
+             unrecorded leaf included, is structure and keeps this sheet's neutral wash
      shape   a declared kind
      line    a relation's plane: drawn always (solid), drawn on selection (dashed)
      radius  containment depth; never importance
@@ -189,6 +191,8 @@ body.radial-page {
 .radial-legend-glyph * { fill: var(--fg-1); fill-opacity: 0.15; stroke: var(--fg-1); stroke-width: 1.2; }
 .radial-legend-glyph .chip { fill-opacity: 1; stroke: none; }
 .radial-legend-bound { margin-top: 9px; font-size: 10px; color: var(--fg-2); line-height: 1.38; }
+/* a keyed system's owner note, under its declarations */
+.radial-legend-note { margin: 6px 0 2px; font-size: 10px; color: var(--fg-2); line-height: 1.38; }
 
 .radial-caption { bottom: 18px; left: 50%; transform: translateX(-50%); padding: 9px 14px; font-size: 10px;
                   letter-spacing: var(--tracking-wide); color: var(--fg-2); text-align: center; line-height: 1.45; max-width: 420px; z-index: 1; }
@@ -289,6 +293,14 @@ body.radial-page {
 .radial-insp-dot { width: 11px; height: 11px; border-radius: 50%; background: var(--st, var(--fg-1)); flex: none; }
 .radial-insp-state-name { font-family: var(--font-mono); font-size: 11px; }
 .radial-insp-state-mean { color: var(--fg-2); }
+/* a leaf whose system says, in words, that it asserts none: muted, with no swatch */
+.radial-insp-state--none .radial-insp-state-mean { color: var(--fg-3); }
+/* a system read with its declarations: the role's row, its meaning on its own line, then each
+   declaration labeled; a hollow role's section carries a 2px dashed rail in the role's color */
+.radial-insp-state-sec { margin-bottom: 10px; }
+.radial-insp-state-sec .radial-insp-state { flex-wrap: wrap; row-gap: 4px; margin-bottom: 4px; }
+.radial-insp-state-sec .radial-insp-state-mean { flex-basis: 100%; }
+.radial-insp-state-sec--hollow { border-left: 2px dashed var(--st); padding-left: 9px; }
 .radial-insp-field { margin: 9px 0; }
 .radial-insp-lbl { font-family: var(--font-mono); font-size: 8.5px; letter-spacing: 0.14em; text-transform: uppercase;
                    color: var(--fg-3); display: block; margin-bottom: 2px; }

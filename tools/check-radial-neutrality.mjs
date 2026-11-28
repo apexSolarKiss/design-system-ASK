@@ -128,6 +128,7 @@ semanticevidence topevidence nodeevidence recordevidence evidence supported part
 testable yet unrecorded recorded gray dashed filled
 available supports bounded part qualified extent material undermines without sufficient sufficiently grounds reject current
 provides as stated within conditions may new grounded disposition warranted meaningful test ordinary uncollected enough
+sec
 `.split(/\s+/).filter(Boolean));
 
 const USAGE = `usage: check-radial-neutrality.mjs [--deny FILE] | --self-test`;

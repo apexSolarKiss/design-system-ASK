@@ -30,8 +30,8 @@
       hollow, unrecorded washed), its key note and its inspector section; M5 every system's
       treatment, Spectral State and Criterion Assessment filling exactly what they assert
    E  the Evidence State contract: every refusal with its code and its exact message, each role
-      accepted, the test's own composition over the specimen accepted with its geometry, and the role
-      table frozen
+      accepted, the test's own composition over the specimen accepted with its geometry, the role
+      table frozen, and the legend model it gives the key, with or without declarations
    X  negative controls: each check fails for its intended reason, including X6, mutated copies of
       the labels module with the old bookkeeping put back, X7, mutated copies of the contract
       module with one plausible regression of the semantic system each, and X8, the same for
@@ -717,8 +717,8 @@ function criterion(RC, P = FIX) {
 }
 
 /* ------------------------------------------------------------------ E -- */
-/* Evidence State: its resolver (M4), the treatment of every role under all three systems (M5), and
-   its contract's refusals and acceptance (E1-E8). The
+/* Evidence State: its resolver (M4), the treatment of every role under all three systems (M5), its
+   contract's refusals and acceptance (E1-E8), and the legend model it gives the key (E9, E10). The
    owner's six words are written here; the six meanings are written here too and read against
    evidence-state.md, so a paraphrase in either place fails. */
 const EV = ['supported', 'partially-supported', 'weakened', 'contradicted', 'unresolved', 'not-yet-testable'];
@@ -890,6 +890,28 @@ function evidenceContract(RC, P = EVFIX) {
   for (const r of evidenceResolver(R)) check(r.name, r.ok, r.detail);
   for (const r of evidenceContract(R)) check(r.name, r.ok, r.detail);
 }
+/* E9, E10: the legend model, DOM-free, built in Node from the legend module the page loads. Under
+   Evidence State it carries the six rows, the system's name, its three declarations and the owner
+   note; Criterion Assessment's carries no note. A keyed system with no declarations gives an empty
+   list, and nothing reads a first declaration that is not there. */
+{
+  const ctx = {}; ctx.window = ctx; vm.createContext(ctx);
+  for (const f of ['diagrams-radial-contract.js', 'diagrams-radial-legend.js'])
+    vm.runInContext(fs.readFileSync(path.join(DIR, f), 'utf8'), ctx, { filename: f });
+  const RL = ctx.DIAGRAM_RADIAL, cfg = { headings: { state: 'color', line: 'line', shape: 'shape' } };
+  const model = (A) => { try { return RL.modules.legend.model(A, cfg); } catch (e) { return { error: e.message }; } };
+  const E = model(RL.contract.assemble(clone(EVFIX))), C = model(RL.contract.assemble(clone(FIX.facilities)));
+  check('E9 the Evidence State legend model: the six rows with the owner\'s words and meanings, "Evidence State", Claim, Scope and Basis with their values, and the owner note; Criterion Assessment\'s has no note',
+    !E.error && same(E.states, EV.map((r) => ({ role: r, label: EV_WORDS[r], meaning: EV_MEANINGS[r] }))) && E.system === 'Evidence State' &&
+    same(E.declarations, EV_DECLARED.map(([field, label]) => ({ field, label, value: EVSEM[field] }))) && E.note === EV_NOTE &&
+    !C.error && C.system === 'Criterion Assessment' && C.declarations.length === 5 && !('note' in C),
+    E.error || C.error || `${E.states.length} rows · ${E.declarations.map((d) => d.label).join(' · ')} · ${JSON.stringify(E.note)} · criterion note ${'note' in C ? 'present' : 'absent'}`);
+  const A = RL.contract.assemble(clone(EVFIX)), none = Object.assign({}, A, { system: Object.freeze(Object.assign({}, A.system, { declarations: Object.freeze([]) })) });
+  const Z = model(none);
+  check('E10 a keyed system with no declarations: its legend model has an empty declaration list and keeps its rows and note, with no error',
+    !Z.error && Array.isArray(Z.declarations) && Z.declarations.length === 0 && Z.states.length === 6 && Z.note === EV_NOTE, Z.error || JSON.stringify(Z.declarations));
+}
+
 /* ------------------------------------------------------------------ X -- */
 { const L = layout(assemble(G.shallow(D))); const n = L.nodes.find((x) => x.kind === 'leaf'); n.ang += 1.0;
   check('X1 the invariant check detects a node pushed outside its parent\'s wedge', invariants(L).contain === 1); }

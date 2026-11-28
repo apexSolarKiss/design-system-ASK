@@ -188,7 +188,8 @@
 
     /* the facets: values per item or relation, options with their counts over the whole data */
     /* under a keyed system a swatch facet is strict: its values are the system's roles, its labels
-       the owner words, and a role that asserts nothing (unassessed) is no option */
+       the owner words, and a role that asserts nothing (unassessed, unrecorded) is no option; a
+       role drawn hollow (not yet testable) is its own option, with its hollow swatch */
     var strict = function (f) { return M.system.keyed && !!f.swatch; };
     var facets = cfg.declared.map(function (f, fi) {
       if (strict(f) && f.label !== undefined) throw FacetsError('facets.declared[' + fi + ']: a swatch facet under ' + M.system.title + ' takes the owner words, not a label');

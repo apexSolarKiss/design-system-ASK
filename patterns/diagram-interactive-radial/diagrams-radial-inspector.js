@@ -333,8 +333,16 @@
       if (!plain(s) || SECTION_TYPES.indexOf(s.type) < 0) throw SectionError(where + ': type must be one of ' + SECTION_TYPES.join(', '));
       var frag = document.createDocumentFragment();
       if (s.type === 'state') {
-        var st = t.state;
-        if (!st) return null;
+        var st = t.state, ins = M.system.inspect;
+        /* a leaf that asserts none: nothing, or, where the system says it in words, those words,
+           muted, with no swatch color (Evidence State: no evidence recorded) */
+        if (!st) {
+          if (t.type !== 'item' || !ins || !ins.none) return null;
+          var nr = el('div', 'radial-insp-state radial-insp-state--none');
+          nr.appendChild(el('span', 'radial-insp-state-mean', ins.none));
+          frag.appendChild(nr);
+          return frag;
+        }
         var row = el('div', 'radial-insp-state');
         /* a role shows as the marks show it: a solid dot, its hollow dashed edge, or the wash */
         var tr = M.system.treatment(st.role), dot = el('span', 'radial-insp-dot' + (tr === 'fill' ? '' : ' radial-sw--' + tr));
@@ -342,7 +350,20 @@
         row.appendChild(dot);
         row.appendChild(el('span', 'radial-insp-state-name', st.label));
         row.appendChild(el('span', 'radial-insp-state-mean', st.meaning));
-        frag.appendChild(row);
+        if (!ins || !ins.declarations) { frag.appendChild(row); return frag; }
+        /* a system read with its declarations shows them under the role, each labeled, in one
+           section; a hollow role's section carries the dashed rail in its color (Evidence State: not
+           yet testable, lavender-gray, a dashed rail, the hollow dot and its visible word) */
+        var sec = el('div', 'radial-insp-state-sec' + (tr === 'hollow' ? ' radial-insp-state-sec--hollow' : ''));
+        sec.style.setProperty('--st', M.system.paint(st.role));
+        sec.appendChild(row);
+        (M.system.declarations || []).forEach(function (x) {
+          var f = el('div', 'radial-insp-field radial-insp-decl');
+          f.appendChild(el('span', 'radial-insp-lbl', x.label));
+          f.appendChild(el('span', 'radial-insp-val', x.value));
+          sec.appendChild(f);
+        });
+        frag.appendChild(sec);
         return frag;
       }
       if (s.type === 'note') {
