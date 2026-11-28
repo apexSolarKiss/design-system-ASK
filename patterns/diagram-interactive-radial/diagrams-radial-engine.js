@@ -28,7 +28,11 @@
    THE RECORD CONTEXT. A module (the inspector) holds it while a record opened with no origin is
    open, whether or not any node it links to is shown. While it holds, hover previews nothing and
    adds no frame, and each shown node of the module's linked set takes the linked frame, at full
-   strength, with nothing dimmed. A chooser's preview overrides it while the chooser is open. */
+   strength, with nothing dimmed. A chooser's preview overrides it while the chooser is open.
+
+   A WHOLE RECORD. Under Review State a mark is a recorded decision, shown whole only in the
+   inspector: the mount requires the inspector, refuses the export, and selection reads a record
+   without changing it, announced as the decision it records, never as an act. */
 (function (root) {
   'use strict';
 
@@ -145,6 +149,8 @@
     if (text.idle !== undefined && typeof text.idle !== 'string') throw MountError('ADAPTER', 'text.idle must be a string');
     var controls = Object.assign({}, CONTROLS, plainObj(text.controls) ? text.controls : {});
     var announceT = Object.assign({}, ANNOUNCE, plainObj(text.announce) ? text.announce : {});
+    /* the adapter's own selection template, kept as given under every system */
+    var ownSelect = plainObj(text.announce) && text.announce.select !== undefined;
     var ignored = [];
     MODULES.forEach(function (m) { if (adapter[m] !== undefined && listed.indexOf(m) < 0 && m !== 'theme') ignored.push(m); });
 
@@ -176,6 +182,13 @@
       SYS.tokenNames.concat(['--fg-1']).forEach(function (t) {
         if (!tcs.getPropertyValue(t).trim()) throw MountError('TOKENS', t + ' does not resolve in the host; load colors_and_type.css and the ' + SYS.title + ' stylesheet');
       });
+    }
+    /* a decision mark is shown only with its whole record a selection away: under Review State the
+       inspector, which shows the record whole, is listed, and the export, which would draw the marks
+       without their object, actor and scope, is not */
+    if (SYS.record) {
+      if (listed.indexOf('inspector') < 0) throw MountError('RECORD_WHOLE', an(SYS.title) + ' instance shows each decision whole in its inspector: list the inspector module');
+      if (listed.indexOf('export') >= 0) throw MountError('RECORD_WHOLE', an(SYS.title) + ' instance exports no image: a decision mark without its object, actor and scope would show a decision that is not a whole record; leave the export module unlisted');
     }
     var L = R.layout.layout(model, adapter.layout);             /* throws: radial layout <CODE> */
     var LC = R.labels.configure(adapter.labels);                /* throws: radial labels <CODE> */
@@ -823,7 +836,10 @@
       locked = nid; previewId = null;
       paint(nid);
       selectedReadout();
-      if (nid) announce(fill(announceT.select, { label: byId.get(nid).label }) + word(nid));
+      /* a recorded decision is read, never acted on: under Review State the default names the node and
+         the decision it records, with no word of selecting */
+      if (nid) announce(SYS.record && !ownSelect && word(nid) ? byId.get(nid).label + word(nid)
+        : fill(announceT.select, { label: byId.get(nid).label }) + word(nid));
       emit('select', { id: nid, cause: cause || (via === 'api' ? 'module' : 'reader'), via: via || 'api' });
       return true;
     }
@@ -1086,10 +1102,11 @@
     setAttr(stage, 'aria-roledescription', 'radial diagram');
     setAttr(stage, 'aria-label', model.root.label);
     var keyboard = false;
-    /* a keyed system's owner word for an assessed node, spoken after its name; nothing otherwise */
+    /* a keyed system's owner word for an assessed node, spoken after its name in the system's words
+       (under Review State its recorded decision); nothing otherwise */
     function word(nid) {
       var n = byId.get(nid), w = SYS.keyed && n && n.kind !== 'root' ? SYS.word(n.state) : null;
-      return w ? ', ' + w : '';
+      return w ? ', ' + fill(SYS.announce, { word: w }) : '';
     }
     function position(nid) {
       var n = byId.get(nid);

@@ -13,6 +13,15 @@
    text, never as markup; only a locator field makes links, and only of standalone http(s)
    addresses with a real host.
 
+   A WHOLE RECORD. Under Review State an item's state section is its decision record, drawn by the
+   owner as Review Semantics' decision panel (review-semantics.md, The inspectable decision node):
+   the node's name and identifier head it, then the panel, .review-record on the separate surface
+   with its perimeter, opening on its outcome label, then its object, actor, scope and any condition,
+   each in a field of its own. Every word in it is the record's or the owner's; it holds no link or
+   control, and nothing in this module writes to a record. Where the adapter's sections hold no
+   state section, the owner draws it first, so an item with a decision is never shown without its
+   record.
+
    VIEWS
      idle       nothing selected or previewed: the adapter's idle text
      root · container · item
@@ -328,6 +337,32 @@
       f.appendChild(el('div', 'radial-insp-h', title));
       return f;
     }
+    /* Review State: the item's whole record as a decision panel, headed by the node's name and
+       identifier, so node and panel name one record. Only the record's own values and the owner's
+       words; no link, no control */
+    function record(t, frag) {
+      var r = M.system.recordOf(t.node);
+      if (!r) return null;
+      var box = el('div', 'radial-insp-record');
+      var head = el('div', 'radial-insp-record-head');
+      head.appendChild(el('span', 'radial-insp-record-name', t.node.label));
+      head.appendChild(el('span', 'radial-insp-record-id', t.id));
+      box.appendChild(head);
+      var panel = el('div', 'review-record surface-separate surface-material-page surface-attach-free surface-elevation-flush surface-perimeter radial-insp-panel');
+      panel.setAttribute('data-review', r.review);
+      panel.appendChild(el('span', 'review-record-outcome doc-label surface-bordered-label', r.word));
+      r.fields.forEach(function (f) {
+        var row = el('div', 'radial-insp-field');
+        row.appendChild(el('span', 'radial-insp-lbl', f.label));
+        var v = el('span', 'radial-insp-val', f.value);
+        v.setAttribute('data-record-field', f.field);
+        row.appendChild(v);
+        panel.appendChild(row);
+      });
+      box.appendChild(panel);
+      frag.appendChild(box);
+      return frag;
+    }
     function section(s, t, i) {
       var where = 'section ' + i;
       if (!plain(s) || SECTION_TYPES.indexOf(s.type) < 0) throw SectionError(where + ': type must be one of ' + SECTION_TYPES.join(', '));
@@ -343,6 +378,7 @@
           frag.appendChild(nr);
           return frag;
         }
+        if (M.system.record) return record(t, frag);
         var row = el('div', 'radial-insp-state');
         /* a role shows as the marks show it: a solid dot, its hollow dashed edge, or the wash */
         var tr = M.system.treatment(st.role), dot = el('span', 'radial-insp-dot' + (tr === 'fill' ? '' : ' radial-sw--' + tr));
@@ -444,6 +480,9 @@
         out.appendChild(el('div', 'radial-insp-title', h.title));
         var secs = cfg.sections(t, ctx);
         if (!Array.isArray(secs)) throw SectionError('sections must return an array');
+        /* under Review State an item is never shown without its record */
+        if (M.system.record && t.type === 'item' && !secs.some(function (x) { return plain(x) && x.type === 'state'; }))
+          secs = [{ type: 'state' }].concat(secs);
         secs.forEach(function (s, i) { var f = section(s, t, i); if (f) out.appendChild(f); });
         st = t.type === 'item' && t.state ? M.system.paint(t.state.role) : t.type === 'record' ? null : M.system.paint(null);
       }
@@ -481,8 +520,9 @@
     function stillClosed() { return !destroyed && view === 'idle'; }
     function say(t) {
       if (!t) return;
-      /* the default names the target, and under a keyed system its owner word; an adapter's own message is its own */
-      var msg = cfg.announce ? cfg.announce(t, ctx) : cfg.header(t).title + (M.system.keyed && t.state ? ', ' + t.state.label : '');
+      /* the default names the target, and under a keyed system its owner word, in the system's words (under
+         Review State the decision it records); an adapter's own message is its own */
+      var msg = cfg.announce ? cfg.announce(t, ctx) : cfg.header(t).title + (M.system.keyed && t.state ? ', ' + fill(M.system.announce, { word: t.state.label }) : '');
       if (typeof msg === 'string' && msg) api.announce(msg);
     }
 

@@ -31,7 +31,11 @@
    displayed, a chrome text outside the plate, overlapping chrome blocks, a name outside its
    label area, or an element whose style was not read at the click aborts the export with a brief
    reason; the control that started it says so for five seconds. Registered faces
-   and offscreen nodes never outlive a run. */
+   and offscreen nodes never outlive a run.
+
+   NO PLATE OF A DECISION. A Review State instance exports no image: a decision mark without its
+   object, actor and scope would show a decision that is not a whole record, so the engine refuses
+   this module at its mount (RECORD_WHOLE), and the module refuses to mount for one itself. */
 (function (root) {
   'use strict';
 
@@ -88,6 +92,14 @@
     var e = new Error('radial mount HOOK_MISSING: ' + detail);
     e.name = 'MountError';
     e.code = 'HOOK_MISSING';
+    return e;
+  }
+  /* Review State: a decision mark is shown only with its whole record, so the module draws no plate of
+     one. The engine refuses the module at the mount; this refusal stands behind it */
+  function RecordError(detail) {
+    var e = new Error('radial mount RECORD_WHOLE: ' + detail);
+    e.name = 'MountError';
+    e.code = 'RECORD_WHOLE';
     return e;
   }
   function fail(reason) {                                       /* a run-time failure, with its brief reason */
@@ -198,6 +210,7 @@
   /* ------------------------------------------------------------------ mount -- */
   function mount(api, cfg) {
     var model = api.model, L = api.layout, LC = api.labelsConfig();
+    if (model.system.record) throw RecordError(an(model.system.title) + ' instance exports no image: a decision mark without its object, actor and scope would show a decision that is not a whole record; leave the export module unlisted');
     var hdr = given(cfg, 'header') ? cfg.header : {};
     var markRule = given(cfg, 'mark') ? cfg.mark : 'none';
     var fontsCfg = given(cfg, 'fonts') ? cfg.fonts : 'carrier';

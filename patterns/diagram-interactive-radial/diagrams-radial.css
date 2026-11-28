@@ -6,7 +6,10 @@
    paints every role mark is theirs, so the core needs them as the modules' triggers do. An
    instance that declares Criterion Assessment also loads criterion-assessment.css after
    spectral-state.css, for its role values, and one that declares Evidence State loads
-   evidence-state.css there, for its. It
+   evidence-state.css there, for its. One that declares Review State loads, in Review Semantics'
+   order, surface-text-link.css and surface-document.css after surface-panel.css, then
+   surface-treatments.css, spectral-state.css, evidence-state.css and review-semantics.css, for its
+   role values and its inspector's decision panel. It
    owns the pattern's own metrics (label sizes, marks, chrome), so it
    stands outside the type-role checker's governed set by declared disposition, as the other
    diagram patterns do.
@@ -19,7 +22,9 @@
              decides how it draws: a filled role at 100% by FILL PAINT (surface-treatments.css,
              .surface-fill); a hollow role (.radial-mark--hollow, Evidence State's not yet testable)
              with no fill and a dashed edge in its color; a mark that asserts none, an unassessed or
-             unrecorded leaf included, is structure and keeps this sheet's neutral wash
+             unrecorded leaf included, is structure and keeps this sheet's neutral wash. Under
+             Review State a --review-* role is filled, Correction requested by Proposed's, and a
+             leaf with no decision recorded keeps the wash
      shape   a declared kind
      line    a relation's plane: drawn always (solid), drawn on selection (dashed)
      radius  containment depth; never importance
@@ -301,6 +306,16 @@ body.radial-page {
 .radial-insp-state-sec .radial-insp-state { flex-wrap: wrap; row-gap: 4px; margin-bottom: 4px; }
 .radial-insp-state-sec .radial-insp-state-mean { flex-basis: 100%; }
 .radial-insp-state-sec--hollow { border-left: 2px dashed var(--st); padding-left: 9px; }
+/* Review State: an item's whole record, Review Semantics' decision panel (review-semantics.css binds
+   its role, surface-panel.css and surface-treatments.css draw its surface, perimeter and outcome
+   label), headed by the node's name and identifier. This sheet sets only its layout: its padding,
+   its rows and the head above it, never its surface, edge, bloom or words' color */
+.radial-insp-record { margin: 2px 0 12px; }
+.radial-insp-record-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin-bottom: 8px; }
+.radial-insp-record-name { color: var(--fg-1); }
+.radial-insp-record-id { font-family: var(--font-mono); font-size: 10.5px; color: var(--fg-2); word-break: break-word; }
+.radial-insp-record .radial-insp-panel { padding: 10px 12px; gap: 6px; margin: 0 1px; }
+.radial-insp-record .radial-insp-panel .radial-insp-field { margin: 0; align-self: stretch; }
 .radial-insp-field { margin: 9px 0; }
 .radial-insp-lbl { font-family: var(--font-mono); font-size: 8.5px; letter-spacing: 0.14em; text-transform: uppercase;
                    color: var(--fg-3); display: block; margin-bottom: 2px; }

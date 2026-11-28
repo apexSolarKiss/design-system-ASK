@@ -1,7 +1,7 @@
 /* diagrams-radial-legend.js — the legend module of the interactive radial pattern: a legend
    model built from the declared system's key rows (Spectral State's declared states, or Criterion
-   Assessment's or Evidence State's owner words, name, declarations and owner note), planes and
-   kinds, and a live legend rendered into the host's [data-radial-slot="legend"].
+   Assessment's, Evidence State's or Review State's owner words, name, declarations and owner
+   note), planes and kinds, and a live legend rendered into the host's [data-radial-slot="legend"].
 
    design-system-ASK surface pattern `diagram-interactive-radial`. DS-owned: re-vendor
    byte-identical, never hand-edit in a consumer. Optional for an instance: list it as
@@ -11,7 +11,8 @@
    and escapes every string; the adapter supplies every word: the three headings, and an
    optional bound line stating what the geometry does not encode. Spectral State's labels and
    meanings, plane labels and kind labels come from the data's own declarations; Criterion
-   Assessment's and Evidence State's words, meanings, declaration labels and note are their owners',
+   Assessment's, Evidence State's and Review State's words, meanings, declaration labels and note
+   are their owners',
    and their declared values the data's. Optionally the adapter
    adds a note under a plane or a kind (notes.planes, notes.kinds, by id), and may replace the
    per-kind rows with one line of text (shapes) where its kinds are better read as a sentence. */
