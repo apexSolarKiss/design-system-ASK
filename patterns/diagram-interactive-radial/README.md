@@ -424,7 +424,7 @@ destroy()                 removes every listener, observer and element the insta
 
 **The Fit report** (`report().fit`) is instance-owned: the helper's drawing clearance and, on top of it, the names under reserved chrome (`labelsUnder`), outside the canvas (`labelsOutside`), overprinting another (`overprinted`), the count lines whose letters meet a name (`obscured`), the open overlays covering the drawing (`covered`), what the population deferred and what yielded (`deferred`: `root`, `top`, `deeper`, `counts`, `offscreen`, `yielded`), the tier, the cause, whether the Fit reserved the declared optional edges (`option`), and `clear` when all of them are clear. It is the Fit as it was made: `report().covered` lists, live, the open overlays that lie over the drawing or its names now, so an overlay opened after the Fit (the inspector's sheet, a compact panel) is reported where the last Fit could not have seen it.
 
-**The semantic system** (`model.system`, also on `DIAGRAM_RADIAL.contract.assemble(data).system`) is the one resolver every module reads a role's paint, word, key rows and export tokens through, so no module builds a token name of its own. It is frozen. Its members, for Spectral State · for Criterion Assessment:
+**The semantic system** (`model.system`, also on `DIAGRAM_RADIAL.contract.assemble(data).system`) is the one resolver every module reads a role's paint, treatment, word, key rows and export tokens through, so no module builds a token name or decides how a role draws on its own. It is frozen. Its members, for Spectral State · for Criterion Assessment:
 
 ```text
 name, title      spectral-state, Spectral State · criterion-assessment, Criterion Assessment
@@ -435,14 +435,18 @@ none             neutral · unassessed: the role that asserts nothing
 rows             the key's rows { role, label, meaning }: each declared state · the three owner words, meaning null
 tokenNames       --state-neutral, then each declared role's --state-<role> · the three --assessment-* tokens
 roleOf(x)        a node's or record's role: its state, else neutral · its assessment, else unassessed
-asserts(role)    any role but neutral · favorable, caution or adverse
+asserts(role)    any role but neutral · favorable, caution or adverse: every role that takes a key row and a word
+treatment(role)  how a mark and its swatch draw the role, exactly one of fill, hollow or wash: fill for a role that
+                 asserts and wash for anything else, under both systems
 paint(role)      var(--state-<role>), and var(--state-neutral) for neutral or none · var(--assessment-<role>) for an
                  assessed role, and var(--fg-1) for anything else
 word(role)       the declared state's label, or null · Favorable, Caution or Adverse, or null
 stateOf(x)       its declared state's row, or null · { role, label: the word, meaning: the criterion }, or null
 ```
 
-**Version.** `DIAGRAM_RADIAL.VERSION` is `2`: the version that admits a declared semantic system.
+**Treatment.** Every module decides how a role draws through `treatment(role)`, never through `asserts(role)`: a mark's paint and class, the arrow clearance, and each swatch in the legend, the chooser, the facets, the inspector and the page plate. `fill` is FILL PAINT, the color at 100%, and only a filled mark clears a directed relation's head; `hollow` is no fill (transparent, so its inside still takes the pointer) and a dashed edge in the role's color, the mark carrying `radial-mark--hollow` and a ring's chip `radial-chip--hollow`, a swatch `radial-sw--hollow` (a round dashed edge) and a plate swatch a dashed circle; `wash` is the color at 15% inside its own line, the swatch `radial-sw--wash`. A keyed system declares zero or more declarations: the start announcement, the legend and the page plate each draw its declarations only where it has them.
+
+**Version.** `DIAGRAM_RADIAL.VERSION` is `3`: version 2 admitted a declared semantic system, and version 3 adds the resolver's `treatment(role)`.
 
 **Names that carry the declared role.** The layout's `state` field, an inspector target's `state`, the inspector's `{ type: 'state' }` section, the legend's `headings.state` and the `.radial-insp-state` classes keep their names under Criterion Assessment and carry its role there: they are the pattern's names for the declared system's role, not Spectral State's. No `data-state` attribute is written for an assessment.
 

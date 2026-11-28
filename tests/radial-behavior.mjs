@@ -361,7 +361,7 @@ async function run() {
       const shown = await p.ev(geo);
       check('M5 a map mounted in a hidden host and then shown measures and fits as one mounted visible', hidden === shown && p.errors.length === 0);
       const engine = await p.ev('DIAGRAM_RADIAL.VERSION');
-      check('M6 the engine reports its version: 2, the release that admits a declared semantic system', engine === 2, J(engine));
+      check('M6 the engine reports its version: 3, the release whose resolver gives each role its treatment', engine === 3, J(engine));
       await p.close();
     }
 

@@ -123,6 +123,7 @@ semantic semanticspectral semanticcriterion topcriterion nodecriterion recordcri
 criterion assessment favorable caution adverse unassessed direction scope basis assignment
 cannot does exports refused resolve stylesheet words colors css
 inert popover open wrapper
+hollow
 `.split(/\s+/).filter(Boolean));
 
 const USAGE = `usage: check-radial-neutrality.mjs [--deny FILE] | --self-test`;

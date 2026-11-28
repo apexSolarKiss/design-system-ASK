@@ -1489,7 +1489,7 @@ C  the responsive chrome, on the third host and once on the specimen shell: one 
    the hidden canvas
 ```
 
-M6 checks that `DIAGRAM_RADIAL.VERSION` is 2.
+M6 checks that `DIAGRAM_RADIAL.VERSION` is 3.
 
 The first line of its output names the runtimes: Node and V8, and the browser and its V8.
 

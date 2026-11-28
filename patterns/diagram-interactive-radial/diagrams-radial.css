@@ -13,9 +13,11 @@
    ENCODING
      color   the instance's one declared system only: one --st custom property per mark, which
              the engine sets from that system's role — a --state-* role under Spectral State, an
-             --assessment-* role under Criterion Assessment. A mark that asserts a role is filled
-             at 100% by FILL PAINT (surface-treatments.css, .surface-fill); a mark that asserts
-             none, an unassessed leaf included, is structure and keeps this sheet's neutral wash
+             --assessment-* role under Criterion Assessment. The system's treatment of the role
+             decides how it draws: a filled role at 100% by FILL PAINT (surface-treatments.css,
+             .surface-fill); a hollow role (.radial-mark--hollow) with no fill and a dashed edge in
+             its color; a mark that asserts none, an unassessed leaf included, is structure and
+             keeps this sheet's neutral wash
      shape   a declared kind
      line    a relation's plane: drawn always (solid), drawn on selection (dashed)
      radius  containment depth; never importance
@@ -86,8 +88,11 @@ body.radial-page {
 .radial-arrow path { fill: var(--fg-1); }
 
 /* ---- marks ----
-   A role mark takes FILL PAINT through .surface-fill, which the engine sets; its chip is a hole,
-   the engine's mask. A mark with no asserted role keeps the neutral wash, steady through hover,
+   A filled role's mark takes FILL PAINT through .surface-fill, which the engine sets; its chip is a
+   hole, the engine's mask. A hollow role's mark and its chip take no fill, transparent so the inside
+   still takes the pointer, and a dashed edge in the role's color at the marks' 1.5 width, in world
+   units, so the dashes scale with the mark and it reads dashed at every zoom and on a plate; it is
+   never the wash. A mark with no asserted role keeps the neutral wash, steady through hover,
    relation and selection. Emphasis never steps a fill: one neutral frame outside the mark, which
    follows its shape, shows it — 1px on hover (a preview included), 1px at half strength on a
    related node (full when hovered), 2px on the locked selection, which keeps it when hovered. A
@@ -99,6 +104,9 @@ body.radial-page {
 .radial-node .radial-mark:not(.surface-fill) { fill: var(--st); fill-opacity: 0.15; stroke: var(--st); }
 .radial-node .radial-chip { fill: var(--st); }
 .radial-node .radial-chip--hole { fill: none; }
+.radial-node .radial-mark.radial-mark--hollow:not(.surface-fill) { fill: transparent; fill-opacity: 1; stroke: var(--st);
+                                                                    stroke-dasharray: 2.4 1.6; }
+.radial-node .radial-chip.radial-chip--hollow { fill: transparent; stroke: var(--st); stroke-width: 1; stroke-dasharray: 1.4 0.9; }
 .radial-node.is-dim { opacity: 0.14; }                     /* faded, never removed */
 .radial-frame { display: none; fill: none; stroke: var(--fg-1); stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
 .radial-node:hover .radial-frame { display: inline; stroke-width: 1px; stroke-opacity: 1; }
@@ -160,11 +168,16 @@ body.radial-page {
 .radial-legend-lbl { color: var(--fg-1); display: block; }
 .radial-legend-sub { color: var(--fg-2); font-size: 10px; display: block; line-height: 1.28; }
 .radial-legend-sw { width: 11px; height: 11px; border-radius: 3px; flex: none; margin-top: 3px; background: var(--st); }
-/* a swatch for no asserted role shows the marks' wash: the color at 15% inside its own line */
+/* a swatch for no asserted role shows the marks' wash: the color at 15% inside its own line; a
+   hollow role's swatch is the surface treatments' hollow marker: a round dashed edge in its color
+   and nothing inside it */
 :is(.radial-legend-sw, .radial-chooser-sw, .radial-facet-sw, .radial-insp-dot).radial-sw--wash {
   position: relative; background: transparent; box-shadow: inset 0 0 0 1.5px var(--st); }
 :is(.radial-legend-sw, .radial-chooser-sw, .radial-facet-sw, .radial-insp-dot).radial-sw--wash::before {
   content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--st); opacity: 0.15; }
+:is(.radial-legend-sw, .radial-chooser-sw, .radial-facet-sw, .radial-insp-dot).radial-sw--hollow {
+  box-sizing: border-box; background: transparent; border-radius: var(--surface-marker-corner-dot);
+  border: var(--surface-marker-hollow-edge) dashed var(--st); }
 .radial-legend-line { flex: none; width: 26px; height: 0; margin-top: 8px; border-top: 1px solid transparent; position: relative; }
 .radial-legend-line--always { border-top: 1.9px solid var(--fg-1); }
 .radial-legend-line--selection { border-top: 1.15px dashed var(--fg-2); }

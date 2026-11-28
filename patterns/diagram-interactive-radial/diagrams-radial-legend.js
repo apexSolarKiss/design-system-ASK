@@ -67,7 +67,7 @@
     /* a keyed system's key carries its name and declarations, under its rows; Spectral's model is unchanged */
     if (M.system.keyed) {
       m.system = M.system.title;
-      m.declarations = M.system.declarations.map(function (x) { return { field: x.field, label: x.label, value: x.value }; });
+      m.declarations = (M.system.declarations || []).map(function (x) { return { field: x.field, label: x.label, value: x.value }; });
     }
     return m;
   }
@@ -110,12 +110,12 @@
     if (m.states.length) {
       frag.appendChild(div('radial-legend-h', m.headings.state));
       m.states.forEach(function (s) {
-        /* no asserted state draws as the marks' wash, a state as its fill */
-        var sw = span('radial-legend-sw' + (sys.asserts(s.role) ? '' : ' radial-sw--wash'));
+        /* a swatch draws its role as the marks do: its fill, its hollow dashed edge or the wash */
+        var tr = sys.treatment(s.role), sw = span('radial-legend-sw' + (tr === 'fill' ? '' : ' radial-sw--' + tr));
         sw.style.setProperty('--st', sys.paint(s.role));
         frag.appendChild(row(sw, s.label, s.meaning));
       });
-      if (m.declarations) {
+      if (m.declarations && m.declarations.length) {
         frag.appendChild(div('radial-legend-h', m.system));
         m.declarations.forEach(function (x) {
           var r = div('radial-legend-row radial-legend-decl'), t = span('radial-legend-txt');

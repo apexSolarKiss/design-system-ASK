@@ -336,8 +336,8 @@
         var st = t.state;
         if (!st) return null;
         var row = el('div', 'radial-insp-state');
-        /* no asserted state shows as the marks show it: the wash, not a solid dot */
-        var dot = el('span', 'radial-insp-dot' + (M.system.asserts(st.role) ? '' : ' radial-sw--wash'));
+        /* a role shows as the marks show it: a solid dot, its hollow dashed edge, or the wash */
+        var tr = M.system.treatment(st.role), dot = el('span', 'radial-insp-dot' + (tr === 'fill' ? '' : ' radial-sw--' + tr));
         dot.style.setProperty('--st', M.system.paint(st.role));
         row.appendChild(dot);
         row.appendChild(el('span', 'radial-insp-state-name', st.label));

@@ -280,8 +280,10 @@
        clears the fill: the curve is cut where it meets that reach, by splitting it (de Casteljau),
        so the part drawn is the same curve. */
     var edgeEls = [], undrawn = 0, obscured = [];
-    /* a mark that asserts a role is filled at 100%; the root and a mark asserting none keep the wash */
-    function filled(n) { return n.kind !== 'root' && SYS.asserts(n.state); }
+    /* a mark's treatment is its system's: a filled role at 100%, a hollow role a dashed edge with no
+       fill, and the root and a mark asserting none the wash. Only a filled mark clears an arrow. */
+    function treatment(n) { return n.kind === 'root' ? 'wash' : SYS.treatment(n.state); }
+    function filled(n) { return treatment(n) === 'fill'; }
     var filledMarks = L.nodes.filter(filled).map(function (n) { return { n: n, shape: shapeOf(n) }; });
     var strokeOf = {};                                       /* a plane's stroke width, read once per drawn class */
     function tipUnderFill(cut, p, target, drawn) {
@@ -303,8 +305,9 @@
       var bow = Math.sqrt(dx * dx + dy * dy) * 0.15, nl = Math.sqrt(dx * dx + dy * dy) || 1;
       var d = 'M' + A.x + ' ' + A.y + ' Q' + (mx - dy / nl * bow) + ' ' + (my + dx / nl * bow) + ' ' + B.x + ' ' + B.y;
       /* A target filled at 100% would hide a head that ends under it, so a directed relation into a
-         state-bearing mark stops short of it. A washed target (no asserted state, or the root) shows
-         the head through its 15% fill, so its relation keeps the full curve, as before the fill paint. */
+         filled mark stops short of it. A washed target (no asserted role, or the root) shows the head
+         through its 15% fill, and a hollow one through its unfilled inside, so its relation keeps the
+         full curve, as before the fill paint. */
       var cut = null, hidden = false;
       if (pl.directed && filled(B)) {
         var qa = [A.x, A.y], qc = [mx - dy / nl * bow, my + dx / nl * bow], qb = [B.x, B.y];
@@ -420,11 +423,13 @@
         g.appendChild(el('circle', { 'class': 'radial-mark', cx: n.x, cy: n.y, r: r * 1.2 }));
         g.appendChild(el('circle', { 'class': 'radial-chip', cx: n.x, cy: n.y, r: r * 0.34 }));
       } else g.appendChild(el('circle', { 'class': 'radial-mark', cx: n.x, cy: n.y, r: r }));
-      /* A mark that asserts a state takes FILL PAINT (surface-treatments.css): its color at 100%,
+      /* A mark whose role is filled takes FILL PAINT (surface-treatments.css): its color at 100%,
          its boundary in the same color, its chip cut out as a hole by a mask inside the node, so a
-         copy of the node carries it. A mark that asserts no state is structure and keeps the
-         stylesheet's neutral wash. Every mark has one neutral frame outside it, drawn only for
-         hover, relation and selection: emphasis never steps the fill. */
+         copy of the node carries it. A hollow role's mark, and its chip, take no fill and a dashed
+         edge in the color, by class, so a copy and the export's style probe carry it. A mark that
+         asserts no role is structure and keeps the stylesheet's neutral wash. Every mark has one
+         neutral frame outside it, drawn only for hover, relation and selection: emphasis never
+         steps the fill. */
       var mark = g.querySelector('.radial-mark'), chip = g.querySelector('.radial-chip');
       if (filled(n)) {
         g.style.setProperty('--surface-fill-color', SYS.paint(n.state));
@@ -439,6 +444,9 @@
           mark.setAttribute('mask', 'url(#' + cutId + ')');
           chip.setAttribute('class', 'radial-chip radial-chip--hole');
         }
+      } else if (treatment(n) === 'hollow') {
+        mark.setAttribute('class', 'radial-mark radial-mark--hollow');
+        if (chip) chip.setAttribute('class', 'radial-chip radial-chip--hollow');
       }
       var x = { g: g, n: n, shape: sh, mark: mark, frame: null, frameReach: 0 };
       x.frame = el(frameGeom(mark, 0, n.x, n.y).tag, { 'class': 'radial-frame' });
@@ -992,7 +1000,7 @@
       shown.forEach(function (k) {
         var n = byId.get(k), b = html('button', 'radial-chooser-item');
         b.type = 'button';
-        var sw = html('span', 'radial-chooser-sw' + (filled(n) ? '' : ' radial-sw--wash'));
+        var tr = treatment(n), sw = html('span', 'radial-chooser-sw' + (tr === 'fill' ? '' : ' radial-sw--' + tr));
         sw.style.setProperty('--st', SYS.paint(n.kind === 'root' ? null : n.state));
         b.appendChild(sw);
         var tx = html('span', 'radial-chooser-txt');
@@ -1112,7 +1120,7 @@
       if (!focusId || !visible(focusId)) focusId = locked || model.root.id;
       raise(); drawFocus();
       announce(fill(announceT.start, { label: byId.get(focusId).label }) + ' ' + position(focusId) + word(focusId) +
-               (SYS.keyed ? '. Color is ' + SYS.title + ': ' + SYS.declarations[0].value + '.' : ''));
+               (SYS.keyed ? '. Color is ' + SYS.title + (SYS.declarations && SYS.declarations.length ? ': ' + SYS.declarations[0].value : '') + '.' : ''));
     });
     on(stage, 'blur', function () { drawFocus(); });
     on(stage, 'keydown', function (ev) {
@@ -1369,5 +1377,5 @@
 
   R.mount = mount;
   R.MountError = MountError;
-  R.VERSION = 2;
+  R.VERSION = 3;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -672,17 +672,19 @@
           if (m.states.length) {
             heading(m.headings.state);
             m.states.forEach(function (s) {
-              /* no asserted role is drawn as the marks' wash, a role as its fill */
-              var pnt = model.system.paint(s.role);
-              gG.appendChild(el('rect', { x: x0 + 9, y: num(y + 3), width: 12, height: 12, rx: 3, style: model.system.asserts(s.role)
-                ? 'fill: ' + pnt
-                : 'fill: ' + pnt + '; fill-opacity: 0.15; stroke: ' + pnt + '; stroke-width: 1.5' }));
+              /* a role is drawn as the marks draw it: its fill, a hollow dashed circle, or the wash */
+              var pnt = model.system.paint(s.role), tr = model.system.treatment(s.role);
+              gG.appendChild(tr === 'hollow'
+                ? el('circle', { cx: x0 + 15, cy: num(y + 9), r: 5, style: 'fill: none; stroke: ' + pnt + '; stroke-width: 2; stroke-dasharray: 2.4 1.53' })
+                : el('rect', { x: x0 + 9, y: num(y + 3), width: 12, height: 12, rx: 3, style: tr === 'fill'
+                  ? 'fill: ' + pnt
+                  : 'fill: ' + pnt + '; fill-opacity: 0.15; stroke: ' + pnt + '; stroke-width: 1.5' }));
               rowText('label', s.label, 19, 14);
               if (note(s.meaning)) rowText('meaning', s.meaning, 16, 12);
               y += 7;
             });
             /* a keyed system's name, then each declaration under its label, across the column */
-            if (m.declarations) {
+            if (m.declarations && m.declarations.length) {
               heading(m.system);
               m.declarations.forEach(function (d) {
                 y += cellText('meaning', d.label, x0, G.legendW, 12, 16, y);

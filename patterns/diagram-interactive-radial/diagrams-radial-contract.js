@@ -290,15 +290,22 @@
     return { ids: ids, children: children, depth: depth, planes: planes, states: states, kinds: kinds,
              emptyContainers: emptyContainers, unresolved: unresolved, unsupported: unsupported, semantic: sem };
   }
-  /* The semantic system: the one resolver every module reads a role's paint, word, key rows and
-     export tokens through, so no module builds a token name of its own. Spectral State resolves
-     to exactly the strings the modules wrote before the resolver existed: a role's paint is
-     `var(--state-<role>)`, and the framing root, a node with no state and `neutral` paint
-     `var(--state-neutral)`, the wash. Criterion Assessment paints an assessed leaf
-     `var(--assessment-<role>)`, never a `--state-*` token, and everything that asserts none — an
-     unassessed leaf, a container, the root — the structural wash from `var(--fg-1)`: no word, no
-     key row, no fourth color. Its instance is keyed: the key and the five declarations are part
-     of reading its color. */
+  /* The semantic system: the one resolver every module reads a role's paint, treatment, word, key
+     rows and export tokens through, so no module builds a token name or decides a mark's treatment
+     of its own. Spectral State resolves to exactly the strings the modules wrote before the
+     resolver existed: a role's paint is `var(--state-<role>)`, and the framing root, a node with no
+     state and `neutral` paint `var(--state-neutral)`, the wash. Criterion Assessment paints an
+     assessed leaf `var(--assessment-<role>)`, never a `--state-*` token, and everything that
+     asserts none — an unassessed leaf, a container, the root — the structural wash from
+     `var(--fg-1)`: no word, no key row, no fourth color. Its instance is keyed: the key and the five
+     declarations are part of reading its color.
+
+     TREATMENT. treatment(role) says how a mark and its swatch draw the role, exactly one of 'fill'
+     (FILL PAINT: the color at 100%), 'hollow' (no fill, a dashed edge in the color) or 'wash' (the
+     color at 15% inside its own line). Under Spectral State and Criterion Assessment a role that
+     asserts is filled and anything else washed; asserts(role) stays, true of every role that takes
+     a key row and a word. A keyed system declares zero or more declarations: no module reads its
+     first one without asking whether it has one. */
   function spectralSystem(states) {
     var rows = [], tokens = ['--state-neutral'];
     states.forEach(function (s, role) {
@@ -316,6 +323,7 @@
       tokenNames: Object.freeze(tokens),
       roleOf: function (x) { return x.state === undefined ? 'neutral' : x.state; },
       asserts: function (role) { return !!role && role !== 'neutral'; },
+      treatment: function (role) { return !!role && role !== 'neutral' ? 'fill' : 'wash'; },
       paint: function (role) { return 'var(--state-' + (role || 'neutral') + ')'; },
       word: function (role) { var s = states.get(role); return s ? s.label : null; },
       stateOf: function (x) { return x && x.state !== undefined ? states.get(x.state) || null : null; }
@@ -338,6 +346,7 @@
       tokenNames: Object.freeze(ASSESSED.map(function (r) { return '--assessment-' + r; })),
       roleOf: function (x) { return x.assessment === undefined ? 'unassessed' : x.assessment; },
       asserts: asserts,
+      treatment: function (role) { return asserts(role) ? 'fill' : 'wash'; },
       paint: function (role) { return asserts(role) ? 'var(--assessment-' + role + ')' : 'var(--fg-1)'; },
       word: function (role) { return asserts(role) ? ASSESSMENT_WORDS[role] : null; },
       stateOf: function (x) { return x && asserts(x.assessment) ? byRole[x.assessment] : null; }
