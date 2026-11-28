@@ -2,7 +2,8 @@
 /* radial-stack.mjs — the full-stack harness of the interactive radial pattern: the inspector,
    facets (search, filters, membership), export and theme modules with the legend and chrome, on
    the synthetic composition in every hierarchy shape, under Criterion Assessment as the
-   visitor-facilities composition, and on the reference specimen.
+   visitor-facilities composition, under Evidence State as the step-free-access composition, and
+   on the reference specimen.
 
      node tests/radial-stack.mjs           run every group; exit 1 on any failure
      node tests/radial-stack.mjs --json    the same, with the measurements as JSON at the end
@@ -61,6 +62,14 @@
         inspector's word, criterion and tint; the keyed mount refused without the legend module or a
         resolving role token; the strict swatch facet and the muted-only tone; the page plate with its
         key, and the diagram plate refused
+     E  Evidence State, on the step-free-access composition: the key (the six owner words with the owner's
+        meanings, not yet testable's hollow dashed swatch, the system's name, its three declarations and
+        the owner note); the announcements and the chooser with the owner word; the evidence facet (the
+        six words in the owner's order, not yet testable its own hollow option, no unrecorded option); the
+        inspector's section (the word, the meaning, the declarations, the dashed rail for not yet testable
+        only, and No evidence recorded for an unrecorded leaf); the keyed mount refused without the legend
+        module or a resolving role token; the strict swatch facet and the muted-only tone; the page plate
+        with its key and its hollow marks, and the diagram plate refused
      X  controls: a planted fault in a copy of a module fails the check written for it, or, for a
         public expression, in a copy loaded into that page and remounted */
 import { spawn } from 'node:child_process';
@@ -1142,6 +1151,186 @@ window.C = (function () {
                  d.refuseDiagram.code === 'HOOK_MISSING' && d.refuseDiagram.msg === 'radial mount HOOK_MISSING: export.profiles.diagram is refused: a Criterion Assessment instance exports the page plate with its key' && d.refuseDiagram.same &&
                  d.refuseOff.code === 'HOOK_MISSING' && d.refuseOff.msg === 'radial mount HOOK_MISSING: export.profiles.page.legend cannot be off: a Criterion Assessment instance exports its key' && d.refuseOff.same,
              d }; };
+  /* ---- E: Evidence State, on the step-free-access composition ---- */
+  const EV = ['supported', 'partially-supported', 'weakened', 'contradicted', 'unresolved', 'not-yet-testable'];
+  const EV_WORDS = ['Supported', 'Partially supported', 'Weakened', 'Contradicted', 'Unresolved', 'Not yet testable'];
+  const EV_FIELDS = ['claim', 'scope', 'basis'], EV_LABELS = ['Claim', 'Scope', 'Basis'];
+  const EV_NOTE = 'A gray mark records no evidence. Not yet testable is drawn hollow and dashed, never filled.';
+  /* the token a role's paint references, by name: a role its own, anything else the structural wash */
+  const evPaint = (role) => EV.indexOf(role) >= 0 ? 'var(--evidence-' + role + ')' : 'var(--fg-1)';
+  const evWord = (role) => EV.indexOf(role) >= 0 ? EV_WORDS[EV.indexOf(role)] : null;
+  /* how a role should draw: the five chromatic roles filled, not yet testable hollow, anything else the wash */
+  const evDraw = (role) => role === 'not-yet-testable' ? 'hollow' : EV.indexOf(role) >= 0 ? 'fill' : 'wash';
+  /* how a swatch draws, read from its class */
+  const drawOf = (e) => e.classList.contains('radial-sw--hollow') ? 'hollow' : e.classList.contains('radial-sw--wash') ? 'wash' : 'fill';
+  /* a value as this page resolves it */
+  const evResolve = (v) => { const s = document.createElement('span'); s.style.color = v; document.body.appendChild(s); const c = getComputedStyle(s).color; s.remove(); return c; };
+  /* the six meanings as evidence-state.md states them, read from the owner file, never from the resolver */
+  const ownerMeanings = async () => { const t = await (await fetch('/evidence-state.md')).text(), out = {};
+    EV.forEach((r) => { const x = new RegExp('^- \\*\\*\\x60' + r + '\\x60\\*\\* // (.+)$', 'm').exec(t); out[r] = x ? x[1] : null; }); return out; };
+  /* a mount of the step-free-access composition that should be refused: its code and words, and whether the host was left as it was */
+  const evRefused = (o) => { if (FX.inst.D) { try { FX.inst.D.destroy(); } catch (e) {} FX.inst.D = null; } FX.mode('one');
+    const host = FX.host('D'), before = host.outerHTML;
+    try { FX.mount('D', 'access', o); return { code: 'mounted' }; } catch (e) { return { code: e.code, msg: e.message, same: host.outerHTML === before }; }
+    finally { if (FX.inst.D) { FX.inst.D.destroy(); FX.inst.D = null; } } };
+  /* the key: the color heading, the six owner words, each with the owner's meaning, on swatches of their own tokens (not yet
+     testable's a round dashed edge in lavender-gray with nothing inside it), then the system's name, its three declarations and
+     the owner note */
+  C.evLegend = async () => { const m = fresh('access'); await frames(); const S = FX.G.ACCESS_SEMANTIC, lg = q('#D [data-radial-slot="legend"]'), mean = await ownerMeanings();
+    const kids = Array.from(lg.children).filter((c) => !c.classList.contains('radial-panel-h'));
+    const kind = (c) => c.classList.contains('radial-legend-h') ? c.textContent : c.classList.contains('radial-legend-note') ? 'note'
+      : c.classList.contains('radial-legend-decl') ? 'decl' : c.querySelector('.radial-legend-sw') ? 'word' : 'other';
+    const order = kids.slice(0, 12).map(kind);
+    const words = kids.filter((c) => c.querySelector('.radial-legend-sw')).map((c) => { const sw = c.querySelector('.radial-legend-sw'), cs = getComputedStyle(sw);
+      return { label: c.querySelector('.radial-legend-lbl').textContent, sub: (c.querySelector('.radial-legend-sub') || {}).textContent || null,
+               st: sw.style.getPropertyValue('--st'), draw: drawOf(sw), edge: cs.borderTopStyle + ' ' + cs.borderTopColor, bg: cs.backgroundColor }; });
+    const decl = kids.filter((c) => c.classList.contains('radial-legend-decl')).map((c) => [c.querySelector('.radial-legend-sub').textContent, c.querySelector('.radial-legend-lbl').textContent]);
+    const note = (q('#D .radial-legend-note') || {}).textContent || null, model = m.service('legend').model;
+    const want = EV_FIELDS.map((k, i) => ({ field: k, label: EV_LABELS[i], value: S[k] })), lav = evResolve('var(--evidence-not-yet-testable)'), nyt = words[5] || {};
+    return { ok: J(words.map((w) => w.label)) === J(EV_WORDS) && words.every((w, i) => w.st === evPaint(EV[i]) && w.draw === evDraw(EV[i]) && w.sub === mean[EV[i]]) &&
+                 nyt.edge === 'dashed ' + lav && nyt.bg === 'rgba(0, 0, 0, 0)' &&
+                 J(order) === J(['color = evidence on step-free access', 'word', 'word', 'word', 'word', 'word', 'word', 'Evidence State', 'decl', 'decl', 'decl', 'note']) &&
+                 J(decl) === J(want.map((x) => [x.label, x.value])) && note === EV_NOTE && model.system === 'Evidence State' && J(model.declarations) === J(want) && model.note === EV_NOTE,
+             d: { order, words: words.map((w, i) => ({ label: w.label, st: w.st, draw: w.draw, edge: w.edge, bg: w.bg, meaning: !!w.sub && w.sub === mean[EV[i]] })),
+                  lav, decl: decl.map((x) => x[0]), note, system: model.system } }; };
+  /* the default announcements, as A2 reads them: the start message names the system and its claim; a focus and a selection of a
+     not-yet-testable leaf, and the inspector's default, end with its owner word, and an unrecorded leaf's carry none */
+  C.evSay = async () => { const m = fresh('access'); await frames(); const S = FX.G.ACCESS_SEMANTIC, stage = q('#D [data-radial-slot="stage"]');
+    const leaves = m.layout.nodes.filter((n) => n.kind === 'leaf'), a = leaves.find((n) => n.state === 'not-yet-testable'), u = leaves.find((n) => n.state === 'unrecorded');
+    const node = (id) => m.layout.nodes.find((n) => n.id === id), root = m.model.root.label;
+    listen(); stage.focus({ preventScroll: true }); const keyboard = stage.matches(':focus-visible'); await frames();
+    m.focus(a.id); m.focus(u.id); m.select(a.id); m.select(u.id); await frames();
+    const said = C.said(), rx = (s) => s.replace(/[.*+?^$()|[\]\\{}]/g, '\\$&'), at = (n) => '^' + rx(n.label) + ', \\d+ of \\d+ in ' + rx(node(n.parent).label);
+    const start = root + '. Arrow keys move between nodes; Enter selects; Escape clears. ' + root + ', the center';
+    const ok = keyboard && said.length === 7 && said[0] === start + '. Color is Evidence State: ' + S.claim + '.' &&
+      new RegExp(at(a) + ', Not yet testable$').test(said[1]) && new RegExp(at(u) + '$').test(said[2]) &&
+      J(said.slice(3)) === J([a.label + ' selected, Not yet testable', a.label + ', Not yet testable', u.label + ' selected', u.label]);
+    stage.blur();
+    return { ok, d: { keyboard, said } }; };
+  /* the chooser: a point where a click offers a not-yet-testable leaf and another, clear of the panel, and what each item should read */
+  C.evChooserSetup = async () => { const m = fresh('access'); await frames();
+    const stage = q('#D [data-radial-slot="stage"]'), sr = stage.getBoundingClientRect(), panel = q('#D [data-radial-slot="inspector"]').getBoundingClientRect();
+    const node = (id) => m.layout.nodes.find((n) => n.id === id), hollow = (id) => node(id).state === 'not-yet-testable';
+    let at = null;
+    for (const n of m.layout.nodes) { if (n.kind !== 'leaf' || n.state !== 'not-yet-testable') continue; const p = m.project(n.id);
+      for (const [dx, dy] of [[0, 0], [3, 0], [-3, 0], [0, 3], [0, -3]]) {
+        const x = Math.round(p.x + dx + sr.left), y = Math.round(p.y + dy + sr.top);
+        if (x - sr.left < 40 || y - sr.top < 40 || x > panel.left - 220 || y - sr.top > sr.height - 200) continue;
+        const e = document.elementFromPoint(x, y); if (!e || !stage.contains(e)) continue;
+        const t = m.tap(x - sr.left, y - sr.top, 4);
+        if (t.action === 'choose' && t.shown.some(hollow) && t.shown.some((id) => !hollow(id))) { at = { x, y, shown: t.shown }; break; } }
+      if (at) break; }
+    if (!at) return { ok: false, at };
+    const want = at.shown.map((id) => { const n = node(id), par = node(n.parent), w = evWord(n.state);
+      return { lbl: n.label, sub: (par ? par.label : '') + (par && w ? ' · ' : '') + (w || ''), st: evPaint(n.state), draw: evDraw(n.state) }; });
+    return { ok: true, at, want }; };
+  C.evChooserProbe = () => qa('#D .radial-chooser-item').map((b) => { const sw = b.querySelector('.radial-chooser-sw');
+    return { lbl: b.querySelector('.radial-chooser-lbl').textContent, sub: (b.querySelector('.radial-chooser-sub') || {}).textContent || null,
+             st: sw.style.getPropertyValue('--st'), draw: drawOf(sw) }; });
+  /* the evidence facet: the six owner words in the owner's order on swatches of their own tokens, not yet testable's hollow, over
+     the whole data, and no unrecorded option */
+  C.evFacets = async () => { const m = fresh('access'); await frames();
+    const f = st().facets.options.find((o) => o.id === 'evidence'), opts = f ? f.options.map((o) => [o.value, o.label, o.count]) : null;
+    const boxes = qa('#D input[data-radial-facet="evidence"]'), values = boxes.map((x) => x.value);
+    const shown = boxes.map((x) => { const l = x.closest('label'), sw = l.querySelector('.radial-facet-sw');
+      return [l.querySelector('.radial-facet-lbl').textContent, sw ? sw.style.getPropertyValue('--st') : null, sw ? drawOf(sw) : null]; });
+    const leaves = m.layout.nodes.filter((n) => n.kind === 'leaf'), by = (r) => leaves.filter((n) => n.state === r).length;
+    await choose('evidence', 'not-yet-testable'); const one = st().membership.visibleItems;
+    await choose('evidence', 'supported'); const two = st().membership.visibleItems;
+    return { ok: J(opts) === J([['supported', 'Supported', 16], ['partially-supported', 'Partially supported', 73], ['weakened', 'Weakened', 42], ['contradicted', 'Contradicted', 29],
+                                ['unresolved', 'Unresolved', 23], ['not-yet-testable', 'Not yet testable', 21]]) && J(values) === J(EV) &&
+                 J(shown) === J(EV.map((r, i) => [EV_WORDS[i], evPaint(r), evDraw(r)])) && leaves.length === 220 && by('unrecorded') === 16 && one === 21 && two === 37,
+             d: { opts, values, shown, leaves: leaves.length, unrecorded: by('unrecorded'), one, two } }; };
+  /* the inspector: each role's section, its swatch and owner word, the owner's meaning, then the claim, scope and basis, each
+     labeled, tinted by its own token; not yet testable's section carries a 2px dashed lavender-gray rail and no other does; an
+     unrecorded leaf shows "No evidence recorded", muted, with no swatch and no declaration; a group and the root show no state; a
+     record takes no tint */
+  C.evInspector = async () => { const m = fresh('access'); await frames(); const S = FX.G.ACCESS_SEMANTIC, slot = q('#D [data-radial-slot="inspector"]'), mean = await ownerMeanings();
+    const tint = () => slot.style.getPropertyValue('--st'), leaves = m.layout.nodes.filter((n) => n.kind === 'leaf'), d = {};
+    for (const r of EV) { m.select(leaves.find((n) => n.state === r).id); await frames();
+      const sec = q('#D .radial-insp-state-sec'), dot = q('#D .radial-insp-dot'), cs = sec ? getComputedStyle(sec) : null;
+      d[r] = { name: (q('#D .radial-insp-state-name') || {}).textContent, mean: (q('#D .radial-insp-state .radial-insp-state-mean') || {}).textContent,
+               decl: qa('#D .radial-insp-decl').map((x) => [x.querySelector('.radial-insp-lbl').textContent, x.querySelector('.radial-insp-val').textContent]),
+               dot: dot ? dot.style.getPropertyValue('--st') + ' ' + drawOf(dot) : null, rail: cs ? [cs.borderLeftWidth, cs.borderLeftStyle, cs.borderLeftColor] : null, tint: tint() }; }
+    m.select(leaves.find((n) => n.state === 'unrecorded').id); await frames();
+    const none = q('#D .radial-insp-state--none'), noneMean = none && none.querySelector('.radial-insp-state-mean');
+    d.unrecorded = { none: none ? none.textContent : null, color: noneMean ? getComputedStyle(noneMean).color : null, dots: qa('#D .radial-insp-dot').length,
+                     decl: qa('#D .radial-insp-decl').length, tint: tint(), view: st().inspector.view };
+    m.select(m.layout.nodes.find((n) => n.kind === 'container').id); await frames(); d.container = [qa('#D .radial-insp-state').length, tint()];
+    m.select(m.model.root.id); await frames(); d.root = [qa('#D .radial-insp-state').length, tint()];
+    m.service('inspector').openRecord('OFFICE-N'); await frames(); d.record = tint();
+    const want = EV_FIELDS.map((k, i) => [EV_LABELS[i], S[k]]), lav = evResolve('var(--evidence-not-yet-testable)'), fg3 = evResolve('var(--fg-3)');
+    const railOk = (r) => r === 'not-yet-testable' ? J(d[r].rail) === J(['2px', 'dashed', lav]) : !!d[r].rail && d[r].rail[1] === 'none';
+    return { ok: EV.every((r, i) => d[r].name === EV_WORDS[i] && d[r].mean === mean[r] && J(d[r].decl) === J(want) && d[r].dot === evPaint(r) + ' ' + evDraw(r) &&
+                                   d[r].tint === evPaint(r) && railOk(r)) &&
+                 d.unrecorded.none === 'No evidence recorded' && d.unrecorded.color === fg3 && d.unrecorded.dots === 0 && d.unrecorded.decl === 0 &&
+                 d.unrecorded.tint === 'var(--fg-1)' && d.unrecorded.view === 'item' && J(d.container) === J([0, 'var(--fg-1)']) && J(d.root) === J([0, 'var(--fg-1)']) && d.record === '',
+             d: Object.assign({ lav, fg3 }, d, Object.fromEntries(EV.map((r) => [r, Object.assign({}, d[r], { decl: d[r].decl.map((x) => x[0]) })]))) }; };
+  /* the keyed mount, in the system's words: refused without the legend module, every module but it listed or none */
+  C.evKeyRequired = async () => { const all = evRefused({ modules: FX.ALL.filter((x) => x !== 'legend') }), min = evRefused({ modules: [], adapter: {} });
+    const words = 'radial mount KEY_REQUIRED: an Evidence State instance is drawn keyed only: list the legend module';
+    return { ok: [all, min].every((r) => r.code === 'KEY_REQUIRED' && r.msg === words && r.same), d: { all, min } }; };
+  /* refused where not yet testable's token resolves empty in the host; the same mount without that style is not (the control) */
+  C.evTokens = async () => { const sheet = document.createElement('style'); sheet.textContent = '#D { --evidence-not-yet-testable: ; }'; document.head.appendChild(sheet);
+    const resolved = getComputedStyle(FX.host('D')).getPropertyValue('--evidence-not-yet-testable'); let r;
+    try { r = evRefused({}); } finally { sheet.remove(); }
+    const control = evRefused({}).code;
+    return { ok: resolved.trim() === '' && r.code === 'TOKENS' && r.msg === 'radial mount TOKENS: --evidence-not-yet-testable does not resolve in the host; load colors_and_type.css and the Evidence State stylesheet' &&
+                 r.same && control === 'mounted', d: { resolved, r, control } }; };
+  /* the swatch facet takes the owner words: an adapter's label, or a value no role names, is refused */
+  C.evFacetErrors = async () => { const a = FX.adapterFor('access'); a.facets.declared[0].label = (v) => v;
+    const b = FX.adapterFor('access'), f = b.facets.declared[0], v = f.value; f.value = (x) => x.evidence === 'not-yet-testable' ? 'untested' : v(x);
+    const label = evRefused({ adapter: a }), foreign = evRefused({ adapter: b });
+    return { ok: label.code === 'HOOK_MISSING' && label.msg === 'radial mount HOOK_MISSING: facets.declared[0]: a swatch facet under Evidence State takes the owner words, not a label' && label.same &&
+                 foreign.code === 'HOOK_MISSING' && foreign.msg === 'radial mount HOOK_MISSING: facets.declared[0]: "untested" is not an Evidence State role' && foreign.same, d: { label, foreign } }; };
+  /* a structured field's tone is muted only: a role tone is a named error, and muted draws (the control) */
+  C.evTone = async () => { const toned = (tone) => { const a = FX.adapterFor('access'), sec = a.inspector.sections;
+      a.inspector.sections = (t, c) => t.type === 'item' ? sec(t, c).concat([{ type: 'fields', fields: [{ label: 'note', value: 'a toned block', format: 'structured', tone }] }]) : sec(t, c); return a; };
+    let m = fresh('access', { adapter: toned('supported') }), err = null; const leaf = leafOf(m);
+    try { m.select(leaf.id); } catch (e) { err = e; }
+    m = fresh('access', { adapter: toned('muted') }); m.select(leaf.id); await frames();
+    const block = q('#D .radial-insp-block.has-tone'), tone = block && block.style.getPropertyValue('--tone');
+    return { ok: !!err && err.code === 'SECTION' && /^radial inspector SECTION: section \d+ field 0: under Evidence State a field tone is muted only$/.test(err.message) && tone === 'var(--fg-3)',
+             d: { err: err && err.message, tone } }; };
+  /* the export, keyed: one control; the page plate with its key (the six words, not yet testable's swatch a dashed circle with no fill),
+     the system's name, the three declarations and the note, its tokens the base five and the six evidence tokens and no Spectral State
+     token; every not-yet-testable mark drawn hollow and dashed in the plate; the diagram plate, a page plate with its legend off, and a
+     click whose legend model carries no declarations are refused */
+  C.evExport = async () => { const m = fresh('access'); await frames(); const S = FX.G.ACCESS_SEMANTIC, d = {};
+    d.controls = qa('#D [data-radial-slot="actions"] .radial-export-control').map((x) => [x.getAttribute('data-radial-export'), x.textContent]);
+    const r = await m.service('export').run('page').catch((e) => ({ ok: false, reason: e.reason || String(e) }));
+    d.page = [r.ok, r.width, r.height, r.filename, r.reason];
+    const svg = r.svg || '', doc = new DOMParser().parseFromString(svg || '<svg/>', 'image/svg+xml');
+    const lines = Array.from(doc.querySelectorAll('.radial-plate-legend text')).map((t) => t.textContent), joined = ' ' + lines.join(' ') + ' ';
+    d.state = svg.indexOf('--state-') >= 0; d.unrecorded = /Unrecorded|No evidence recorded/.test(svg);
+    const rule = /\.radial-export-plate\{([^}]*)\}/.exec(svg); d.tokens = rule ? rule[1].split(';').map((x) => x.split(':')[0]) : null;
+    /* the key in order, each part after the last; a declared value or the note may wrap over several lines */
+    let at = 0; d.missing = null;
+    for (const w of ['COLOR = EVIDENCE ON STEP-FREE ACCESS'].concat(EV_WORDS, ['EVIDENCE STATE'], EV_FIELDS.flatMap((k, i) => [EV_LABELS[i], S[k]]), [EV_NOTE])) {
+      const i = joined.indexOf(' ' + w + ' ', at); if (i < 0) { d.missing = w; break; } at = i + w.length + 1; }
+    d.swatches = Array.from(doc.querySelectorAll('.radial-plate-legend rect, .radial-plate-legend circle')).map((e) => [e.localName, e.getAttribute('style') || '']).filter((x) => /--evidence-/.test(x[1]));
+    /* every hollow mark in the plate, and the rules the plate gives it */
+    d.hollow = doc.querySelectorAll('.radial-world .radial-mark--hollow').length;
+    d.hollowRules = svg.slice(0, Math.max(0, svg.indexOf('</style>'))).split('}').filter((x) => /radial-mark--hollow[^{]*\{/.test(x)).map((x) => { const b = x.slice(x.indexOf('{') + 1);
+      return [(/(?:^|;)fill:([^;]*)/.exec(b) || [])[1], (/stroke-dasharray:([^;]*)/.exec(b) || [])[1], (/(?:^|;)stroke:([^;]*)/.exec(b) || [])[1]]; });
+    d.diagram = await m.service('export').run('diagram').then(() => 'ran', (e) => e.reason);
+    const lm = m.service('legend').model, keep = lm.declarations; delete lm.declarations;
+    d.key = await m.service('export').run('page').then(() => 'ran', (e) => e.reason); lm.declarations = keep;
+    const both = FX.adapterFor('access'); both.export.profiles = { page: true, diagram: true };
+    const off = FX.adapterFor('access'); off.export.profiles = { page: { legend: false } };
+    d.refuseDiagram = evRefused({ adapter: both }); d.refuseOff = evRefused({ adapter: off });
+    const sw = d.swatches, nyt = sw[5] || ['', ''];
+    return { ok: J(d.controls) === J([['page', 'PNG page']]) && r.ok && r.width === 3840 && r.height === 2880 && r.filename === 'radial-access-page-3840x2880-light.png' && !d.state && !d.unrecorded &&
+                 J(d.tokens) === J(['--fg-1', '--fg-2', '--fg-3', '--bg-from', '--bg-to'].concat(EV.map((x) => '--evidence-' + x))) && d.missing === null &&
+                 sw.length === 6 && sw.slice(0, 5).every((x, i) => x[0] === 'rect' && x[1] === 'fill: var(--evidence-' + EV[i] + ')') &&
+                 nyt[0] === 'circle' && /^fill: none; stroke: var\(--evidence-not-yet-testable\);.* stroke-dasharray: [1-9]/.test(nyt[1]) &&
+                 d.hollow === 21 && d.hollowRules.length > 0 && d.hollowRules.every((x) => x[0] === 'rgba(0, 0, 0, 0)' && !!x[1] && x[1] !== 'none' && x[2] === 'var(--st)') &&
+                 d.diagram === 'no such profile' && d.key === 'key missing' &&
+                 d.refuseDiagram.code === 'HOOK_MISSING' && d.refuseDiagram.msg === 'radial mount HOOK_MISSING: export.profiles.diagram is refused: an Evidence State instance exports the page plate with its key' && d.refuseDiagram.same &&
+                 d.refuseOff.code === 'HOOK_MISSING' && d.refuseOff.msg === 'radial mount HOOK_MISSING: export.profiles.page.legend cannot be off: an Evidence State instance exports its key' && d.refuseOff.same,
+             d }; };
+  /* a planted stylesheet fault: not yet testable's swatch drawn with a solid edge */
+  C.solidHollow = () => { const s = document.createElement('style'); s.textContent = '.radial-sw--hollow { border-style: solid !important; }'; document.head.appendChild(s); return { planted: true }; };
   /* ---- X: a planted fault in a copy of a module, then the check written for it ---- */
   /* a preview page's map mounted again, after a plant: the CFW reference or the neutral composition */
   C.remount = () => { const host = q('[data-radial]'), R = window.RADIAL_REFERENCE, S = window.RADIAL_SPECIMEN, N = window.RADIAL_NEUTRAL;
@@ -1990,6 +2179,15 @@ Object.assign(KEYED, {
     await clickAt(P, s.at.x, s.at.y); const got = await P.ev('C.critChooserProbe()');
     await P.key('Escape'); const closed = await P.ev(`!document.querySelector('#D .radial-chooser')`);
     return { ok: J(got) === J(s.want) && got.some((x) => x.wash) && got.some((x) => !x.wash) && closed, d: { at: s.at, got, want: s.want, closed } };
+  },
+  /* E3: the chooser under Evidence State, by a real click where a not-yet-testable leaf meets another: each item's sub line names
+     its parent and, for a leaf with a role, its owner word, beside a swatch of its own token drawn as its mark draws, not yet
+     testable's hollow; Escape closes it */
+  async e3(P) {
+    const s = await P.ev('C.evChooserSetup()'); if (!s.ok) return { ok: false, d: s };
+    await clickAt(P, s.at.x, s.at.y); const got = await P.ev('C.evChooserProbe()');
+    await P.key('Escape'); const closed = await P.ev(`!document.querySelector('#D .radial-chooser')`);
+    return { ok: J(got) === J(s.want) && got.some((x) => x.draw === 'hollow') && got.some((x) => x.draw !== 'hollow') && closed, d: { at: s.at, got, want: s.want, closed } };
   }
 });
 
@@ -2133,6 +2331,25 @@ async function run() {
       await A('A10 the export, keyed: one control, PNG page; the page plate at 3840x2880 carries the base tokens and the three --assessment-* tokens and no --state- token, and its legend column draws the three words, then CRITERION ASSESSMENT and each declaration\'s label then value; the diagram profile and a page plate with its legend off are refused at mount, the diagram plate is no profile, and a plate whose legend model carries no declarations fails as key missing', 'critExport');
       check('A11 no uncaught error on the Criterion Assessment page', Pa.errors.length === 0, J(Pa.errors.slice(0, 3)));
       await Pa.close();
+    }
+
+    /* E on a page of its own, as A: no pointer presses before E2 */
+    console.log('# E  Evidence State');
+    {
+      const Pe = await open(b, url);
+      const E = async (name, fn) => { const r = await at(Pe, fn); check(name, r.ok, J(r.d).slice(0, 400)); return r; };
+      await E('E1 the key: the color heading, the six owner words, each with its meaning as evidence-state.md states it, on swatches of their own --evidence-* tokens, the five chromatic roles filled and Not yet testable a round dashed lavender-gray edge with nothing inside it, no unrecorded row; then the heading Evidence State, its three declarations, each label over its value, and the owner note; the legend model carries the system, the declarations and the note', 'evLegend');
+      await E('E2 the default announcements carry the owner word: the start message ends with Color is Evidence State and the claim, and a focus, a selection and the inspector\'s default for a not-yet-testable leaf end with Not yet testable, an unrecorded leaf\'s with none', 'evSay');
+      { const r = await KEYED.e3(Pe); check('E3 the chooser, by a real click where a not-yet-testable leaf meets another: each item\'s sub line is its parent · its owner word, its parent alone where it has none, beside a swatch of its own token drawn as its mark draws, Not yet testable\'s hollow', r.ok, J(r.d).slice(0, 400)); }
+      await E('E4 the evidence facet offers exactly the six owner words in the owner\'s order, 16, 73, 42, 29, 23 and 21 of the 220 places, on swatches of their own tokens, Not yet testable\'s hollow, and no option for the 16 unrecorded; a filter by Not yet testable bounds the places to 21, and with Supported to 37', 'evFacets');
+      await E('E5 the inspector: each role\'s section shows its swatch and owner word, the owner\'s meaning, then Claim, Scope and Basis with their values, tinted var(--evidence-<role>); only Not yet testable\'s carries the 2px dashed lavender-gray rail; an unrecorded leaf shows No evidence recorded in --fg-3, with no swatch or declaration, and the var(--fg-1) tint, a group and the root show no state, and a record takes no tint', 'evInspector');
+      await E('E6 KEY_REQUIRED: with every module but the legend listed, or none, the mount is refused in the system\'s words (an Evidence State instance) and leaves the host as it was', 'evKeyRequired');
+      await E('E7 TOKENS: where a host style sets --evidence-not-yet-testable to an empty value, the mount is refused naming that token and leaves the host as it was; without the style the same mount succeeds', 'evTokens');
+      await E('E8 the swatch facet takes the owner words: an adapter\'s label on it, or a value that is no Evidence State role, is HOOK_MISSING in the system\'s words, the host left as it was', 'evFacetErrors');
+      await E('E9 under Evidence State a structured field\'s tone is muted only: a role tone is SECTION in the system\'s words, and muted draws with var(--fg-3)', 'evTone');
+      await E('E10 the export, keyed: one control, PNG page; the page plate at 3840x2880 carries the base tokens and the six --evidence-* tokens and no --state- token or unrecorded word; its legend column draws the six words, Not yet testable\'s swatch a dashed circle with no fill, then EVIDENCE STATE, each declaration\'s label then value, and the owner note; its 21 not-yet-testable marks keep their class and a rule with no fill and a dashed edge; the diagram profile and a page plate with its legend off are refused at mount, the diagram plate is no profile, and a plate whose legend model carries no declarations fails as key missing', 'evExport');
+      check('E11 no uncaught error on the Evidence State page', Pe.errors.length === 0, J(Pe.errors.slice(0, 3)));
+      await Pe.close();
     }
 
     /* compact */
@@ -2475,6 +2692,28 @@ async function run() {
       ['X70 the export planted to accept the diagram profile under Criterion Assessment fails A10: an adapter that declares it mounts', 'diagrams-radial-export.js',
        "      if (model.system.keyed && name === 'diagram') throw ExportError('export.profiles.diagram is refused: ' + an(model.system.title) + ' instance exports the page plate with its key');\n", '', 'critExport', {},
        (r) => r.d.refuseDiagram.code === 'mounted']);
+    /* the Evidence State controls: not yet testable filled, washed, dropped from the key or relabeled, each read by the check
+       written for it by name */
+    plants.push(
+      ['X71 the resolver planted to fill not yet testable fails E1: its key swatch is drawn filled, not hollow and dashed', 'diagrams-radial-contract.js',
+       "  var EVIDENCE_FILLED = ['supported', 'partially-supported', 'weakened', 'contradicted', 'unresolved'];",
+       "  var EVIDENCE_FILLED = ['supported', 'partially-supported', 'weakened', 'contradicted', 'unresolved', 'not-yet-testable'];", 'evLegend', {},
+       (r) => r.d.words.length === 6 && r.d.words[5].draw === 'fill' && r.d.words[5].edge.indexOf('dashed') !== 0],
+      ['X72 the resolver planted to wash not yet testable fails E1: its key swatch is the structural wash', 'diagrams-radial-contract.js',
+       "role === 'not-yet-testable' ? 'hollow' : 'wash'; },", "role === 'not-yet-testable' ? 'wash' : 'wash'; },", 'evLegend', {},
+       (r) => r.d.words.length === 6 && r.d.words[5].draw === 'wash'],
+      ['X73 the key planted without not yet testable fails E1: five word rows stand under the color heading', 'diagrams-radial-contract.js',
+       '    var rows = EVIDENCE_SHOWN.map(', '    var rows = EVIDENCE_FILLED.map(', 'evLegend', {},
+       (r) => r.d.words.length === 5 && !r.d.words.some((w) => w.label === 'Not yet testable')],
+      ['X74 the owner word planted as Untested fails E1: the sixth row is relabeled', 'diagrams-radial-contract.js',
+       "'unresolved': 'Unresolved', 'not-yet-testable': 'Not yet testable' };", "'unresolved': 'Unresolved', 'not-yet-testable': 'Untested' };", 'evLegend', {},
+       (r) => r.d.words.length === 6 && r.d.words[5].label === 'Untested'],
+      ['X75 the same word planted fails E4: the facet offers Untested', 'diagrams-radial-contract.js',
+       "'unresolved': 'Unresolved', 'not-yet-testable': 'Not yet testable' };", "'unresolved': 'Unresolved', 'not-yet-testable': 'Untested' };", 'evFacets', {},
+       (r) => !!r.d.opts && r.d.opts.some((o) => o[1] === 'Untested')],
+      ['X76 the same word planted fails E2: the not-yet-testable leaf is announced as Untested', 'diagrams-radial-contract.js',
+       "'unresolved': 'Unresolved', 'not-yet-testable': 'Not yet testable' };", "'unresolved': 'Unresolved', 'not-yet-testable': 'Untested' };", 'evSay', {},
+       (r) => r.d.said.some((x) => / selected, Untested$/.test(x))]);
     for (const [name, file, from, to, fn, opts, why] of plants) {
       const Q = await open(b, url, opts);
       const pl = await Q.ev(`C.plant(${J(file)}, ${J(from)}, ${J(to)})`);
@@ -2491,6 +2730,19 @@ async function run() {
       check('X47 the record context\'s hover rule planted out of the stylesheet fails U46: the hovered unlinked leaf takes a frame and its pixels change, in the context, with every linked leaf filtered out and beside a record with no link, while nothing is previewed',
         pl.dropped === 1 && !r.ok && r.d.fails.length === 3 && /in the record context, hover/.test(r.d.fails[0][0]) && /every linked leaf filtered out/.test(r.d.fails[1][0]) && /no recorded link/.test(r.d.fails[2][0]) && r.d.d.zero.hoverFrame === 'inline' && r.d.d.filtered.hoverFrame === 'inline' && r.d.d.ctx.hoverFrame === 'inline' && r.d.d.ctx.same === false && r.d.d.ctx.preview === null,
         pl.dropped === 1 ? J(r.d.fails || r.d).slice(0, 200) : 'the rule could not be dropped: ' + J(pl));
+      await Q.close(); }
+    /* the Evidence State stylesheet controls: not yet testable's swatch planted with a solid edge, and its inspector rail
+       dropped from the page */
+    { const Q = await open(b, url); const pl = await Q.ev('C.solidHollow()');
+      let r = { ok: true, d: 'not run' }; if (pl.planted) { try { r = await at(Q, 'evLegend'); } catch (e) { r = { ok: false, d: 'threw: ' + String(e).slice(0, 120) }; } }
+      check('X77 not yet testable\'s swatch planted with a solid edge fails E1: the swatch is still hollow, but its edge is solid, not dashed',
+        pl.planted && !r.ok && !!r.d.words && r.d.words.length === 6 && r.d.words[5].draw === 'hollow' && r.d.words[5].edge.indexOf('solid') === 0, J(r.d).slice(0, 200));
+      await Q.close(); }
+    { const Q = await open(b, url); const pl = await Q.ev(`C.dropRule('radial-insp-state-sec--hollow')`);
+      let r = { ok: true, d: 'not run' }; if (pl.dropped === 1) { try { r = await at(Q, 'evInspector'); } catch (e) { r = { ok: false, d: 'threw: ' + String(e).slice(0, 120) }; } }
+      check('X78 the dashed rail planted out of the stylesheet fails E5: Not yet testable\'s section carries no rail',
+        pl.dropped === 1 && !r.ok && !!r.d['not-yet-testable'] && r.d['not-yet-testable'].rail[1] === 'none' && r.d['not-yet-testable'].name === 'Not yet testable',
+        pl.dropped === 1 ? J(r.d['not-yet-testable'] || r.d).slice(0, 200) : 'the rule could not be dropped: ' + J(pl));
       await Q.close(); }
     /* the controls run on the public expressions: the sheet planted to stay open over the drawer, and the
        select handler planted without the deferred check */

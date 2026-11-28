@@ -65,7 +65,9 @@
         panels less than 72px, reopened with that room on the measure that restores it after a
         set-aside, and withdrawn with every trigger below 72px of canvas; its mount refused where
         the legend slot or a wrapper of it is closed to every reader, and open where a disclosure
-        folds it
+        folds it; and Evidence State's keyed legend, on the step-free-access shell, swept the same
+        way, its six word rows with their meanings and its three declarations each readable, and its
+        mount refused in its own words where a wrapper hides the slot
      X  controls: the isolation, teardown, reach, relation, chrome-collision, press-focus,
         keyed-legend, restored-legend and open-key checks each fail for their intended reason
 
@@ -1298,9 +1300,10 @@ async function run() {
       }
 
       /* C20: the shells themselves, opened directly as generated: the reference specimen, the synthetic
-         composition and the facilities composition, each with the complete module stack */
+         composition, the facilities composition and the step-free-access composition, each with the
+         complete module stack */
       for (const [label, file] of [['the reference shell', 'diagram-interactive-radial.html'], ['the synthetic shell', 'diagram-interactive-radial.neutral.html'],
-                                   ['the facilities shell', 'diagram-interactive-radial.facilities.html']]) {
+                                   ['the facilities shell', 'diagram-interactive-radial.facilities.html'], ['the step-free-access shell', 'diagram-interactive-radial.access.html']]) {
         const sh = await open(b, `${base}/patterns/_preview/${file}`, { width: 1600, height: 1000, ready: false });
         await sh.ev(`document.fonts.ready.then(() => new Promise((r) => setTimeout(r, 200)))`);
         const shellAt = async (w, h) => { await sh.size(w, h); await sh.frames(); await sh.ev('new Promise((r) => setTimeout(r, 120))');
@@ -1345,14 +1348,15 @@ async function run() {
       };`;
       const KEYED_ROWS = J(['Favorable', 'Caution', 'Adverse', 'Criterion', 'Direction', 'Scope', 'Basis', 'Rule']);
       const ASSESSED = `RADIAL_MAP.layout.nodes.find((n) => n.kind === 'leaf' && ['favorable', 'caution', 'adverse'].indexOf(n.state) >= 0).id`;
-      const keyedSweep = async (kp) => {
+      /* `want` names the rows the open legend must show, and `pick` an expression naming a leaf whose selection opens the sheet */
+      const keyedSweep = async (kp, want = KEYED_ROWS, pick = ASSESSED) => {
         const press = async () => { const t = await kp.ev('KL.at()'); if (t) await kp.click(t.x, t.y); await settleC(kp); return t; };
         const rows = [], short = [];
         for (const [w, h] of [[1024, 768], [390, 844], [393, 666], [844, 390], [568, 320]]) {
           await kp.size(w, h); await settleC(kp);
           const s0 = await kp.ev('KL.snap()'), t1 = await press(), s1 = await kp.ev('KL.snap()'), r1 = await kp.ev('KL.rows()');
           await press();                                                   /* closed by its trigger */
-          await kp.ev(`RADIAL_MAP.select(${ASSESSED}); true`); await settleC(kp);
+          await kp.ev(`RADIAL_MAP.select(${pick}); true`); await settleC(kp);
           const s2 = await kp.ev('KL.snap()'), t3 = await press();
           await kp.size(w, h + 1); await settleC(kp); await kp.size(w, h); await settleC(kp);   /* the next measure */
           const s3 = await kp.ev('KL.snap()'), r3 = await kp.ev('KL.rows()');
@@ -1363,12 +1367,12 @@ async function run() {
         for (const [w, h] of [[520, 190], [320, 170]]) {
           await kp.size(w, h); await settleC(kp);
           const a = await kp.ev('KL.snap()');
-          await kp.ev(`RADIAL_MAP.select(${ASSESSED}); true`); await settleC(kp);
+          await kp.ev(`RADIAL_MAP.select(${pick}); true`); await settleC(kp);
           const z = await kp.ev('KL.snap()');
           await kp.ev('RADIAL_MAP.select(null); true'); await settleC(kp);
           short.push({ w, h, a, z });
         }
-        const readable = (r) => !!r && r.box >= 72 && J(r.rows.map((x) => x.k)) === KEYED_ROWS && r.rows.every((x) => x.whole && x.canvas && x.onTop);
+        const readable = (r) => !!r && r.box >= 72 && J(r.rows.map((x) => x.k)) === want && r.rows.every((x) => x.whole && x.canvas && x.onTop);
         const unread = (r) => r ? { box: r.box, rows: r.rows.filter((x) => !(x.whole && x.canvas && x.onTop)) } : null;
         const c27 = [], c28 = [], c29 = [];
         rows.forEach((x) => {
@@ -1432,6 +1436,38 @@ async function run() {
         const r = await restoredKey(kp);
         check('C31 the facilities shell at 568x320, the camera away from the Fit, a selection\'s pill under the legend a real press opened: shrunk to 520x190 the legend is set aside, and restored to 568x320, where the pill still leaves the panels less than 72px, it reopens on that first settled measure with the room it first opened with, its three words and five declarations each readable',
           r.ok && kp.errors.length === 0, J(r.d).slice(0, 400));
+        await kp.close();
+      }
+      /* C34-C38: Evidence State's keyed legend, on the step-free-access shell, swept as C27-C29 sweep the
+         facilities shell: offered and opened by a real press, its six word rows (each with the owner's meaning)
+         and three declarations each scrolled whole into the panel and the canvas, on top; withdrawn with every
+         other trigger where the canvas gives no 72px; kept open over the inspector's pill. A wrapper that hides
+         its slot refuses the mount in the system's own words */
+      const ACC = 'diagram-interactive-radial.access.html';
+      {
+        const kp = await open(b, `${base}/patterns/_preview/${ACC}`, { width: 1600, height: 1000, ready: false });
+        await kp.ev(`document.fonts.ready.then(() => new Promise((r) => setTimeout(r, 200)))`);
+        await kp.ev(KL); await settleC(kp);
+        const k = await keyedSweep(kp, J(['Supported', 'Partially supported', 'Weakened', 'Contradicted', 'Unresolved', 'Not yet testable', 'Claim', 'Scope', 'Basis']),
+          `RADIAL_MAP.layout.nodes.find((n) => n.kind === 'leaf' && n.state === 'not-yet-testable').id`);
+        measures.evidenceLegend = k.table;
+        check('C34 the step-free-access shell, keyed, at 1024x768, 390x844, 393x666, 844x390 and 568x320: the legend\'s trigger is offered, a real press opens the legend, and each of its six word rows, with the owner\'s meaning, and its three declarations scrolls whole into the panel and the canvas, on top',
+          k.c27.ok, J(k.c27.fails).slice(0, 400));
+        check('C35 the step-free-access shell at 520x190 and 320x170, with nothing selected and with a selection: every trigger is withdrawn, the trigger row hidden and nothing open',
+          k.c28.ok, J(k.c28.fails).slice(0, 400));
+        check('C36 the step-free-access shell at the same compact sizes, with a not-yet-testable leaf selected: a real press on the legend\'s trigger folds the sheet to its pill and opens the legend, which stays open through the next measure, not set aside, and as readable, where the pill leaves the panels\' own room below 72px at one size at least',
+          k.c29.ok, J({ tight: k.c29.tight, fails: k.c29.fails }).slice(0, 400));
+        /* its slot wrapped in a hidden element: the mount is refused in Evidence State's words, the host left as it was */
+        const door = await kp.ev(`(() => { const host = document.querySelector('[data-radial]'), slot = host.querySelector('[data-radial-slot="legend"]');
+          RADIAL_MAP.destroy(); window.RADIAL_MAP = null;
+          const w = document.createElement('div'); w.setAttribute('hidden', ''); slot.parentNode.insertBefore(w, slot); w.appendChild(slot);
+          const before = host.outerHTML, S = window.RADIAL_ACCESS, N = window.RADIAL_NEUTRAL; let r;
+          try { DIAGRAM_RADIAL.mount({ host, data: S.data, adapter: N.adapterFor(S.data, S.adapter), modules: N.modules }).destroy(); r = { code: 'mounted' }; }
+          catch (e) { r = { code: e.code, msg: e.message, same: host.outerHTML === before }; }
+          w.parentNode.insertBefore(slot, w); w.remove(); return r; })()`);
+        check('C37 the step-free-access shell\'s legend slot in a hidden wrapper: the mount is refused KEY_REQUIRED in Evidence State\'s words, the host left as it was',
+          door.code === 'KEY_REQUIRED' && door.msg === 'radial mount KEY_REQUIRED: an Evidence State instance is drawn keyed only: its legend must be open to every reader, and a wrapper of its legend slot carries hidden' && door.same, J(door));
+        check('C38 no uncaught error on the step-free-access shell through the sweep', kp.errors.length === 0, kp.errors.join(' | '));
         await kp.close();
       }
       /* C32-C33: the key is open to every reader, or the mount is refused. The same shell, its legend slot

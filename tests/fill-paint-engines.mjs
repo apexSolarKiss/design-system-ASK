@@ -5,7 +5,7 @@
      node tests/fill-paint-engines.mjs --out DIR    and keep results.json in DIR
 
    It serves this repository read-only on 127.0.0.1 and opens the spine's and the radial's gallery previews,
-   and the radial's synthetic composition and its visitor-facilities composition, in headless Chrome (Node
+   and the radial's synthetic composition, its visitor-facilities composition and its step-free-access composition, in headless Chrome (Node
    22+, Chrome at $CHROME or the default locations; no npm dependency), in the light and the dark scheme.
    Hover is a real pointer and keyboard focus real keys; selection, zoom and Fit go through the page's own
    API, or a dispatched click on a node or a zoom button.
@@ -41,12 +41,19 @@
    root keep the 15% wash of var(--fg-1); its page plate holds the assessment tokens and no --state- token. With
    every Spectral State role token held at a sentinel value, no mark, key, facet or chooser swatch or inspector dot
    shows it or changes; with --assessment-favorable held at another, exactly the favorable marks follow.
+   Evidence State, on the step-free-access composition: a mark in a chromatic role is filled at 100% of its
+   var(--evidence-<role>), by that reference; a not-yet-testable mark, and a ring's chip, is hollow: no fill paint, a
+   transparent inside at full opacity, never the wash, and a dashed lavender-gray edge, at the Fit, zoomed in and in
+   the page plate; an unrecorded leaf, a container and the root keep the 15% wash of var(--fg-1); with every Spectral
+   State and Criterion Assessment role token held at a sentinel, no evidence mark moves.
 
    The negative controls turn the fill paint's stylesheet off and require the paint check to fail, and paint the
    structural state its former yellow and require the state and ink maps, not the binding checks, to fail; on the
    visitor-facilities composition they plant the assessment roles as aliases of Spectral State tokens and require
    the sentinel check to fail, plant caution as an alias of favorable and require the favorable check to fail,
-   and turn criterion-assessment.css off and require the paint check to fail. */
+   and turn criterion-assessment.css off and require the paint check to fail; on the step-free-access composition they
+   plant not yet testable filled, washed and solid-stroked, supported as an alias of earned, and evidence-state.css off,
+   and require the paint check to fail for each reason. */
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -416,12 +423,60 @@ const favorableOk = (before, after, favorable) => {
 };
 const FAVORABLE_IDS = `window.RADIAL_MAP.layout.nodes.filter(function(n){return n.kind==='leaf'&&n.state==='favorable';}).map(function(n){return n.id;})`;
 
+/* the step-free-access composition, under Evidence State. A leaf in a chromatic role at 100% of its role's value, by
+   reference: its --st and its fill paint's color are var(--evidence-<role>), never a --state-* or --assessment-* token;
+   its chip a hole. A not-yet-testable leaf hollow: its mark, and a ring's chip, carry their hollow class and no fill
+   paint, a transparent inside at full opacity (never the 15% wash), and a dashed edge in lavender-gray at a visible
+   width. Every unrecorded leaf, container and the root keeps the 15% wash of var(--fg-1). */
+const EV_FILLED = ['supported', 'partially-supported', 'weakened', 'contradicted', 'unresolved'];
+/* the evidence map, as values, never read from the owner: each role binds the foundation's physical value directly
+   (evidence-state.css v0.5), green, yellow, orange, red, the emphasis cyan and lavender-gray, one value in both themes */
+const EVIDENCE_FILL = { supported: 'rgb(56, 250, 56)', 'partially-supported': 'rgb(250, 250, 56)', weakened: 'rgb(255, 128, 0)',
+                        contradicted: 'rgb(250, 56, 56)', unresolved: 'rgb(0, 190, 255)', 'not-yet-testable': 'rgb(133, 126, 145)' };
+const EVIDENCE_COUNTS = [['contradicted', 29], ['partially-supported', 73], ['supported', 16], ['unresolved', 23], ['weakened', 42]];
+const EVIDENCE_PAINT = `(function(){${RESOLVE}var M=window.RADIAL_MAP,A=${JSON.stringify(EV_FILLED)},V=${JSON.stringify(EVIDENCE_FILL)},out={filled:{},hollow:0,wash:{},bad:[]},fg=res('var(--fg-1)'),T='rgba(0, 0, 0, 0)';
+  M.layout.nodes.forEach(function(n,i){
+  var g=document.getElementById(M.id+'-n'+i);if(!g)return;var m=g.querySelector('.radial-mark'),c=getComputedStyle(m),st=g.style.getPropertyValue('--st'),sf=g.style.getPropertyValue('--surface-fill-color'),chip=g.querySelector('.radial-chip');
+  if(/--state-|--assessment-/.test(st+sf))out.bad.push([n.id,'a foreign token',st,sf]);
+  if(n.kind==='leaf'&&A.indexOf(n.state)>=0){out.filled[n.state]=(out.filled[n.state]||0)+1;var tok='var(--evidence-'+n.state+')',want=res(tok);
+    if(st!==tok||sf!==tok)out.bad.push([n.id,'reference',st,sf]);
+    if(!m.classList.contains('surface-fill')||m.classList.contains('radial-mark--hollow')||c.fill!==want||c.stroke!==want||c.fillOpacity!=='1')out.bad.push([n.id,'fill',c.fill,want,c.fillOpacity]);
+    if(c.fill!==V[n.state])out.bad.push([n.id,'evidence map',n.state,c.fill]);
+    if(chip){var mk=m.getAttribute('mask'),el=mk&&document.getElementById(mk.slice(5,-1));if(!el||!el.querySelector('circle[style*="#000"]')||getComputedStyle(chip).fill!=='none')out.bad.push([n.id,'chip hole']);}}
+  else if(n.kind==='leaf'&&n.state==='not-yet-testable'){out.hollow++;
+    if(st!=='var(--evidence-not-yet-testable)'||sf!=='')out.bad.push([n.id,'hollow reference',st,sf]);
+    if(!m.classList.contains('radial-mark--hollow')||m.classList.contains('surface-fill')||m.getAttribute('mask'))out.bad.push([n.id,'hollow class',m.getAttribute('class')]);
+    if(c.fill!==T||c.fillOpacity!=='1')out.bad.push([n.id,'hollow inside',c.fill,c.fillOpacity]);
+    if(c.stroke!==V['not-yet-testable']||c.strokeOpacity!=='1')out.bad.push([n.id,'hollow edge',c.stroke]);
+    if(c.strokeDasharray==='none'||!(parseFloat(c.strokeWidth)>0))out.bad.push([n.id,'dashed',c.strokeDasharray,c.strokeWidth]);
+    if(chip){var cc=getComputedStyle(chip);if(!chip.classList.contains('radial-chip--hollow')||cc.fill!==T||cc.stroke!==V['not-yet-testable']||cc.strokeDasharray==='none')out.bad.push([n.id,'hollow chip',cc.fill,cc.strokeDasharray]);}}
+  else{var w=n.kind==='leaf'?n.state:n.kind;out.wash[w]=(out.wash[w]||0)+1;
+    if(st!=='var(--fg-1)'||sf!==''||m.classList.contains('surface-fill')||m.classList.contains('radial-mark--hollow')||c.fill!==fg||c.stroke!==fg||c.fillOpacity!=='0.15')out.bad.push([n.id,'wash',st,c.fill,c.fillOpacity]);}});
+  return out;})()`;
+const evidencePaintOk = (o) => o.bad.length === 0 && JSON.stringify(Object.entries(o.filled).sort()) === JSON.stringify(EVIDENCE_COUNTS) && o.hollow === 21 &&
+  o.wash.unrecorded === 16 && o.wash.container === 28 && o.wash.root === 1 && Object.keys(o.wash).length === 3;
+const badBy = (o, why) => o.bad.filter((x) => x[1] === why).length;
+/* the page plate: the six evidence tokens, no --state- or --assessment- token, every mask it references resolving, no
+   frame, the fill paint by reference; each not-yet-testable mark keeping its class and a rule with no fill and a dashed edge */
+const EVIDENCE_PLATE = `(async function(){var r=await window.RADIAL_MAP.service('export').run('page'),s=r.svg,ids=(s.match(/mask="url\\(#([^)]+)\\)"/g)||[]).map(function(m){return m.slice(11,-2);});
+  var rules=s.slice(0,Math.max(0,s.indexOf('</style>'))).split('}').filter(function(x){return /radial-mark--hollow[^{]*\\{/.test(x);}).map(function(x){var b=x.slice(x.indexOf('{')+1);
+    return [(/(?:^|;)fill:([^;]*)/.exec(b)||[])[1],(/stroke-dasharray:([^;]*)/.exec(b)||[])[1]];});
+  return {refs:ids.length,resolved:ids.filter(function(id){return s.indexOf('id="'+id+'"')>=0;}).length,frames:(s.match(/radial-frame/g)||[]).length,fillRef:/var\\(--surface-fill-color\\)/.test(s),
+    stateTokens:(s.match(/--state-/g)||[]).length,assessmentTokens:(s.match(/--assessment-/g)||[]).length,evidenceTokens:(s.match(/--evidence-(supported|partially-supported|weakened|contradicted|unresolved|not-yet-testable):/g)||[]).length,
+    hollow:(s.match(/<[a-z]+ class="radial-mark radial-mark--hollow"/g)||[]).length,rules:rules};})()`;
+/* not yet testable at the Fit and zoomed in on one of its leaves: every such mark keeps its transparent inside and its dash
+   pattern, which scales with the mark, so zoomed in each dash is drawn at least 2 screen pixels long */
+const EVIDENCE_DASH = `(function(){var M=window.RADIAL_MAP,k=M.view().k,out={k:k,n:0,bad:[],dash:null};M.layout.nodes.forEach(function(n,i){if(n.state!=='not-yet-testable')return;
+  var g=document.getElementById(M.id+'-n'+i);if(!g)return;var c=getComputedStyle(g.querySelector('.radial-mark'));out.n++;out.dash=c.strokeDasharray;
+  if(c.fill!=='rgba(0, 0, 0, 0)'||c.strokeDasharray==='none')out.bad.push([n.id,c.fill,c.strokeDasharray]);});out.screen=out.dash&&out.dash!=='none'?parseFloat(out.dash)*k:0;return out;})()`;
+
 /* ----------------------------------------------------------------- run -- */
 const { srv, base } = await serve(ROOT);
 const b = await launch();
 const SP = `${base}/patterns/_preview/diagram-interactive-spine.html`, RP = `${base}/patterns/_preview/diagram-interactive-radial.html`;
 const RN = `${base}/patterns/_preview/diagram-interactive-radial.neutral.html`, AF = `${base}/tests/radial-arrows-fixture.html`;
 const RC = `${base}/patterns/_preview/diagram-interactive-radial.facilities.html`;
+const RE = `${base}/patterns/_preview/diagram-interactive-radial.access.html`;
 const errors = [];
 try {
   for (const scheme of ['light', 'dark']) {
@@ -645,6 +700,53 @@ try {
     const offMap = unsheeted.bad.filter((x) => x[1] === 'assessment map').length;
     check(`${S}N5`, `control, ${scheme}: with criterion-assessment.css off, C1's paint check fails, every assessed mark off the assessment map`,
       !criterionPaintOk(unsheeted) && offMap === 199, { failures: unsheeted.bad.length, offMap, first: unsheeted.bad[0] });
+    errors.push(...p.errors); await p.close();
+
+    /* ---- radial, the step-free-access composition: the same specimen under Evidence State ---- */
+    p = await page(b, RE, scheme);
+    const ep = await p.evaluate(EVIDENCE_PAINT);
+    check(`${S}V1`, `access radial, ${scheme}: every mark in a chromatic role at 100% of var(--evidence-<role>), by that reference and never a --state-* or --assessment-* one, at the evidence map's value, its chip a hole; every not-yet-testable mark (and ring chip) hollow: no fill paint, a transparent inside at full opacity, never the wash, and a dashed lavender-gray edge; every unrecorded leaf, container and the root at the 15% wash of var(--fg-1)`,
+      evidencePaintOk(ep), { filled: ep.filled, hollow: ep.hollow, wash: ep.wash, bad: ep.bad.slice(0, 5) });
+    const eh = await p.evaluate(RADIAL_HOLES), eplate = await p.evaluate(EVIDENCE_PLATE);
+    const plateHollowOk = (x) => x.hollow === 21 && x.rules.length > 0 && x.rules.every(([f, da]) => f === 'rgba(0, 0, 0, 0)' && !!da && da !== 'none');
+    check(`${S}V2`, `access radial, ${scheme}: its filled rings are holed at their chips' geometry; the page plate draws no frame, keeps the fill paint by reference, resolves every mask it references, holds the six --evidence-* tokens and no --state- or --assessment- token, and keeps the 21 not-yet-testable marks hollow and dashed`,
+      eh.holes > 0 && eh.bad.length === 0 && eplate.refs === eh.holes && eplate.resolved === eplate.refs && eplate.frames === 0 && eplate.fillRef &&
+      eplate.stateTokens === 0 && eplate.assessmentTokens === 0 && eplate.evidenceTokens === 6 && plateHollowOk(eplate), { holes: eh.holes, bad: eh.bad.slice(0, 3), plate: Object.assign({}, eplate, { rules: eplate.rules.length }) });
+    /* zoomed in on a not-yet-testable leaf, and back at the Fit: still hollow and dashed */
+    const nyt = await p.evaluate(`window.RADIAL_MAP.layout.nodes.find(function(n){return n.state==='not-yet-testable';}).id`);
+    const kIn = await p.evaluate(ZOOM_ON(nyt, 100)), dIn = await p.evaluate(EVIDENCE_DASH);
+    await p.evaluate(`(async function(){window.RADIAL_MAP.fit('explicit');await new Promise(function(r){setTimeout(r,600);});})()`);
+    const dFit = await p.evaluate(EVIDENCE_DASH);
+    check(`${S}V3`, `access radial, ${scheme}: zoomed in on a not-yet-testable leaf and back at the Fit, all 21 such marks keep their transparent inside and the same dash pattern, which scales with the mark: zoomed in each dash is at least 2 screen pixels long`,
+      dIn.n === 21 && dFit.n === 21 && dIn.bad.length === 0 && dFit.bad.length === 0 && dIn.dash === dFit.dash && kIn > dFit.k && dIn.screen >= 2,
+      { kIn, inZoom: dIn, fit: dFit });
+    /* aliasing: every Spectral State and Criterion Assessment role token held at a sentinel moves no evidence mark */
+    await p.evaluate(OVERRIDE(STATE_SENTINEL + ':root{--assessment-favorable:rgb(1,2,3) !important;--assessment-caution:rgb(1,2,3) !important;--assessment-adverse:rgb(1,2,3) !important}'));
+    const eheld = await p.evaluate(EVIDENCE_PAINT);
+    await p.evaluate(NO_OVERRIDE);
+    check(`${S}V4`, `access radial, ${scheme}: with every --state-* and --assessment-* role token at rgb(1,2,3), V1 still holds: no evidence mark reads either system's token`,
+      evidencePaintOk(eheld), { bad: eheld.bad.slice(0, 3) });
+    /* the negative controls: not yet testable planted filled, washed or solid-stroked; supported aliased to earned; the
+       Evidence State stylesheet off. Each fails V1, for its reason */
+    const evControl = async (css) => { await p.evaluate(OVERRIDE(css)); const o = await p.evaluate(EVIDENCE_PAINT); await p.evaluate(NO_OVERRIDE); return o; };
+    const HOLLOW = '.radial-node .radial-mark.radial-mark--hollow:not(.surface-fill)';
+    const nFilled = await evControl(`${HOLLOW}{fill:var(--st) !important}`);
+    check(`${S}N6`, `control, ${scheme}: with not yet testable planted filled in its color, V1 fails on its 21 marks' inside, and on nothing else`,
+      !evidencePaintOk(nFilled) && badBy(nFilled, 'hollow inside') === 21 && nFilled.bad.length === 21, { bad: nFilled.bad.length, first: nFilled.bad[0] });
+    const nWashed = await evControl(`${HOLLOW}{fill:var(--st) !important;fill-opacity:0.15 !important;stroke-dasharray:none !important}`);
+    check(`${S}N7`, `control, ${scheme}: with not yet testable planted as the wash, V1 fails on its 21 marks, their inside the 15% wash and their edge undashed`,
+      !evidencePaintOk(nWashed) && badBy(nWashed, 'hollow inside') === 21 && badBy(nWashed, 'dashed') === 21 && nWashed.bad.every((x) => x[1] === 'hollow inside' && x[3] === '0.15' || x[1] === 'dashed'),
+      { bad: nWashed.bad.length, first: nWashed.bad[0] });
+    const nSolid = await evControl(`${HOLLOW}{stroke-dasharray:none !important}`);
+    check(`${S}N8`, `control, ${scheme}: with not yet testable planted with a solid edge, V1 fails on its 21 marks' dash, and on nothing else`,
+      !evidencePaintOk(nSolid) && badBy(nSolid, 'dashed') === 21 && nSolid.bad.length === 21, { bad: nSolid.bad.length, first: nSolid.bad[0] });
+    const nAlias = await evControl(':root{--evidence-supported:var(--state-earned) !important}' + STATE_SENTINEL);
+    check(`${S}N9`, `control, ${scheme}: with supported planted as an alias of --state-earned, V4's reading fails on exactly the 16 supported marks, off the evidence map`,
+      !evidencePaintOk(nAlias) && badBy(nAlias, 'evidence map') === 16 && nAlias.bad.every((x) => x[2] === 'supported' || x[1] === 'fill'), { bad: nAlias.bad.length, first: nAlias.bad[0] });
+    await p.evaluate(`[].forEach.call(document.styleSheets,function(s){if(s.href&&/evidence-state\\.css$/.test(s.href))s.disabled=true;})`);
+    const nSheet = await p.evaluate(EVIDENCE_PAINT);
+    check(`${S}N10`, `control, ${scheme}: with evidence-state.css off, V1 fails, every filled mark off the evidence map and every not-yet-testable edge off lavender-gray`,
+      !evidencePaintOk(nSheet) && badBy(nSheet, 'evidence map') === 183 && badBy(nSheet, 'hollow edge') === 21, { failures: nSheet.bad.length, offMap: badBy(nSheet, 'evidence map'), edge: badBy(nSheet, 'hollow edge') });
     errors.push(...p.errors); await p.close();
 
     /* ---- radial, the arrow fixture: short relations, a filled triangle, overlapping filled marks ---- */
