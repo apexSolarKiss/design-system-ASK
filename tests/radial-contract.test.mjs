@@ -33,10 +33,14 @@
    E  the Evidence State contract: every refusal with its code and its exact message, each role
       accepted, the test's own composition over the specimen accepted with its geometry, the role
       table frozen, and the legend model it gives the key, with or without declarations
+   F1 a strict swatch facet's role check, from the facets module loaded with a stub document: each
+      leaf its role once passes; its role twice is refused as a repeat; another role, or nothing for
+      an asserted role, is refused naming the role
    X  negative controls: each check fails for its intended reason, including X6, mutated copies of
       the labels module with the old bookkeeping put back, X7, mutated copies of the contract
-      module with one plausible regression of the semantic system each, and X8, the same for
-      Evidence State: not yet testable filled, washed, dropped from the key or relabeled among them */
+      module with one plausible regression of the semantic system each, X8, the same for
+      Evidence State: not yet testable filled, washed, dropped from the key or relabeled among them,
+      and X10, the facets module with the repeat's own message taken out */
 import vm from 'node:vm';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -1473,6 +1477,49 @@ const REVIEW_ROWS_SEEN = '    var seen = new Set(); reviews.forEach(function (v)
     if (text === null) { check(`X9 ${what}: the mutation applies to the legend model`, false, 'a replacement no longer matches the contract source'); continue; }
     const rows = reviewKeyRows(legendOf(text));
     check(`X9 ${what} fails W13: the legend model's rows`, !keyRowsOk(rows) && why(rows), keyRowsRead(rows));
+  }
+}
+
+/* F1: a strict swatch facet's role check, read from the facets module in Node. The module is loaded as a page loads it,
+   beside the contract, layout and labels modules, with a stub document whose createElement throws: its mount runs the
+   role check over a three-leaf Criterion Assessment composition (favorable, caution, unassessed) and stops at the
+   refusal, or, past every check, at the first element of the drawer it would draw */
+const DRAWER = 'the drawer is reached';
+const facetsOf = (facetsSource) => {
+  const ctx = { document: { documentElement: { lang: 'en' }, createElement() { throw new Error(DRAWER); } } }; ctx.window = ctx; vm.createContext(ctx);
+  for (const f of ['diagrams-radial-contract.js', 'diagrams-radial-layout.js', 'diagrams-radial-labels.js', 'diagrams-radial-facets.js'])
+    vm.runInContext(f === 'diagrams-radial-facets.js' && facetsSource ? facetsSource : fs.readFileSync(path.join(DIR, f), 'utf8'), ctx, { filename: f });
+  return ctx.DIAGRAM_RADIAL;
+};
+const FACET_DATA = crit({ nodes: [{ id: 'a', label: 'a', assessment: 'favorable' }, { id: 'b', label: 'b', assessment: 'caution' }, { id: 'c', label: 'c', assessment: 'unassessed' }] });
+function facetMount(RF, value) {
+  const M = RF.contract.assemble(clone(FACET_DATA)), cfg = { declared: [{ id: 'assessment', title: 'assessment', family: 'items', swatch: true, value }], search: {} };
+  try { RF.modules.facets.validate(cfg); RF.modules.facets.mount({ model: M, layout: RF.layout.layout(M, {}), text: {}, slot: () => null, canvas: null, host: null }, cfg); return 'no drawer'; }
+  catch (e) { return e.message === DRAWER ? 'drawer' : e.message; }
+}
+const facetSays = (id, took, role) => 'radial mount HOOK_MISSING: facets.declared[0]: item ' + JSON.stringify(id) + ' takes ' + took + ' here, not its role, ' +
+  JSON.stringify(role) + ': a swatch facet under Criterion Assessment must count each item by its role';
+const facetRepeats = (id, role) => 'radial mount HOOK_MISSING: facets.declared[0]: item ' + JSON.stringify(id) + ' takes ' + JSON.stringify(role) +
+  ' twice or more here: a swatch facet under Criterion Assessment must count each item by its role, never twice';
+/* each leaf its role once reaches the drawer; each its role twice is refused as a repeat, naming the first leaf; another
+   role and nothing for an asserted role keep the message that names the role */
+function facetRoles(RF) {
+  const at = (v) => facetMount(RF, v), onCaution = (other) => (x) => x.assessment === 'caution' ? other : x.assessment;
+  const got = { once: at((x) => x.assessment), twice: at((x) => [x.assessment, x.assessment]), another: at(onCaution('adverse')), nothing: at(onCaution(undefined)) };
+  return { got, ok: got.once === 'drawer' && got.twice === facetRepeats('a', 'favorable') && got.another === facetSays('b', '"adverse"', 'caution') &&
+                    got.nothing === facetSays('b', 'nothing', 'caution') };
+}
+{
+  const r = facetRoles(facetsOf());
+  check('F1 a strict swatch facet on items under Criterion Assessment: each leaf its role once passes the role check; its role twice is refused as a repeat, ' +
+    'naming the first leaf; another role, or nothing for an asserted role, is refused naming the role, each with its whole message', r.ok, JSON.stringify(r.got));
+  /* X10: the facets module with the repeat's own message taken out fails F1, its role twice refused as "not its role" */
+  const src = fs.readFileSync(path.join(DIR, 'diagrams-radial-facets.js'), 'utf8'), from = 'if (took.length > 1 && took.every(function (v) { return v === role; }))';
+  if (src.split(from).length !== 2) check('X10 the repeat\'s message taken out: the mutation applies', false, 'the replacement no longer matches the facets source');
+  else {
+    const m = facetRoles(facetsOf(src.split(from).join('if (false)')));
+    check('X10 the repeat\'s message taken out fails F1: the role twice is refused as "not its role"',
+      !m.ok && m.got.twice === facetSays('a', '"favorable", "favorable"', 'favorable'), JSON.stringify(m.got.twice));
   }
 }
 

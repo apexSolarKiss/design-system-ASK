@@ -1016,7 +1016,7 @@ case above.
 Guards the **data contract, layout grammar and label solver** of the
 [`diagram-interactive-radial`](../patterns/diagram-interactive-radial/README.md) surface pattern, on the owner files themselves. It loads the
 three DOM-free modules into one global exactly as a page does, so the code tested is the code
-shipped. Scripted, not by eye:
+shipped; for F1 it loads the facets module beside them, with a stub document. Scripted, not by eye:
 
 ```
 node tests/radial-contract.test.mjs
@@ -1108,6 +1108,13 @@ W  Review State's contract: W1 the system admitted and a near name refused SEMAN
    key's five rows, in the owner's order with the owner's words, where only two outcomes occur (Open
    question and Declined; Accepted beside none), none never a row; W13 the same five rows in the
    legend model built in Node from those compositions
+F1 a strict swatch facet on items under Criterion Assessment, its role check read from the facets
+   module in Node over three leaves (favorable, caution, unassessed), the stub document's
+   createElement throwing at the drawer: each leaf its role once reaches the drawer; each its role
+   twice is refused `radial mount HOOK_MISSING: facets.declared[0]: item "a" takes "favorable"
+   twice or more here: a swatch facet under Criterion Assessment must count each item by its role,
+   never twice`; another role, or nothing for an asserted role, is refused with the message that
+   names the role, each message compared whole
 X  negative controls: the invariant checks and the geometry comparison each fail for their
    reason; X4 rejects Spectral State's retired external role, declared or on a node or a record,
    with a message that names it retired, and accepts each of the seven remaining roles; X6 runs
@@ -1138,7 +1145,9 @@ X  negative controls: the invariant checks and the geometry comparison each fail
    Criterion Assessment given a record, the subject, a record field or a condition of spaces or
    punctuation accepted, or the test of one read as not blank, Review State's stylesheet named by its
    system, the key listing only the outcomes its data records, none given a key row where only two
-   occur), each failing the check written for it; the last two also fail W13 in the legend model
+   occur), each failing the check written for it; the last two also fail W13 in the legend model;
+   X10 runs F1 on a copy of the facets module with the repeat's own message taken out, which
+   fails F1, the role twice refused as "not its role"
 ```
 
 **The retired role's control is the contract before Spectral State v2.0.** Run against that

@@ -213,9 +213,14 @@
            compared with the role the system reads for the item */
         if (strict(f) && f.family === 'items') {
           var took = raw.filter(function (v) { return M.system.asserts(v); }), role = M.system.roleOf(x), want = M.system.asserts(role) ? [role] : [];
-          if (took.length !== want.length || took.some(function (v, k) { return v !== want[k]; }))
+          if (took.length !== want.length || took.some(function (v, k) { return v !== want[k]; })) {
+            /* the role alone, given more than once, is named as a repeat, not as another role */
+            if (took.length > 1 && took.every(function (v) { return v === role; }))
+              throw FacetsError('facets.declared[' + fi + ']: item ' + JSON.stringify(x.id) + ' takes ' + JSON.stringify(role) + ' twice or more here: a swatch facet under ' +
+                M.system.title + ' must count each item by its role, never twice');
             throw FacetsError('facets.declared[' + fi + ']: item ' + JSON.stringify(x.id) + ' takes ' + said(took) + ' here, not its role, ' +
               JSON.stringify(role) + ': a swatch facet under ' + M.system.title + ' must count each item by its role');
+          }
         }
         of.set(f.family === 'items' ? x.id : x.key, vs);
         if (vs.length) present++;
