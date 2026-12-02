@@ -1806,7 +1806,16 @@ Q  facets and search: the index, ranking and ties, what a result opens, OR withi
    counts, census and readout, relations, refit (the whole layout when no item remains), a filter
    clearing a hidden selection, the drawer's bound, edge and focus, exclusivity on a compact canvas,
    the Escape order and the result keyboard with trusted keys, focus after a result closes the
-   drawer, no match, is-out; and, on the reference shell, an open drawer meeting a corner panel
+   drawer, no match, is-out; and, on the reference shell, an open drawer meeting a corner panel;
+   Q17 and Q18 search and reset on the step-free-access and works-plan previews by real input: a real
+   press opens the drawer with focus in the search; typed, a not-yet-testable place's name finds it
+   and a real press on its result selects it (Q17), and each of the five decision words lists only
+   places that record that decision, as many as do up to the search's limit, never a place whose park
+   status alone says it, a real press on an Accepted result selecting that very place, its record
+   saying Accepted and its own status under park status, with no plain status (Q18); a filter chosen
+   by a real press, then a real press on the drawer's reset, clearing every option and the
+   membership, the census back to 220 of 220 places, the readout empty and "filters reset, 220"
+   said, on a wide canvas and, by touch, on a phone at 390x844
 W  export with the whole stack in use, a plate with a record context held equal to the neutral
    one, and the reference plates
 H  theme: the cycle, one owner per document, teardown
@@ -1950,7 +1959,10 @@ V  Review State on the works-plan composition, on its own page: V1 the key (the 
    announcement) and a selection announced as an act (failing V19); X113 plants the chooser drawing
    every swatch filled, in a copy of the engine, failing E16 (the unrecorded item filled with
    --fg-1), and X114 the wash swatch given a solid background in the page's stylesheet, failing V21
-   (the item keeps the wash class but is drawn filled); X115 to X117 plant, in the page's stylesheet
+   (the item keeps the wash class but is drawn filled); X119 plants the drawer's reset clearing
+   nothing, failing Q17 on a wide canvas and on the phone; X120 a search result selecting the first
+   result whatever is pressed, failing Q18 on the third Accepted result; X121 the works plan's search
+   indexing the park status beside the decision word, failing Q18 on Proposed; X115 to X117 plant, in the page's stylesheet
    under prefers-color-scheme: dark alone, not yet testable's key row rail drawn solid and its
    inspector rail dropped, failing E15, and the decision panel's perimeter made transparent, failing
    V20, each while the light run of the same check under the same plant passes; X82 an engine that announces a selection as an act,

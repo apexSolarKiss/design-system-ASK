@@ -2726,6 +2726,97 @@ Object.assign(KEYED, {
                  others.every((x) => x.draw === 'fill' && x.bg !== 'rgba(0, 0, 0, 0)' || x.draw === 'hollow' && x.edge === 'dashed'),
              d: { at: s.at, mixed: s.mixed, states: s.states, washed, others: others.map((x) => [x.lbl, x.draw, x.bg, x.edge]) } };
   },
+  /* Q17, Q18: search and reset on a keyed composition's gallery preview, by real input. On a wide canvas a real press opens the drawer
+     and typing finds a place: by a not-yet-testable place's name under Evidence State, by each of the five decision words under Review
+     State, each word's results every one a place that records that decision (never one whose park status only says it), as many as
+     record it up to the search's limit; a real press on a result selects it, and under Review State its record says the decision, with
+     the place's own status under park status and no plain status. With a filter on, chosen by a real press on its option, a real press
+     on the drawer's reset clears every option and the membership, shows every place again with the census and the readout back, and says
+     so. On a phone, by touch, the drawer's reset does the same. A plant, where given, goes into a copy of a module and the map is
+     mounted again */
+  async findReset(b, base, sys, plant) {
+    const page = '/patterns/_preview/diagram-interactive-radial.' + (sys === 'evidence' ? 'access' : 'review') + '.html';
+    const facet = sys === 'evidence' ? 'evidence' : 'review', option = sys === 'evidence' ? 'not-yet-testable' : 'correction-requested';
+    const WORDS = [['Proposed', 'proposed'], ['Correction requested', 'correction-requested'], ['Open question', 'open'], ['Accepted', 'accepted'], ['Declined', 'declined']];
+    const center = (P, sel, i = 0) => P.ev(`(() => { const e = document.querySelectorAll(${J(sel)})[${i}]; if (!e) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect();
+      return r.width && r.height ? { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) } : null; })()`);
+    const live = `(() => { window.__said = []; new MutationObserver((rs) => rs.forEach((r) => window.__said.push(r.type === 'characterData' ? r.target.data : Array.prototype.map.call(r.addedNodes, (n) => n.textContent).join(''))))
+      .observe(document.querySelector('[data-radial-slot="live"]'), { childList: true, characterData: true, subtree: true }); return true; })()`;
+    const state = (P) => P.ev(`(() => { const s = RADIAL_MAP.state(); return { open: s.facets.open, active: s.facets.active.length, membership: s.membership.active, visible: s.membership.visibleItems, total: s.membership.totalItems,
+      checked: Array.from(document.querySelectorAll('input[data-radial-facet]')).filter((x) => x.checked).length, census: (document.querySelector('.radial-drawer-census') || {}).textContent,
+      readout: (document.querySelector('[data-radial-readout="filter"]') || {}).textContent, filtering: document.querySelector('.radial-drawer-trigger').classList.contains('is-filtering'), said: window.__said.slice(-1)[0] || null }; })()`);
+    const press = async (P, pt, touch) => { if (!pt) return false; if (touch) await tapAt(P, pt.x, pt.y); else await clickAt(P, pt.x, pt.y); await P.ev('new Promise((r) => setTimeout(r, 150))'); return true; };
+    const prep = async (P) => { if (!plant) return true; const pl = await P.ev(`C.plant(${J(plant.file)}, ${J(plant.from)}, ${J(plant.to)})`); if (!pl.planted) return false;
+      await P.ev('C.remount()'); await P.ev('new Promise((r) => setTimeout(r, 300))'); await P.frames(); return true; };
+    /* a filter by a real press on its option, then the drawer's reset by a real press, on a page already open at the drawer */
+    const filterReset = async (P, touch) => {
+      await press(P, await center(P, `details.radial-facet[data-radial-facet="${facet}"] > summary`), touch);
+      await press(P, await center(P, `details.radial-facet[data-radial-facet="${facet}"] input[value="${option}"]`), touch);
+      const on = await state(P);
+      await press(P, await center(P, '.radial-drawer-reset'), touch);
+      const off = await state(P);
+      return { on, off };
+    };
+    const resetOk = (x, count) => !!x && x.on.membership && x.on.active === 1 && x.on.checked === 1 && x.on.visible === count && x.on.filtering &&
+      !x.off.membership && x.off.active === 0 && x.off.checked === 0 && x.off.visible === x.off.total && x.off.total === 220 && !x.off.filtering &&
+      x.off.census === '220 of 220 places' && x.off.readout === '' && x.off.said === 'filters reset, 220';
+    const d = {};
+    /* wide: search, then the filtered reset */
+    const P = await open(b, base + page, { width: 1280, height: 800 });
+    try {
+      if (!(await prep(P))) return { ok: true, planted: false, d: 'not planted' };
+      await P.ev(live);
+      const info = await P.ev(`(() => { const S = window.RADIAL_ACCESS || window.RADIAL_REVIEW, by = {}; S.data.nodes.forEach((n) => { by[n.id] = [n.label, n.evidence || (n.review && n.review.outcome) || null, n.data && n.data.status]; });
+        const t = RADIAL_MAP.layout.nodes.find((n) => n.kind === 'leaf' && n.state === 'not-yet-testable'); return { by, nyt: t ? t.id : null }; })()`);
+      await press(P, await center(P, '.radial-drawer-trigger'));
+      d.opened = await P.ev(`({ open: RADIAL_MAP.state().facets.open, focus: document.activeElement === document.querySelector('.radial-drawer-q') })`);
+      const results = () => P.ev(`Array.from(document.querySelectorAll('.radial-drawer-r')).map((x) => [x.querySelector('.radial-drawer-rl').textContent, x.querySelector('.radial-drawer-rs').textContent])`);
+      /* the search's text cleared by a real Escape, the drawer's first layer while it holds text; the input focused for the typing */
+      const clear = async () => { await P.ev(`document.querySelector('.radial-drawer-q').focus()`); if (await P.ev(`document.querySelector('.radial-drawer-q').value !== ''`)) await P.key('Escape'); };
+      if (sys === 'evidence') {
+        const [label] = info.by[info.nyt];
+        await P.type(label); const rs = await results(); const k = rs.findIndex((x) => x[1] === info.nyt);
+        d.search = { query: label, results: rs.length, at: k };
+        if (k >= 0) { await press(P, await center(P, '.radial-drawer-r', k));
+          d.search.chosen = await P.ev(`({ locked: RADIAL_MAP.state().selection.locked, name: (document.querySelector('.radial-insp-state-name') || {}).textContent || null })`); }
+        d.searchOk = k >= 0 && d.search.chosen.locked === info.nyt && d.search.chosen.name === 'Not yet testable';
+      } else {
+        const counts = {}; Object.values(info.by).forEach(([, o]) => { counts[o] = (counts[o] || 0) + 1; });
+        const limit = await P.ev(`RADIAL_MAP.service('facets').search('a').length`);
+        d.words = {};
+        for (const [w, o] of WORDS) { await clear(); await P.type(w); const rs = await results(); const ids = rs.map((x) => x[1]);
+          const off = ids.filter((id) => !info.by[id] || info.by[id][1] !== o);
+          d.words[w] = { results: ids.length, want: Math.min(counts[o], limit), off: off.slice(0, 3).map((id) => [id, info.by[id] && info.by[id][1], info.by[id] && info.by[id][2]]), offCount: off.length }; }
+        await clear(); await P.type('Accepted');
+        const pressed = ((await results())[2] || [])[1] || null;
+        await press(P, await center(P, '.radial-drawer-r', 2));
+        d.chosen = await P.ev(`(() => { const s = RADIAL_MAP.state(), body = document.querySelector('.radial-insp-body'), p = body.querySelector('.review-record');
+          const labels = Array.from(body.querySelectorAll('.radial-insp-field .radial-insp-lbl')).filter((x) => !x.closest('.review-record'));
+          const ps = labels.find((x) => x.textContent === 'park status');
+          return { locked: s.selection.locked, outcome: p ? p.querySelector('.review-record-outcome').textContent : null, labels: labels.map((x) => x.textContent),
+                   parkStatus: ps ? ps.nextElementSibling.textContent : null }; })()`);
+        d.chosen.pressed = pressed; const c = d.chosen, own = c.locked && info.by[c.locked];
+        d.searchOk = WORDS.every(([w]) => d.words[w].offCount === 0 && d.words[w].results === d.words[w].want && d.words[w].want > 0) &&
+          !!pressed && c.locked === pressed && !!own && own[1] === 'accepted' && c.outcome === 'Accepted' && c.parkStatus === own[2] && c.labels.indexOf('status') < 0;
+      }
+      if (!(await P.ev('RADIAL_MAP.state().facets.open'))) await press(P, await center(P, '.radial-drawer-trigger'));
+      d.wide = await filterReset(P, false);
+      d.wideErrors = P.errors.length;
+    } finally { await P.close(); }
+    /* a phone, by touch: the drawer's reset */
+    const T = await open(b, base + page, { width: 390, height: 844, touch: true });
+    try {
+      await prep(T); await T.ev(live);
+      await press(T, await center(T, '.radial-drawer-trigger'), true);
+      d.phoneOpen = await T.ev(`({ open: RADIAL_MAP.state().facets.open, arrangement: RADIAL_MAP.state().chrome.arrangement })`);
+      d.phone = await filterReset(T, true);
+      d.phoneErrors = T.errors.length;
+    } finally { await T.close(); }
+    const count = sys === 'evidence' ? 21 : 20;
+    const ok = d.opened.open && d.opened.focus && d.searchOk && resetOk(d.wide, count) && d.phoneOpen.open && d.phoneOpen.arrangement === 'compact' && resetOk(d.phone, count) &&
+      d.wideErrors === 0 && d.phoneErrors === 0;
+    return { ok, planted: !!plant, d };
+  },
   /* E15, V20: in-page checks on a page in the given scheme (dark by default), each followed by the theme in force: the document's own
      theme state and its --fg-1 against the value it takes with the light theme forced, so a dark run is shown to be dark. A stylesheet
      plant, where given, goes into the page first */
@@ -2989,6 +3080,8 @@ async function run() {
     { const r = await KEYED.schemeRun(b, url, ['rvInspector']); check('V20 dark: V5 holds in the dark scheme, the theme in force dark: each outcome\'s decision panel on its separate surface, its perimeter in its role\'s value, its outcome label and fields, no control, and No decision recorded in --fg-3 with no dot and no panel for a leaf with none', r.ok, J({ inForce: r.inForce, theme: r.d.rvInspector && r.d.rvInspector.theme, inspector: r.d.rvInspector && r.d.rvInspector.ok, errors: r.errors }).slice(0, 400)); }
     { const r = await KEYED.kc(b, base, 'evidence'); check('E14 the keyboard and the chooser on the step-free-access preview, by real input: Tab reaches the stage, ArrowDown and ArrowRight walk to a not-yet-testable leaf, its focus announced with its position and Not yet testable, and Enter selects it, announced "<label> selected, Not yet testable" then "<label>, Not yet testable"; a real click where marks overlap opens the chooser and a real click on an item past the first, a not-yet-testable leaf, selects it, announced the same way', r.ok, J(r.d).slice(0, 500)); }
     { const r = await KEYED.kc(b, base, 'review'); check('V19 the keyboard and the chooser on the works-plan preview, by real input: Tab reaches the stage, ArrowDown and ArrowRight walk to a Correction requested leaf, its focus announced with its position and recorded decision: Correction requested, and Enter selects it, announced "<label>, recorded decision: Correction requested" by the engine and the inspector, never selected; a real click where marks overlap opens the chooser and a real click on an item past the first selects it, announced with its recorded decision the same way', r.ok, J(r.d).slice(0, 500)); }
+    { const r = await KEYED.findReset(b, base, 'evidence'); check('Q17 search and reset on the step-free-access preview, by real input: a real press opens the drawer with focus in the search, typing a not-yet-testable place\'s name finds it, and a real press on its result selects it, its inspector saying Not yet testable; with the Not yet testable filter chosen by a real press (21 of 220), a real press on the drawer\'s reset clears every option and the membership, the census back to 220 of 220 places, the readout empty, and says filters reset, 220; on a phone (390x844, compact), by touch, the drawer\'s reset does the same', r.ok, J(r.d).slice(0, 500)); }
+    { const r = await KEYED.findReset(b, base, 'review'); check('Q18 search and reset on the works-plan preview, by real input: typing each decision word, Proposed, Correction requested, Open question, Accepted and Declined, lists only places that record it, as many as do up to the search\'s limit (27, 20, 18, 40 of 114, 12), never a place whose park status alone says it; a real press on an Accepted result selects that place, its record saying Accepted and its own status under park status, with no plain status; the filtered reset by a real press (20 of 220 under Correction requested) and the phone\'s drawer reset by touch as in Q17', r.ok, J(r.d).slice(0, 500)); }
     { const r = await KEYED.v15(b, base); check('V15 every published expression still mounts: its five gallery previews at 1280x800 with no page error; on a compact canvas, 390x844 by touch, the works-plan preview mounts with the inspector collapsed, its slot carrying no hidden, inert or aria-hidden, and a decided leaf selected by the API opens the sheet on its record', r.ok, J(r.d).slice(0, 500)); }
 
     /* compact */
@@ -3532,6 +3625,18 @@ async function run() {
         r.d.control.code === 'mounted' && r.d.col.api.expanded === true && r.d.col.key.expanded === true,
         pl.planted ? J(by).slice(0, 300) : 'the fault could not be planted: the module text changed');
       await Q.close(); }
+    /* Q17's and Q18's controls, each on its preview with a planted module copy mounted again: the drawer's reset planted to clear nothing,
+       a search result planted to select the first result whatever is pressed, and the works plan's search planted to index the park
+       status beside the decision word */
+    { const x = await KEYED.findReset(b, base, 'evidence', { file: 'diagrams-radial-facets.js', from: "    on(resetB, 'click', function (ev) { ev.stopPropagation(); reset('reader', true); });", to: "    on(resetB, 'click', function (ev) { ev.stopPropagation(); });" });
+      check('X119 the drawer\'s reset planted to clear nothing fails Q17: after the real press, on a wide canvas and on the phone, the filter, its option and the membership hold, 21 of 220',
+        x.planted && !x.ok && x.d.searchOk && [x.d.wide, x.d.phone].every((y) => y.off.membership && y.off.checked === 1 && y.off.visible === 21), J({ wide: x.d.wide && x.d.wide.off, phone: x.d.phone && x.d.phone.off }).slice(0, 300)); }
+    { const x = await KEYED.findReset(b, base, 'review', { file: 'diagrams-radial-facets.js', from: "        b.addEventListener('click', function (ev) { ev.stopPropagation(); activate(i); });", to: "        b.addEventListener('click', function (ev) { ev.stopPropagation(); activate(0); });" });
+      check('X120 a search result planted to select the first result whatever is pressed fails Q18: the real press on the third Accepted result selects another place',
+        x.planted && !x.ok && !!x.d.chosen && x.d.chosen.locked !== x.d.chosen.pressed && x.d.chosen.outcome === 'Accepted', J(x.d.chosen || x.d).slice(0, 300)); }
+    { const x = await KEYED.findReset(b, base, 'review', { file: 'diagram-interactive-radial.neutral.adapter.js', from: 'review ? decisionWord(e.node) : d && d.status].filter(Boolean)', to: 'd && d.status, decisionWord(e.node)].filter(Boolean)' });
+      check('X121 the works plan\'s search planted to index the park status beside the decision word fails Q18: typing Proposed lists places whose park status alone says proposed',
+        x.planted && !x.ok && !!x.d.words && x.d.words.Proposed.offCount > 0 && x.d.words.Proposed.off.every((o) => o[2] === 'proposed' && o[1] !== 'proposed') && x.d.words.Accepted.offCount === 0, J(x.d.words || x.d).slice(0, 300)); }
     /* E15's and V20's controls: faults planted for the dark scheme alone, in the page's stylesheet under prefers-color-scheme: dark; each
        fails the dark run for its reason, and the light run of the same check, under the same plant, still passes, so only the dark run
        catches it */
