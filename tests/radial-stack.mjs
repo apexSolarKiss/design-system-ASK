@@ -1490,10 +1490,13 @@ window.C = (function () {
                  J(d.container) === J([0, 0]) && J(d.root) === J([0, 0]) && J(d.record) === J([0, '']) &&
                  d.noSection.next === 'radial-insp-record' && !!d.noSection.panel && d.noSection.panel.label === 'Accepted',
              d: Object.assign({}, d, Object.fromEntries(RV.map((r) => [r, d[r] ? { review: d[r].review, label: d[r].label, fields: d[r].fields.map((f) => f[0]), controls: d[r].controls, self: d[r].self, host: d[r].host, edge: d[r].edge, tint: d[r].tint, head: d[r].head } : null]))) }; };
-  /* selection reads a record and changes nothing: every leaf selected through the page, a keyboard Enter on the stage, every reference
-     the inspector offers followed, the records opened and closed, every review facet option toggled and the hover preview: the data the
-     page gave the mount is byte-identical afterwards, and each record still shows as the data gives it; the only controls the inspector
-     holds are its way back, its references and its show-all, none of them inside the panel */
+  /* selection reads a record and changes nothing, through the page's own calls: every leaf selected by the API, an Enter dispatched on
+     the stage (an untrusted event) for each of 12 focused leaves, every reference one leaf's inspector offers followed by its button's
+     click(), one record opened by the inspector's service and closed by a dispatched Escape, and every review facet option toggled by its
+     change event: the data the page gave the mount is byte-identical afterwards, and every ninth decided leaf's panel still shows its
+     record as the data gave it; the only controls the inspector holds, read as every leaf is selected, are its way back, its references
+     and its show-all, none of them inside the panel. Real input (a trusted hover, click and chooser pick, and real clicks on the panel)
+     is V18's */
   C.rvUnchanged = async () => { FX.mode('one'); if (FX.inst.D) { try { FX.inst.D.destroy(); } catch (e) {} }
     const data = FX.DATA.review(), before = J(data), m = FX.mount('D', data, { modules: rvMods() }); await frames();
     const stage = q('#D [data-radial-slot="stage"]'), leaves = m.layout.nodes.filter((n) => n.kind === 'leaf'), seen = new Set(), stray = [];
@@ -1515,6 +1518,48 @@ window.C = (function () {
     const allowed = ['radial-insp-back', 'radial-insp-ref', 'radial-insp-more'];
     return { ok: after === before && off.length === 0 && stray.length === 0 && Array.from(seen).every((k) => allowed.indexOf(k) >= 0) && leaves.length === 220,
              d: { same: after === before, off: off.slice(0, 3), stray: stray.slice(0, 3), controls: Array.from(seen), leaves: leaves.length, ref: !!withRef } }; };
+  /* V18: a Review State instance on data the page keeps, with every record's JSON and object before anything is done to it, and the
+     inspector slot watched for any change to a data-review value; a point over one decided leaf's mark alone, where a click selects it,
+     and a point where a click offers a chooser of decided leaves only, each clear of the panel */
+  C.rvRealSetup = async () => { FX.mode('one'); if (FX.inst.D) { try { FX.inst.D.destroy(); } catch (e) {} }
+    const data = FX.DATA.review(), m = FX.mount('D', data, { modules: rvMods() }); await frames();
+    const recs = () => J(data.nodes.filter((n) => n.review !== undefined).map((n) => [n.id, n.review]));
+    const R = window.__rv = { data, m, before: recs(), recs, refs: data.nodes.map((n) => n.review), flips: [] };
+    R.mo = new MutationObserver((rs) => rs.forEach((r) => R.flips.push([r.oldValue, r.target.getAttribute('data-review')])));
+    R.mo.observe(q('#D [data-radial-slot="inspector"]'), { attributes: true, attributeFilter: ['data-review'], attributeOldValue: true, subtree: true });
+    const stage = q('#D [data-radial-slot="stage"]'), sr = stage.getBoundingClientRect(), panel = q('#D [data-radial-slot="inspector"]').getBoundingClientRect();
+    const node = (id) => m.layout.nodes.find((n) => n.id === id), decided = (id) => RV.indexOf(node(id).state) >= 0;
+    let single = null, chooser = null;
+    for (const n of m.layout.nodes) { if (n.kind !== 'leaf' || RV.indexOf(n.state) < 0) continue; const p = m.project(n.id);
+      for (const [dx, dy] of [[0, 0], [3, 0], [-3, 0], [0, 3], [0, -3]]) {
+        const x = Math.round(p.x + dx + sr.left), y = Math.round(p.y + dy + sr.top);
+        if (x - sr.left < 40 || y - sr.top < 40 || x > panel.left - 220 || y - sr.top > sr.height - 200) continue;
+        const e = document.elementFromPoint(x, y); if (!e || !stage.contains(e)) continue;
+        const t = m.tap(x - sr.left, y - sr.top, 4), h = m.hits(x - sr.left, y - sr.top, 0);
+        if (!single && t.action === 'select' && t.id === n.id && h.inside.length === 1 && h.inside[0] === n.id) single = { id: n.id, x, y };
+        if (!chooser && t.action === 'choose' && t.shown.length >= 2 && t.shown.every(decided)) chooser = { x, y, shown: t.shown }; }
+      if (single && chooser) break; }
+    return { ok: !!single && !!chooser, single, chooser }; };
+  /* what the records are now: the data's records against their JSON and their objects before, the selection, the panel and its text,
+     and every data-review value the watched slot has seen change */
+  C.rvRealProbe = () => { const R = window.__rv, s = R.m.state(), p = q('#D .radial-insp-record .review-record');
+    return { same: R.recs() === R.before, objects: R.data.nodes.every((n, i) => n.review === R.refs[i]), locked: s.selection.locked, preview: s.selection.preview,
+             target: s.inspector.target, panel: !!p, text: p ? p.textContent : null, review: p ? p.getAttribute('data-review') : null, flips: R.flips.slice(),
+             fields: p ? qa('[data-record-field]', p).map((f) => [f.getAttribute('data-record-field'), f.textContent]) : null,
+             asGiven: (() => { const w = new Map(JSON.parse(R.before)).get(s.inspector.target); if (!p || !w) return false;
+               return p.getAttribute('data-review') === RV_PAINT[w.outcome] && J(qa('[data-record-field]', p).map((f) => [f.getAttribute('data-record-field'), f.textContent])) ===
+                 J(['object', 'actor', 'scope', 'condition'].filter((k) => w[k] !== undefined).map((k) => [k, w[k]])); })() }; };
+  /* the centers of what a reader can press in the record the inspector shows: the panel, its outcome label, each field's label and
+     value, and the head naming its node */
+  C.rvRealParts = () => { const box = q('#D .radial-insp-record'); if (!box) return [];
+    const at = (e, what) => { const r = e.getBoundingClientRect(); return { what, x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2), w: r.width, h: r.height }; };
+    const p = box.querySelector('.review-record');
+    return [at(p, 'panel'), at(p.querySelector('.review-record-outcome'), 'outcome label')]
+      .concat(qa('.radial-insp-field', p).flatMap((f) => [at(f.querySelector('.radial-insp-lbl'), 'label ' + f.querySelector('[data-record-field]').getAttribute('data-record-field')),
+        at(f.querySelector('[data-record-field]'), 'field ' + f.querySelector('[data-record-field]').getAttribute('data-record-field'))]))
+      .concat(qa('.radial-insp-record-head > *', box).map((e) => at(e, 'head ' + e.className.replace('radial-insp-record-', ''))))
+      .filter((x) => x.w > 0 && x.h > 0); };
+  C.rvRealEnd = () => { const R = window.__rv; if (R && R.mo) R.mo.disconnect(); return true; };
   /* the keyed mount, in the system's words: refused without the legend module */
   C.rvKeyRequired = async () => { const all = rvRefused({ modules: rvMods().filter((x) => x !== 'legend') }), min = rvRefused({ modules: ['inspector'], adapter: (() => { const a = FX.adapterFor('review'); delete a.chrome; a.theme = 'host'; return a; })() });
     const words = 'radial mount KEY_REQUIRED: a Review State instance is drawn keyed only: list the legend module';
@@ -2558,6 +2603,31 @@ Object.assign(KEYED, {
     return { ok: ['proposed', 'correction-requested', 'open', 'accepted', 'declined'].every((o) => clean(r[o])) && failsFor(r.noActor, 'C18.fields') &&
                  failsFor(r.control, 'C18.inert') && failsFor(r.labelLast, 'C18.label') && errors.length === 0, d: { r, errors } };
   },
+  /* V18: selection under real input changes no record. On data the page keeps: a real mouse over a decided leaf's mark alone previews
+     it; a real click there selects it; real clicks land on the record the inspector shows, on its panel, its outcome label, each
+     field's label and value and the head naming its node; a real click where decided marks overlap opens the chooser, and a real click
+     on another leaf's item selects it. After each, the data's records are their JSON and their very objects before, no data-review value
+     has changed, and the panel shows the record as the data first gave it; after the clicks on it, its text is what it was */
+  async v18(P) {
+    const s = await P.ev('C.rvRealSetup()'); if (!s.ok) return { ok: false, d: s };
+    const st = {}, probe = async (k) => { st[k] = await P.ev('C.rvRealProbe()'); return st[k]; };
+    await P.move(s.single.x, s.single.y); await P.ev('new Promise((r) => setTimeout(r, 120))'); await probe('hover');
+    await clickAt(P, s.single.x, s.single.y); await probe('click');
+    const parts = await P.ev('C.rvRealParts()');
+    for (const x of parts) await clickAt(P, x.x, x.y);
+    await probe('parts');
+    await clickAt(P, s.chooser.x, s.chooser.y);
+    const items = await P.ev(`Array.from(document.querySelectorAll('#D .radial-chooser-item')).map((b) => { const r = b.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })`);
+    const k = s.chooser.shown.findIndex((id) => id !== s.single.id), pick = s.chooser.shown[k];
+    if (items[k]) await clickAt(P, items[k].x, items[k].y);
+    await probe('chooser'); await P.ev('C.rvRealEnd()'); await P.move(1, 1);
+    const clean = (x) => !!x && x.same && x.objects && x.flips.length === 0 && x.panel && x.asGiven;
+    const ok = items.length === s.chooser.shown.length && parts.length >= 8 && ['hover', 'click', 'parts', 'chooser'].every((k2) => clean(st[k2])) &&
+      st.hover.preview === s.single.id && st.hover.target === s.single.id && st.hover.locked === null && st.click.locked === s.single.id &&
+      st.parts.locked === s.single.id && st.parts.text === st.click.text && st.parts.review === st.click.review && st.chooser.locked === pick && st.chooser.target === pick;
+    const brief = (x) => x && { same: x.same, objects: x.objects, flips: x.flips, locked: x.locked, preview: x.preview, asGiven: x.asGiven, review: x.review };
+    return { ok, d: { single: s.single.id, pick, items: items.length, parts: parts.map((x) => x.what), hover: brief(st.hover), click: brief(st.click), parts2: Object.assign(brief(st.parts) || {}, { textKept: !!st.parts && st.parts.text === st.click.text }), chooser: brief(st.chooser) } };
+  },
   /* V22: the record panel is no control. For a leaf of each outcome selected, DevTools' own list of the listeners on the inspector's
      record box (the panel and the head that names its node) and on everything in it (DOMDebugger.getEventListeners, the whole
      subtree) holds no click, key, pointer, mouse or touch listener. The same reading on the inspector's body finds the one click
@@ -2782,7 +2852,8 @@ async function run() {
       { const r = await KEYED.v3(Pv); check('V3 the chooser, by a real click where a Correction requested leaf and a Proposed one meet: each item\'s sub line is its parent · its own owner word, beside a filled swatch of its token, the two words apart on Proposed\'s one magenta', r.ok, J(r.d).slice(0, 400)); }
       await V('V4 the review facet offers exactly the five owner words in the owner\'s order, 27, 20, 18, 114 and 12 of the 220 places, on filled swatches of their own tokens, and no option for the 29 with none; a filter by Correction requested bounds the places to 20, and with Proposed to 47', 'rvFacets');
       await V('V5 the inspector: a leaf of each outcome shows its whole record as Review Semantics\' decision panel, headed by the node\'s name and identifier: the separate surface with its perimeter in the role\'s value, data-review its paint role (Correction requested proposed), no presentation attribute, its outcome label first with the owner word, then Object, Actor, Scope and any Condition with the data\'s values, and nothing in it or around it that makes it a control; the slot tinted by the role. A leaf with none says No decision recorded in --fg-3 with no panel; a group, the root and a record show none; an adapter whose sections hold no state section still shows the record first', 'rvInspector');
-      await V('V6 selection reads a record and changes nothing: all 220 leaves selected, a keyboard Enter on the stage, every reference the inspector offers followed, a record opened and closed, each review facet option toggled: the data the page gave the mount is byte-identical, each record still shows as the data gave it, and the inspector\'s only controls are its way back, references and show-all, none inside the panel', 'rvUnchanged');
+      await V('V6 selection reads a record and changes nothing, through the page\'s own calls: all 220 leaves selected by the API, an Enter dispatched on the stage for 12 focused leaves, every reference one leaf\'s inspector offers followed by click(), a record opened and closed, each review facet option toggled: the data the page gave the mount is byte-identical, every ninth decided leaf\'s record still shows as the data gave it, and the inspector\'s only controls are its way back, references and show-all, none inside the panel', 'rvUnchanged');
+      { const r = await KEYED.v18(Pv); check('V18 selection under real input changes no record: on data the page keeps, a real mouse over a decided leaf\'s mark previews it, a real click selects it, real clicks land on its record\'s panel, outcome label, each field\'s label and value and the head naming its node, and a real click on another leaf\'s chooser item selects it; after each the data\'s records are their JSON and their very objects before, no data-review value has changed and the panel shows the record as the data first gave it, its text kept through the clicks on it', r.ok, J(r.d).slice(0, 400)); }
       await V('V8 KEY_REQUIRED: without the legend module, beside every other module or the inspector alone, the mount is refused in the system\'s words (a Review State instance) and leaves the host as it was', 'rvKeyRequired');
       await V('V9 TOKENS: where a host style sets --review-accepted to an empty value, the mount is refused naming that token and its stylesheet, review-semantics.css, and leaves the host as it was; without the style the same mount succeeds', 'rvTokens');
       await V('V10 a whole record: the export module listed, beside every module or alone, is refused RECORD_WHOLE before any check of its own, whatever its section: a page or a diagram profile, none (the published adapter), with its module loaded or not, or a malformed profile; the inspector unlisted is refused RECORD_WHOLE, and that refusal is the one reported where the export is listed too; each in the system\'s words and leaving the host as it was; the instance as published mounts with no export control, no export service and no ignored section', 'rvWhole');
@@ -3200,6 +3271,28 @@ async function run() {
       ['X102 the inspector planted with a click listener on the record panel fails V22: DevTools lists it on every outcome\'s panel', 'diagrams-radial-inspector.js',
        '      box.appendChild(panel);\n', "      box.appendChild(panel);\n      panel.addEventListener('click', function () {});\n", KEYED.v22, {},
        (r) => Object.values(r.d.out).every((x) => J(x.listeners) === J(['click'])) && J(r.d.body) === J(['click'])]);
+    /* V18's controls: the record written by a hover, a pointer selection, a chooser pick or a click on its panel, the panel's text
+       rewritten by a click and its data-review flipped by one, each in a copy of the inspector */
+    const SELECT_ON = "    api.on('select', function (ev) {\n      if (destroyed) return;\n", PANEL_IN = '      box.appendChild(panel);\n';
+    const wrote = (via, field) => SELECT_ON + "      if (ev.via === '" + via + "' && ev.id) { var pn = M.byId.get(ev.id); if (pn && pn.review) pn.review." + field + " = 'by a " + via + "'; }\n";
+    plants.push(
+      ['X103 the inspector planted to write the record a hover previews fails V18: after the hover the data\'s records differ', 'diagrams-radial-inspector.js',
+       "      else { if (ev.id !== target) showAll = false; view = 'node'; target = ev.id; origin = null; render(); }",
+       "      else { if (ev.id !== target) showAll = false; view = 'node'; target = ev.id; origin = null; var hv = M.byId.get(ev.id); if (hv && hv.review) hv.review.actor = 'by hover'; render(); }", KEYED.v18, {},
+       (r) => !!r.d.hover && r.d.hover.same === false],
+      ['X104 the inspector planted to write the record a real click selects fails V18: the hover leaves the records, the click changes them', 'diagrams-radial-inspector.js',
+       SELECT_ON, wrote('pointer', 'scope'), KEYED.v18, {}, (r) => !!r.d.click && r.d.hover.same === true && r.d.click.same === false],
+      ['X105 the inspector planted to write the record a chooser pick selects fails V18: the clicks on the panel leave the records, the pick changes them', 'diagrams-radial-inspector.js',
+       SELECT_ON, wrote('chooser', 'scope'), KEYED.v18, {}, (r) => !!r.d.chooser && r.d.parts2.same === true && r.d.chooser.same === false],
+      ['X106 the inspector planted to write the record on a click in its panel fails V18: the clicks on the panel change the records', 'diagrams-radial-inspector.js',
+       PANEL_IN, PANEL_IN + "      panel.addEventListener('click', function () { if (t.node.review) t.node.review.object = 'by a click on the panel'; });\n", KEYED.v18, {},
+       (r) => !!r.d.parts2 && r.d.click.same === true && r.d.parts2.same === false],
+      ['X107 the inspector planted to rewrite the panel\'s words on a click fails V18: the records hold, the panel\'s text does not', 'diagrams-radial-inspector.js',
+       PANEL_IN, PANEL_IN + "      panel.addEventListener('click', function () { var v = panel.querySelector('[data-record-field]'); v.textContent += ' (read)'; });\n", KEYED.v18, {},
+       (r) => !!r.d.parts2 && r.d.parts2.same === true && r.d.parts2.textKept === false],
+      ['X108 the inspector planted to flip the panel\'s data-review on a click fails V18: the records hold, and the watched slot sees data-review change', 'diagrams-radial-inspector.js',
+       PANEL_IN, PANEL_IN + "      panel.addEventListener('click', function () { panel.setAttribute('data-review', panel.getAttribute('data-review') === 'accepted' ? 'declined' : 'accepted'); });\n", KEYED.v18, {},
+       (r) => !!r.d.parts2 && r.d.parts2.same === true && r.d.parts2.flips.length > 0]);
     /* the key plate's rail planted out of a copy of the export */
     plants.push(['X88 the page plate planted without the hollow row\'s rail fails E10: the plate\'s key draws no rail', 'diagrams-radial-export.js',
        "              if (tr === 'hollow') gG.appendChild(el('line', {", "              if (false) gG.appendChild(el('line', {", 'evExport', {},

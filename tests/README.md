@@ -1875,10 +1875,17 @@ V  Review State on the works-plan composition, on its own page: V1 the key (the 
    button, a link, a tabindex or a role on it), or around it that makes it a control, the slot
    tinted; "No decision recorded" in --fg-3, with no swatch dot and no panel, for a leaf with none,
    none for a group, the root or a record, and the record drawn first where the adapter's sections
-   hold no state section; V6 selection changing nothing: all 220 leaves selected, a keyboard Enter,
-   every inspector reference followed, a record opened and closed and each facet option toggled,
-   the data byte-identical afterwards and each record shown as the data gave it, the inspector's
-   only controls its way back, references and show-all, none in the panel; V7, on the works-plan
+   hold no state section; V6 selection changing nothing, through the page's own calls: all 220 leaves
+   selected by the API, an Enter dispatched on the stage for 12 focused leaves, every reference one
+   leaf's inspector offers followed by click(), a record opened and closed and each facet option
+   toggled, the data byte-identical afterwards and every ninth decided leaf's record shown as the
+   data gave it, the inspector's only controls its way back, references and show-all, none in the
+   panel; V18 selection under real input changing nothing: on data the page keeps, a trusted mouse
+   over a decided leaf's mark previewing it, a trusted click selecting it, trusted clicks on its
+   record's panel, outcome label, each field's label and value and the head naming its node, and a
+   trusted click on another leaf's chooser item selecting it; after each the data's records their
+   JSON and their very objects before, no data-review value changed in the inspector, the panel
+   showing the record as the data first gave it, its text kept through the clicks on it; V7, on the works-plan
    shell as published, tools/role-conformance.js over the inspector passing C18 for a leaf of each
    outcome, one decision record governed and no finding, with planted controls (the actor field
    removed failing C18.fields, a button in the panel C18.inert, the outcome label moved last
@@ -1914,7 +1921,10 @@ V  Review State on the works-plan composition, on its own page: V1 the key (the 
    one with a button in the panel, failing V5; X98 and X99 plant a swatch dot and a record panel for
    a leaf with none, and X101 the panel drawn as a button, each failing V5 for that reason; X100
    plants a key row for none in the resolver, failing V1 on its sixth row; X102 plants a click
-   listener on the panel, failing V22 on every outcome's panel; X82 an engine that announces a selection as an act,
+   listener on the panel, failing V22 on every outcome's panel; X103 to X108 plant, in a copy of the
+   inspector, the record written by a hover, by a real click's selection, by a chooser pick and by a
+   click in its panel, the panel's words rewritten by a click and its data-review flipped by one,
+   each failing V18 at that step for that reason; X82 an engine that announces a selection as an act,
    failing V2; X83 and X84 Correction requested worded as Proposed, failing V1 and V4; X85 plants the
    engine without its refusal of the export, under which a valid export section is still refused by
    the export module itself, in the same words, while the published adapter with no export section,
