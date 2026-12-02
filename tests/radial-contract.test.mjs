@@ -27,8 +27,9 @@
       admission tables frozen
    M4 Evidence State's resolver: its seven roles, six rows with the owner's words and meanings (read
       against evidence-state.md), its tokens, paint and treatment (five filled, not yet testable
-      hollow, unrecorded washed), its key note and its inspector section; M5 every system's
-      treatment, Spectral State and Criterion Assessment filling exactly what they assert
+      hollow, unrecorded washed), its key note and its inspector section; M5 the treatment of
+      Spectral State, Criterion Assessment and Evidence State, Spectral State and Criterion
+      Assessment filling exactly what they assert (Review State's is M6's)
    E  the Evidence State contract: every refusal with its code and its exact message, each role
       accepted, the test's own composition over the specimen accepted with its geometry, the role
       table frozen, and the legend model it gives the key, with or without declarations
@@ -797,8 +798,9 @@ function evidenceResolver(RC, P = EVFIX) {
     A.error || `${leaves.length} leaves, ${groups.length} groups` + (offLeaf.length ? ` · leaves off ${offLeaf.length}` : '') + (offGroup.length ? ` · groups off ${offGroup.length}` : ''));
   add('M4.key', 'M4 its key\'s owner note, and its inspector shows the declarations and "No evidence recorded" for a leaf with none',
     S.note === EV_NOTE && same(S.inspect, { declarations: true, none: 'No evidence recorded' }), `${JSON.stringify(S.note)} · ${JSON.stringify(S.inspect)}`);
-  /* M5: every system's treatment is one of three words, and Spectral State and Criterion Assessment fill
-     exactly the roles they assert, with no note and nothing more in the inspector */
+  /* M5: the treatment of Spectral State, Criterion Assessment and Evidence State is one of three words,
+     and Spectral State and Criterion Assessment fill exactly the roles they assert, with no note and
+     nothing more in the inspector; Review State's treatment is M6's */
   const systems = [['Spectral State', asm(FIX.specimen).system], ['an explicit spectral-state', asm(Object.assign(clone(FIX.specimen), { semantic: { system: 'spectral-state' } })).system],
                    ['Criterion Assessment', asm(FIX.facilities).system], ['Evidence State', S]];
   const m5 = systems.map(([name, X]) => {
@@ -810,7 +812,7 @@ function evidenceResolver(RC, P = EVFIX) {
     const plain = !keyedOld || (X.note === null && same(X.inspect, { declarations: false, none: null }));
     return { name, ok: three && asWas && plain, why: !three ? 'a fourth word ' + JSON.stringify(words.filter((w) => !['fill', 'hollow', 'wash'].includes(w))) : !asWas ? 'treatment is not fill-where-asserted' : !plain ? 'a note or an inspector section' : '' };
   });
-  add('M5', 'M5 treatment() answers fill, hollow or wash for every probe under every system; Spectral State, explicit or absent, and Criterion Assessment fill exactly what they assert and wash the rest, with no key note and no inspector section beyond the row',
+  add('M5', 'M5 treatment() answers fill, hollow or wash for every probe under Spectral State, Criterion Assessment and Evidence State; Spectral State, explicit or absent, and Criterion Assessment fill exactly what they assert and wash the rest, with no key note and no inspector section beyond the row',
     m5.every((x) => x.ok), m5.map((x) => x.name + (x.ok ? '' : ': ' + x.why)).join(' · '));
   return out;
 }

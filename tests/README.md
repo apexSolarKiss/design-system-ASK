@@ -1056,12 +1056,14 @@ M4 Evidence State's resolver, on the test's own composition (the visitor-facilit
    role's paint, its treatment (five filled, not yet testable hollow, unrecorded and anything else
    washed) and asserts(); each leaf's role and row; the key's owner note and the inspector's
    declarations and "No evidence recorded"
-M5 treatment() under every system: fill, hollow or wash for every probe, Spectral State, explicit or
-   absent, and Criterion Assessment filling exactly what they assert and washing the rest, with no
-   key note and no inspector words
+M5 treatment() under Spectral State, explicit or absent, Criterion Assessment and Evidence State:
+   fill, hollow or wash for every probe, Spectral State and Criterion Assessment filling exactly what
+   they assert and washing the rest, with no key note and no inspector words (Review State's
+   treatment is M6's)
 E  Evidence State's contract: E1 the system admitted and a near name refused SEMANTIC_SYSTEM; E2 every
    key outside its sets UNKNOWN_FIELD (an extra or a Criterion declaration, states, a node's or a
-   record's state, a node's assessment, the root's evidence, evidence under the other two systems);
+   record's state, a node's assessment, the root's evidence, evidence under Spectral State and
+   Criterion Assessment; evidence under Review State is W2's);
    E3 each declaration missing, empty, a number or an object SEMANTIC_DECLARATION, naming the field;
    E3n each declaration of spaces or punctuation alone (five such values) SEMANTIC_DECLARATION, and
    one with a letter or a number in it, in any script (five such values), accepted; E4 a leaf without evidence, or with any value but the seven roles, NODE_ASSIGNMENT, nothing
@@ -1695,7 +1697,7 @@ facets, legend, chrome, export, theme) on the synthetic composition, in two host
 reference specimen, which the fixture loads only when a check asks for it, on the
 visitor-facilities composition under Criterion Assessment, on the step-free-access composition
 under Evidence State, and on the works-plan composition under Review State, with every module but
-the export, which it never lists. Keys that peel layers
+the export, which it lists there only to check its refusal (V10, X85). Keys that peel layers
 arrive as trusted DevTools input; the other checks drive the modules' own controls in the page.
 Each check is an in-page function, and group X runs some of them again against a planted fault in
 a copy of a module, each of which must fail the check written for it.
