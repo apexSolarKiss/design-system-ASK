@@ -1171,6 +1171,8 @@ window.C = (function () {
   const evDraw = (role) => role === 'not-yet-testable' ? 'hollow' : EV.indexOf(role) >= 0 ? 'fill' : 'wash';
   /* how a swatch draws, read from its class */
   const drawOf = (e) => e.classList.contains('radial-sw--hollow') ? 'hollow' : e.classList.contains('radial-sw--wash') ? 'wash' : 'fill';
+  /* a dash, not a solid edge: a dasharray whose every dash and gap is longer than nothing ('2.4px, 0px' draws a solid edge) */
+  const dashed = (v) => { const xs = String(v || '').split(/[\s,]+/).filter(Boolean).map((x) => /^[\d.]+(px)?$/.test(x) ? parseFloat(x) : NaN); return xs.length > 0 && xs.every((x) => x > 0); };
   /* a value as this page resolves it */
   const evResolve = (v) => { const s = document.createElement('span'); s.style.color = v; document.body.appendChild(s); const c = getComputedStyle(s).color; s.remove(); return c; };
   /* the six meanings as evidence-state.md states them, read from the owner file, never from the resolver */
@@ -1306,7 +1308,7 @@ window.C = (function () {
      the system's name, the three declarations and the note, its tokens the base five and the six evidence tokens and no Spectral State
      token; every not-yet-testable mark drawn hollow and dashed in the plate; the diagram plate, a page plate with its legend off, and a
      click whose legend model carries no declarations are refused */
-  C.evExport = async () => { const m = fresh('access'); await frames(); const S = FX.G.ACCESS_SEMANTIC, d = {};
+  C.evExport = async () => { const m = fresh('access'); await frames(); const S = FX.G.ACCESS_SEMANTIC, d = {}, mean = await ownerMeanings();
     d.controls = qa('#D [data-radial-slot="actions"] .radial-export-control').map((x) => [x.getAttribute('data-radial-export'), x.textContent]);
     const r = await m.service('export').run('page').catch((e) => ({ ok: false, reason: e.reason || String(e) }));
     d.page = [r.ok, r.width, r.height, r.filename, r.reason];
@@ -1314,19 +1316,27 @@ window.C = (function () {
     const lines = Array.from(doc.querySelectorAll('.radial-plate-legend text')).map((t) => t.textContent), joined = ' ' + lines.join(' ') + ' ';
     d.state = svg.indexOf('--state-') >= 0; d.unrecorded = /Unrecorded|No evidence recorded/.test(svg);
     const rule = /\.radial-export-plate\{([^}]*)\}/.exec(svg); d.tokens = rule ? rule[1].split(';').map((x) => x.split(':')[0]) : null;
-    /* the key in order, each part after the last; a declared value or the note may wrap over several lines */
+    /* the key in order, each part after the last, each word with its meaning as evidence-state.md gives it; a meaning, a declared
+       value or the note may wrap over several lines */
     let at = 0; d.missing = null;
-    for (const w of ['COLOR = EVIDENCE ON STEP-FREE ACCESS'].concat(EV_WORDS, ['EVIDENCE STATE'], EV_FIELDS.flatMap((k, i) => [EV_LABELS[i], S[k]]), [EV_NOTE])) {
+    for (const w of ['COLOR = EVIDENCE ON STEP-FREE ACCESS'].concat(EV_WORDS.flatMap((x, i) => [x, mean[EV[i]]]), ['EVIDENCE STATE'], EV_FIELDS.flatMap((k, i) => [EV_LABELS[i], S[k]]), [EV_NOTE])) {
       const i = joined.indexOf(' ' + w + ' ', at); if (i < 0) { d.missing = w; break; } at = i + w.length + 1; }
+    /* every role's row whole: its word, then its meaning exactly, then the next row's word (the heading after the last), nothing between */
+    const rowAt = EV.findIndex((x, i) => !mean[x] || joined.indexOf(' ' + EV_WORDS[i] + ' ' + mean[x] + ' ' + (EV_WORDS[i + 1] || 'EVIDENCE STATE') + ' ') < 0);
+    d.rows = rowAt < 0 ? null : EV[rowAt];
     d.swatches = Array.from(doc.querySelectorAll('.radial-plate-legend rect, .radial-plate-legend circle')).map((e) => [e.localName, e.getAttribute('style') || '']).filter((x) => /--evidence-/.test(x[1]));
     /* the key's rails: each line in the legend column, and where it stands against not yet testable's swatch */
     const nytSw = doc.querySelector('.radial-plate-legend circle[style*="--evidence-not-yet-testable"]');
     d.rails = Array.from(doc.querySelectorAll('.radial-plate-legend line')).map((e) => [e.getAttribute('style') || '', ...['x1', 'y1', 'x2', 'y2'].map((k) => +e.getAttribute(k))]);
     d.nytAt = nytSw ? [+nytSw.getAttribute('cx'), +nytSw.getAttribute('cy')] : null;
-    /* every hollow mark in the plate, and the rules the plate gives it */
+    /* every hollow mark in the plate, and the rules the plate gives it, by element, and a hollow ring's chip */
     d.hollow = doc.querySelectorAll('.radial-world .radial-mark--hollow').length;
-    d.hollowRules = svg.slice(0, Math.max(0, svg.indexOf('</style>'))).split('}').filter((x) => /radial-mark--hollow[^{]*\{/.test(x)).map((x) => { const b = x.slice(x.indexOf('{') + 1);
-      return [(/(?:^|;)fill:([^;]*)/.exec(b) || [])[1], (/stroke-dasharray:([^;]*)/.exec(b) || [])[1], (/(?:^|;)stroke:([^;]*)/.exec(b) || [])[1]]; });
+    const plateRules = (cls) => svg.slice(0, Math.max(0, svg.indexOf('</style>'))).split('}').filter((x) => new RegExp(cls + '[^{]*\\{').test(x)).map((x) => { const b = x.slice(x.indexOf('{') + 1);
+      return [(/(?:^|;)fill:([^;]*)/.exec(b) || [])[1], (/stroke-dasharray:([^;]*)/.exec(b) || [])[1], (/(?:^|;)stroke:([^;]*)/.exec(b) || [])[1], (/ ([a-z]+)\.radial-(?:mark|chip)\b/.exec(x) || [])[1]]; });
+    d.hollowRules = plateRules('radial-mark--hollow'); d.chipRules = plateRules('radial-chip--hollow');
+    /* what is not dashed: each rule's element, the chip, the key's swatch */
+    d.undashed = [...d.hollowRules.filter((x) => !dashed(x[1])).map((x) => x[3]), ...(d.chipRules.some((x) => !dashed(x[1])) ? ['chip'] : []),
+      ...(d.swatches[5] && !dashed((/stroke-dasharray: ([^;]*)/.exec(d.swatches[5][1]) || [])[1]) ? ['swatch'] : [])];
     d.diagram = await m.service('export').run('diagram').then(() => 'ran', (e) => e.reason);
     const lm = m.service('legend').model, keep = lm.declarations; delete lm.declarations;
     d.key = await m.service('export').run('page').then(() => 'ran', (e) => e.reason); lm.declarations = keep;
@@ -1335,12 +1345,13 @@ window.C = (function () {
     d.refuseDiagram = evRefused({ adapter: both }); d.refuseOff = evRefused({ adapter: off });
     const sw = d.swatches, nyt = sw[5] || ['', ''];
     return { ok: J(d.controls) === J([['page', 'PNG page']]) && r.ok && r.width === 3840 && r.height === 2880 && r.filename === 'radial-access-page-3840x2880-light.png' && !d.state && !d.unrecorded &&
-                 J(d.tokens) === J(['--fg-1', '--fg-2', '--fg-3', '--bg-from', '--bg-to'].concat(EV.map((x) => '--evidence-' + x))) && d.missing === null &&
+                 J(d.tokens) === J(['--fg-1', '--fg-2', '--fg-3', '--bg-from', '--bg-to'].concat(EV.map((x) => '--evidence-' + x))) && d.missing === null && d.rows === null &&
                  sw.length === 6 && sw.slice(0, 5).every((x, i) => x[0] === 'rect' && x[1] === 'fill: var(--evidence-' + EV[i] + ')') &&
-                 nyt[0] === 'circle' && /^fill: none; stroke: var\(--evidence-not-yet-testable\);.* stroke-dasharray: [1-9]/.test(nyt[1]) &&
+                 nyt[0] === 'circle' && /^fill: none; stroke: var\(--evidence-not-yet-testable\);/.test(nyt[1]) &&
                  d.rails.length === 1 && d.rails[0][0] === 'fill: none; stroke: var(--evidence-not-yet-testable); stroke-width: 2; stroke-dasharray: 4 3' && !!d.nytAt &&
                  d.rails[0][1] === d.rails[0][3] && d.rails[0][1] < d.nytAt[0] - 5 && d.rails[0][2] < d.nytAt[1] - 5 && d.rails[0][4] > d.nytAt[1] + 5 &&
-                 d.hollow === 21 && d.hollowRules.length > 0 && d.hollowRules.every((x) => x[0] === 'rgba(0, 0, 0, 0)' && !!x[1] && x[1] !== 'none' && x[2] === 'var(--st)') &&
+                 d.hollow === 21 && J(d.hollowRules.map((x) => x[3]).sort()) === J(['circle', 'polygon', 'rect']) &&
+                 d.hollowRules.every((x) => x[0] === 'rgba(0, 0, 0, 0)' && x[2] === 'var(--st)') && d.chipRules.length > 0 && d.chipRules.every((x) => x[0] === 'rgba(0, 0, 0, 0)') && d.undashed.length === 0 &&
                  d.diagram === 'no such profile' && d.key === 'key missing' &&
                  d.refuseDiagram.code === 'HOOK_MISSING' && d.refuseDiagram.msg === 'radial mount HOOK_MISSING: export.profiles.diagram is refused: an Evidence State instance exports the page plate with its key' && d.refuseDiagram.same &&
                  d.refuseOff.code === 'HOOK_MISSING' && d.refuseOff.msg === 'radial mount HOOK_MISSING: export.profiles.page.legend cannot be off: an Evidence State instance exports its key' && d.refuseOff.same,
@@ -1649,6 +1660,8 @@ window.C = (function () {
                  d.specimen === 0 && d.specimenLabels.indexOf('status') >= 0 && d.specimenLabels.indexOf('park status') < 0, d }; };
   /* a planted stylesheet fault: not yet testable's swatch drawn with a solid edge */
   C.solidHollow = () => { const s = document.createElement('style'); s.textContent = '.radial-sw--hollow { border-style: solid !important; }'; document.head.appendChild(s); return { planted: true }; };
+  /* a planted stylesheet fault, given as its rules */
+  C.addStyle = (css) => { const s = document.createElement('style'); s.setAttribute('data-test-plant', ''); s.textContent = css; document.head.appendChild(s); return { planted: true }; };
   /* ---- X: a planted fault in a copy of a module, then the check written for it ---- */
   /* a preview page's map mounted again, after a plant: the CFW reference or the neutral composition */
   C.remount = () => { const host = q('[data-radial]'), R = window.RADIAL_REFERENCE, S = window.RADIAL_SPECIMEN, N = window.RADIAL_NEUTRAL;
@@ -2730,7 +2743,7 @@ async function run() {
       await E('E7 TOKENS: where a host style sets --evidence-not-yet-testable to an empty value, the mount is refused naming that token and leaves the host as it was; without the style the same mount succeeds', 'evTokens');
       await E('E8 the swatch facet takes the owner words: an adapter\'s label on it, or a value that is no Evidence State role, is HOOK_MISSING in the system\'s words, the host left as it was', 'evFacetErrors');
       await E('E9 under Evidence State a structured field\'s tone is muted only: a role tone is SECTION in the system\'s words, and muted draws with var(--fg-3)', 'evTone');
-      await E('E10 the export, keyed: one control, PNG page; the page plate at 3840x2880 carries the base tokens and the six --evidence-* tokens and no --state- token or unrecorded word; its legend column draws the six words, Not yet testable\'s swatch a dashed circle with no fill and its row alone a 2px dashed lavender-gray rail at the column\'s edge beside it, then EVIDENCE STATE, each declaration\'s label then value, and the owner note; its 21 not-yet-testable marks keep their class and a rule with no fill and a dashed edge; the diagram profile and a page plate with its legend off are refused at mount, the diagram plate is no profile, and a plate whose legend model carries no declarations fails as key missing', 'evExport');
+      await E('E10 the export, keyed: one control, PNG page; the page plate at 3840x2880 carries the base tokens and the six --evidence-* tokens and no --state- token or unrecorded word; its legend column draws the six words, each followed by its meaning exactly as evidence-state.md gives it and then the next row, Not yet testable\'s swatch a dashed circle with no fill and its row alone a 2px dashed lavender-gray rail at the column\'s edge beside it, then EVIDENCE STATE, each declaration\'s label then value, and the owner note; its 21 not-yet-testable marks keep their class and a rule with no fill and a dashed edge for each element, polygon, rect and circle, and a ring\'s chip its own, every dash and gap there and on the key\'s swatch longer than nothing; the diagram profile and a page plate with its legend off are refused at mount, the diagram plate is no profile, and a plate whose legend model carries no declarations fails as key missing', 'evExport');
       await E('E12 the evidence facet counts each place by its evidence: an adapter that gives the unrecorded places Not yet testable, or that drops Not yet testable, is refused HOOK_MISSING, naming the first such place, both values and the system, the host left as it was; the published adapter mounts', 'evFacetRoles');
       await E('E13 each place\'s evidence is read as validated: with the data changed after the mount, a not-yet-testable place to supported and an unrecorded one to contradicted, each selected keeps the role it was drawn with in its mark, its inspector and its announcements', 'evFrozen');
       check('E11 no uncaught error on the Evidence State page', Pe.errors.length === 0, J(Pe.errors.slice(0, 3)));
@@ -3149,6 +3162,18 @@ async function run() {
     plants.push(['X88 the page plate planted without the hollow row\'s rail fails E10: the plate\'s key draws no rail', 'diagrams-radial-export.js',
        "              if (tr === 'hollow') gG.appendChild(el('line', {", "              if (false) gG.appendChild(el('line', {", 'evExport', {},
        (r) => !!r.d.rails && r.d.rails.length === 0 && r.d.missing === null]);
+    /* the key plate's meanings and its swatch's dash, each planted in a copy of the export */
+    const MEANING_ROW = "              if (note(s.meaning)) rowText('meaning', s.meaning, 16, 12);";
+    plants.push(
+      ['X92 the page plate planted without Weakened\'s meaning fails E10: its row reads its word, then the next', 'diagrams-radial-export.js',
+       MEANING_ROW, "              if (note(s.meaning) && s.role !== 'weakened') rowText('meaning', s.meaning, 16, 12);", 'evExport', {},
+       (r) => r.d.rows === 'weakened' && /^material adverse evidence/.test(r.d.missing || '')],
+      ['X93 the page plate planted with a paraphrase of Weakened\'s meaning fails E10: its row reads another meaning', 'diagrams-radial-export.js',
+       MEANING_ROW, "              if (note(s.meaning)) rowText('meaning', s.role === 'weakened' ? 'material adverse evidence weakens the claim.' : s.meaning, 16, 12);", 'evExport', {},
+       (r) => r.d.rows === 'weakened' && /^material adverse evidence/.test(r.d.missing || '')],
+      ['X97 the page plate planted to draw the key\'s hollow swatch with the dash \'2.4px, 0px\' fails E10: the swatch alone is undashed', 'diagrams-radial-export.js',
+       "stroke-width: 2; stroke-dasharray: 2.4 1.53' })", "stroke-width: 2; stroke-dasharray: 2.4px, 0px' })", 'evExport', {},
+       (r) => J(r.d.undashed) === J(['swatch']) && r.d.missing === null && r.d.rows === null]);
     /* the works plan's search planted out of a copy of its adapter */
     plants.push(['X89 the works plan\'s search planted without the decision word fails V16: Accepted finds no place', 'diagram-interactive-radial.neutral.adapter.js',
        'd && d.status, decisionWord(e.node)].filter(Boolean)', 'd && d.status].filter(Boolean)', 'rvSearch', {},
@@ -3197,6 +3222,16 @@ async function run() {
       check('X87 the key row\'s dashed rail planted out of the stylesheet fails E1: Not yet testable\'s key row carries no rail, its word and hollow swatch kept',
         pl.dropped === 1 && !r.ok && !!r.d.words && r.d.words.length === 6 && r.d.words[5].rail[1] === 'none' && r.d.words[5].label === 'Not yet testable' && r.d.words[5].draw === 'hollow',
         pl.dropped === 1 ? J(r.d.words ? r.d.words[5] : r.d).slice(0, 200) : 'the rule could not be dropped: ' + J(pl));
+      await Q.close(); }
+    /* the exact solid dash '2.4px, 0px', a dash with no gap, planted in the page's stylesheet before the click: on the polygon and
+       rect marks, on the circle marks, on a ring's chip; each fails E10 on that element alone */
+    for (const [id, what, sel, want] of [['X94', 'the polygon and rect marks', ':is(polygon, rect).radial-mark.radial-mark--hollow', ['polygon', 'rect']],
+      ['X95', 'the circle marks', 'circle.radial-mark.radial-mark--hollow', ['circle']], ['X96', 'a ring\'s chip', '.radial-chip.radial-chip--hollow', ['chip']]]) {
+      const Q = await open(b, url); const pl = await Q.ev(`C.addStyle(${J('.radial-node ' + sel + ' { stroke-dasharray: 2.4px 0px !important; }')})`);
+      let r = { ok: true, d: 'not run' }; if (pl.planted) { try { r = await at(Q, 'evExport'); } catch (e) { r = { ok: false, d: 'threw: ' + String(e).slice(0, 120) }; } }
+      check(`${id} ${what} planted with the dash '2.4px, 0px' fail E10: undashed on that element alone, the key whole`,
+        pl.planted && !r.ok && !!r.d.undashed && J(r.d.undashed.slice().sort()) === J(want.slice().sort()) && r.d.missing === null && r.d.rows === null,
+        J(r.d.undashed ? { undashed: r.d.undashed, rules: r.d.hollowRules.map((x) => x[3] + ' ' + x[1]), chips: r.d.chipRules.map((x) => x[1]) } : r.d).slice(0, 300));
       await Q.close(); }
     /* the export refusal, layered: the engine planted without its RECORD_WHOLE refusal of the export fails V10 for the reason the refusal
        is checked first: a valid export section is still refused, at the export module's own refusal, in the same words, but the published

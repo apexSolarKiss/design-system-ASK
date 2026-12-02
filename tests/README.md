@@ -1838,9 +1838,12 @@ E  Evidence State on the step-free-access composition, on its own page: E1 the k
    unrecorded leaf, none for a group, the root or a record; E6 KEY_REQUIRED and E7 TOKENS (the
    not-yet-testable token emptied) in the system's words, an Evidence State instance, the host
    untouched; E8 the strict swatch facet and E9 the muted-only tone; E10 the export: one control,
-   the page plate with the six evidence tokens and no --state-, the key with its dashed circle for
+   the page plate with the six evidence tokens and no --state-, the key's six words each followed by
+   its meaning exactly as evidence-state.md gives it and then the next row, its dashed circle for
    Not yet testable and, at the column's edge beside that row alone, a 2px dashed lavender-gray
-   rail, the declarations and the note, its 21 hollow marks with no fill and a dashed edge, and the
+   rail, the declarations and the note, its 21 hollow marks with no fill and a dashed edge, read on
+   the plate's rule for each element (polygon, rect and circle) and a ring's chip's own, every dash
+   and gap there and on the key's swatch longer than nothing (`2.4px, 0px` is no dash), and the
    refusals; E12 the evidence facet counting each place by its evidence: an adapter that gives the
    unrecorded places Not yet testable, or one that drops Not yet testable, refused HOOK_MISSING,
    naming the first such place, both values and the system, the host untouched, and the published
@@ -1851,7 +1854,10 @@ E  Evidence State on the step-free-access composition, on its own page: E1 the k
    contract module, failing E1 (and, relabeled, E4 and E2); X77 plants its swatch's edge solid and
    X78 drops its inspector rail from the page, failing E1 and E5; X87 drops its key row's rail from
    the page, failing E1, the word and hollow swatch kept; X88 plants the export without the plate
-   row's rail, failing E10; X90 plants the contract to read a leaf's evidence live from the data,
+   row's rail, failing E10; X92 and X93 plant it without Weakened's meaning and with a paraphrase of
+   it, each failing E10 on that row; X94, X95 and X96 plant the dash `2.4px, 0px` in the page's
+   stylesheet on the polygon and rect marks, the circle marks and a ring's chip, and X97 in a copy of
+   the export on the key's swatch, each failing E10 on that element alone; X90 plants the contract to read a leaf's evidence live from the data,
    failing E13 (the hollow mark's inspector says Supported); X91 plants the facets without the strict
    facet's role check, failing E12 (the remapped and the dropped facets mount)
 V  Review State on the works-plan composition, on its own page: V1 the key (the five owner words on
