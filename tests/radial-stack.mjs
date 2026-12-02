@@ -2725,6 +2725,23 @@ Object.assign(KEYED, {
                  others.every((x) => x.draw === 'fill' && x.bg !== 'rgba(0, 0, 0, 0)' || x.draw === 'hollow' && x.edge === 'dashed'),
              d: { at: s.at, mixed: s.mixed, states: s.states, washed, others: others.map((x) => [x.lbl, x.draw, x.bg, x.edge]) } };
   },
+  /* E15, V20: in-page checks on a page in the given scheme (dark by default), each followed by the theme in force: the document's own
+     theme state and its --fg-1 against the value it takes with the light theme forced, so a dark run is shown to be dark. A stylesheet
+     plant, where given, goes into the page first */
+  async schemeRun(b, url, fns, scheme = 'dark', css = null) {
+    const P = await open(b, url, { scheme });
+    try {
+      if (css) await P.ev(`C.addStyle(${J(css)})`);
+      const out = {};
+      for (const fn of fns) { const r = await P.ev(`C.${fn}()`);
+        const th = await P.ev(`(() => { const h = document.documentElement, fg = (v) => { const s = document.createElement('span'); s.style.color = v; document.body.appendChild(s); const c = getComputedStyle(s).color; s.remove(); return c; };
+          const attr = h.getAttribute('data-theme'), now = fg('var(--fg-1)'); h.setAttribute('data-theme', 'light'); const light = fg('var(--fg-1)'); if (attr === null) h.removeAttribute('data-theme'); else h.setAttribute('data-theme', attr);
+          return { attr, media: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light', fg: now, lightFg: light, dark: now !== light }; })()`);
+        out[fn] = { ok: r.ok, d: r.d, theme: th }; }
+      const inForce = Object.values(out).every((x) => scheme === 'dark' ? x.theme.dark && x.theme.media === 'dark' && x.theme.attr !== 'light' : !x.theme.dark);
+      return { ok: Object.values(out).every((x) => x.ok) && inForce && P.errors.length === 0, inForce, d: out, errors: P.errors.slice(0, 2) };
+    } finally { await P.close(); }
+  },
   /* V22: the record panel is no control. For a leaf of each outcome selected, DevTools' own list of the listeners on the inspector's
      record box (the panel and the head that names its node) and on everything in it (DOMDebugger.getEventListeners, the whole
      subtree) holds no click, key, pointer, mouse or touch listener. The same reading on the inspector's body finds the one click
@@ -2966,6 +2983,9 @@ async function run() {
       await Pv.close();
     }
     { const r = await KEYED.v7(b, base); check('V7 C18 on the inspector\'s decision panel, on the works-plan shell as published: with a leaf of each outcome selected, tools/role-conformance.js over the inspector passes, one decision record governed and no finding; planted on the page, the panel without its actor fails C18.fields, with a button in it C18.inert, and with its outcome label moved last C18.label', r.ok, J(r.d).slice(0, 500)); }
+    /* E15, V20: the key's and the inspector's Evidence State treatment, and Review State's record panel, in the dark scheme */
+    { const r = await KEYED.schemeRun(b, url, ['evLegend', 'evInspector']); check('E15 dark: E1 and E5 hold in the dark scheme, the theme in force dark (its --fg-1 not the light theme\'s): the key\'s six words with their meanings on their own swatches, Not yet testable\'s round dashed lavender-gray edge with nothing inside and its key row\'s 2px dashed rail; the inspector\'s section for each role, the rail on Not yet testable\'s only, and No evidence recorded in --fg-3', r.ok, J({ inForce: r.inForce, theme: r.d.evLegend && r.d.evLegend.theme, legend: r.d.evLegend && r.d.evLegend.ok, inspector: r.d.evInspector && r.d.evInspector.ok, errors: r.errors }).slice(0, 400)); }
+    { const r = await KEYED.schemeRun(b, url, ['rvInspector']); check('V20 dark: V5 holds in the dark scheme, the theme in force dark: each outcome\'s decision panel on its separate surface, its perimeter in its role\'s value, its outcome label and fields, no control, and No decision recorded in --fg-3 with no dot and no panel for a leaf with none', r.ok, J({ inForce: r.inForce, theme: r.d.rvInspector && r.d.rvInspector.theme, inspector: r.d.rvInspector && r.d.rvInspector.ok, errors: r.errors }).slice(0, 400)); }
     { const r = await KEYED.kc(b, base, 'evidence'); check('E14 the keyboard and the chooser on the step-free-access preview, by real input: Tab reaches the stage, ArrowDown and ArrowRight walk to a not-yet-testable leaf, its focus announced with its position and Not yet testable, and Enter selects it, announced "<label> selected, Not yet testable" then "<label>, Not yet testable"; a real click where marks overlap opens the chooser and a real click on an item past the first, a not-yet-testable leaf, selects it, announced the same way', r.ok, J(r.d).slice(0, 500)); }
     { const r = await KEYED.kc(b, base, 'review'); check('V19 the keyboard and the chooser on the works-plan preview, by real input: Tab reaches the stage, ArrowDown and ArrowRight walk to a Correction requested leaf, its focus announced with its position and recorded decision: Correction requested, and Enter selects it, announced "<label>, recorded decision: Correction requested" by the engine and the inspector, never selected; a real click where marks overlap opens the chooser and a real click on an item past the first selects it, announced with its recorded decision the same way', r.ok, J(r.d).slice(0, 500)); }
     { const r = await KEYED.v15(b, base); check('V15 every published expression still mounts: its five gallery previews at 1280x800 with no page error; on a compact canvas, 390x844 by touch, the works-plan preview mounts with the inspector collapsed, its slot carrying no hidden, inert or aria-hidden, and a decided leaf selected by the API opens the sheet on its record', r.ok, J(r.d).slice(0, 500)); }
@@ -3508,6 +3528,19 @@ async function run() {
         r.d.control.code === 'mounted' && r.d.col.api.expanded === true && r.d.col.key.expanded === true,
         pl.planted ? J(by).slice(0, 300) : 'the fault could not be planted: the module text changed');
       await Q.close(); }
+    /* E15's and V20's controls: faults planted for the dark scheme alone, in the page's stylesheet under prefers-color-scheme: dark; each
+       fails the dark run for its reason, and the light run of the same check, under the same plant, still passes, so only the dark run
+       catches it */
+    for (const [id, what, css, fns, why] of [
+      ['X115', 'not yet testable\'s key row rail drawn solid in the dark scheme alone fails E15 on the key row', '@media (prefers-color-scheme: dark) { .radial-legend-row--hollow { border-left-style: solid !important; } }', ['evLegend'],
+        (r) => !!r.d.evLegend.d.words && r.d.evLegend.d.words[5].rail[1] === 'solid'],
+      ['X116', 'not yet testable\'s inspector rail dropped in the dark scheme alone fails E15 on the inspector', '@media (prefers-color-scheme: dark) { .radial-insp-state-sec--hollow { border-left-style: none !important; } }', ['evInspector'],
+        (r) => !!r.d.evInspector.d['not-yet-testable'] && r.d.evInspector.d['not-yet-testable'].rail[1] === 'none'],
+      ['X117', 'the decision panel\'s perimeter made transparent in the dark scheme alone fails V20 on every outcome\'s edge', '@media (prefers-color-scheme: dark) { .radial-insp-record .review-record { border-color: transparent !important; } }', ['rvInspector'],
+        (r) => ['proposed', 'accepted'].every((o) => !!r.d.rvInspector.d[o] && r.d.rvInspector.d[o].edge === 'rgba(0, 0, 0, 0)')]]) {
+      const dk = await KEYED.schemeRun(b, url, fns, 'dark', css), lt = await KEYED.schemeRun(b, url, fns, 'light', css);
+      let because = false; try { because = !!why(dk); } catch (e) { because = false; }
+      check(`${id} ${what}; the light run under the same plant passes`, !dk.ok && dk.inForce && because && lt.ok && lt.inForce, J({ dark: dk.ok, light: lt.ok, because }).slice(0, 300)); }
     /* E16's and V21's controls: the chooser's swatch planted filled whatever its role draws, in a copy of the engine, and the wash
        swatch planted with a solid background in the page's stylesheet */
     { const Q = await open(b, url); const pl = await Q.ev(`C.plant('diagrams-radial-engine.js', ${J("var tr = treatment(n), sw = html('span', 'radial-chooser-sw' + (tr === 'fill' ? '' : ' radial-sw--' + tr));")}, ${J("var tr = treatment(n), sw = html('span', 'radial-chooser-sw');")})`);
