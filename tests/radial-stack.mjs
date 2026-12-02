@@ -3052,7 +3052,7 @@ async function run() {
     console.log('# A  Criterion Assessment');
     {
       const Pa = await open(b, url);
-      const A = async (name, fn) => { const r = await at(Pa, fn); check(name, r.ok, J(r.d).slice(0, 400)); return r; };
+      const A = async (name, fn, ...a) => { const r = await at(Pa, fn, ...a); check(name, r.ok, J(r.d).slice(0, 400)); return r; };
       await A('A1 the key: the color heading, the owner words Favorable, Caution and Adverse on swatches of their own --assessment-* tokens with no meaning line and no unassessed row, then the heading Criterion Assessment and its five declarations, each label over its value; the legend model carries the system and the declarations', 'critLegend');
       await A('A2 the default announcements carry the owner word: the start message ends with Color is Criterion Assessment and the criterion, and a focus, a selection and the inspector\'s default for an assessed leaf end with its word, an unassessed leaf\'s with none', 'critSay');
       { const r = await KEYED.a3(Pa); check('A3 the chooser, by a real click where an assessed and an unassessed leaf meet: each item\'s sub line is its parent · its owner word, its parent alone for the unassessed leaf, beside a swatch of its own token or the wash', r.ok, J(r.d).slice(0, 400)); }
@@ -3073,7 +3073,7 @@ async function run() {
     console.log('# E  Evidence State');
     {
       const Pe = await open(b, url);
-      const E = async (name, fn) => { const r = await at(Pe, fn); check(name, r.ok, J(r.d).slice(0, 400)); return r; };
+      const E = async (name, fn, ...a) => { const r = await at(Pe, fn, ...a); check(name, r.ok, J(r.d).slice(0, 400)); return r; };
       await E('E1 the key: the color heading, the six owner words, each with its meaning as evidence-state.md states it, on swatches of their own --evidence-* tokens, the five chromatic roles filled and Not yet testable a round dashed lavender-gray edge with nothing inside it, its row alone carrying a 2px dashed lavender-gray rail, no unrecorded row; then the heading Evidence State, its three declarations, each label over its value, and the owner note; the legend model carries the system, the declarations and the note', 'evLegend');
       await E('E2 the default announcements carry the owner word: the start message ends with Color is Evidence State and the claim, and a focus, a selection and the inspector\'s default for a not-yet-testable leaf end with Not yet testable, an unrecorded leaf\'s with none', 'evSay');
       { const r = await KEYED.e3(Pe); check('E3 the chooser, by a real click where a not-yet-testable leaf meets another: each item\'s sub line is its parent · its owner word, its parent alone where it has none, beside a swatch of its own token drawn as its mark draws, Not yet testable\'s hollow', r.ok, J(r.d).slice(0, 400)); }
