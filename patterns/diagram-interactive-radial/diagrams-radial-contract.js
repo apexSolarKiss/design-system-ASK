@@ -444,7 +444,12 @@
      `{word}` that word: the word alone, or, under Review State, the recorded decision. `record` is true only under Review State, whose marks are
      decisions shown whole in the inspector: there `recordOf(x)` gives a leaf's record as validated,
      frozen, `{ outcome, review, word, fields: [{ field, label, value }] }`, `review` the paint role its
-     panel carries, or null for none; every other system's gives null. */
+     panel carries, or null for none; every other system's gives null.
+
+     SHEET. `sheet` is how a mount's TOKENS refusal names the stylesheet that holds a keyed system's
+     role tokens, so the engine names no system and no file of its own: Criterion Assessment's and
+     Evidence State's by their system, Review State's by its file, review-semantics.css; Spectral
+     State's, which is never refused for its tokens, null. */
   /* no record: every system but Review State */
   function noRecord() { return null; }
   /* what an inspector's state section draws besides the role's own row: nothing, for a system that
@@ -465,6 +470,7 @@
       none: 'neutral',
       rows: Object.freeze(rows),
       tokenNames: Object.freeze(tokens),
+      sheet: null,
       roleOf: function (x) { return x.state === undefined ? 'neutral' : x.state; },
       asserts: function (role) { return !!role && role !== 'neutral'; },
       treatment: function (role) { return !!role && role !== 'neutral' ? 'fill' : 'wash'; },
@@ -493,6 +499,7 @@
       none: 'unassessed',
       rows: Object.freeze(ASSESSED.map(function (r) { return Object.freeze({ role: r, label: ASSESSMENT_WORDS[r], meaning: null }); })),
       tokenNames: Object.freeze(ASSESSED.map(function (r) { return '--assessment-' + r; })),
+      sheet: 'the Criterion Assessment stylesheet',
       roleOf: function (x) { return x.assessment === undefined ? 'unassessed' : x.assessment; },
       asserts: asserts,
       treatment: function (role) { return asserts(role) ? 'fill' : 'wash'; },
@@ -531,6 +538,7 @@
       none: 'unrecorded',
       rows: Object.freeze(rows),
       tokenNames: Object.freeze(EVIDENCE_SHOWN.map(function (r) { return '--evidence-' + r; })),
+      sheet: 'the Evidence State stylesheet',
       roleOf: roleOf,
       asserts: asserts,
       treatment: function (role) { return EVIDENCE_FILLED.indexOf(role) >= 0 ? 'fill' : role === 'not-yet-testable' ? 'hollow' : 'wash'; },
@@ -578,6 +586,7 @@
       none: 'none',
       rows: Object.freeze(rows),
       tokenNames: Object.freeze(tokens),
+      sheet: 'review-semantics.css',
       roleOf: outcomeOf,
       asserts: asserts,
       treatment: function (role) { return REVIEW_SHOWN.indexOf(role) >= 0 ? 'fill' : 'wash'; },

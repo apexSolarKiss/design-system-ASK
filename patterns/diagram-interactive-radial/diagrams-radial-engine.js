@@ -220,7 +220,7 @@
       }
       var tcs = root.getComputedStyle(host);
       SYS.tokenNames.concat(['--fg-1']).forEach(function (t) {
-        if (!tcs.getPropertyValue(t).trim()) throw MountError('TOKENS', t + ' does not resolve in the host; load colors_and_type.css and the ' + SYS.title + ' stylesheet');
+        if (!tcs.getPropertyValue(t).trim()) throw MountError('TOKENS', t + ' does not resolve in the host; load colors_and_type.css and ' + SYS.sheet);
       });
     }
     var L = R.layout.layout(model, adapter.layout);             /* throws: radial layout <CODE> */

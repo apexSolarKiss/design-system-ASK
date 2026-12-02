@@ -1024,6 +1024,14 @@ function reviewResolver(RC, P = RVFIX) {
   });
   add('M7', 'M7 Spectral State, Criterion Assessment and Evidence State record no decision: record false, recordOf() null for every node, and a node\'s word announced alone',
     m7.every((x) => x.ok), m7.map((x) => x.name + (x.ok ? '' : ': ' + x.why)).join(' · '));
+  /* M8: how a TOKENS refusal names the stylesheet that holds each keyed system's role tokens: Criterion Assessment's and Evidence State's
+     by their system, as they always were, Review State's by its file, review-semantics.css, which defines --review-*; Spectral State's,
+     never refused for its tokens, null */
+  const sheets = [['Spectral State', asm(FIX.specimen).system], ['Criterion Assessment', asm(FIX.facilities).system],
+                  ['Evidence State', asm(evidenceOf(FIX.facilities)).system], ['Review State', S]].map(([name, Y]) => [name, Y ? Y.sheet : 'no system']);
+  add('M8', 'M8 sheet names the stylesheet a TOKENS refusal asks for: "the Criterion Assessment stylesheet", "the Evidence State stylesheet", "review-semantics.css" for Review State, whose file defines its tokens, and null for Spectral State',
+    JSON.stringify(sheets) === JSON.stringify([['Spectral State', null], ['Criterion Assessment', 'the Criterion Assessment stylesheet'], ['Evidence State', 'the Evidence State stylesheet'], ['Review State', 'review-semantics.css']]) &&
+    /--review-accepted\s*:/.test(fs.readFileSync(path.join(ROOT, 'review-semantics.css'), 'utf8')), JSON.stringify(sheets));
   return out;
 }
 function reviewContract(RC, P = RVFIX) {
@@ -1410,6 +1418,7 @@ rejects('X4 a kind with a shape outside the owner set', (() => { const m = G.bas
     ['a condition of spaces or punctuation accepted', 'W5n.condition', [["      need(says(v.condition), 'REVIEW_RECORD',", "      need(true, 'REVIEW_RECORD',"]]],
     ['a record field that says something read as one that is not blank', 'W5n.object', [["function says(v) { return typeof v === 'string' && /[\\p{L}\\p{N}]/u.test(v); }",
       "function says(v) { return typeof v === 'string' && v.trim().length > 0; }"]]],
+    ['Review State\'s stylesheet named by its system', 'M8', [["sheet: 'review-semantics.css',", "sheet: 'the Review State stylesheet',"]]],
     ['Criterion Assessment given a record', 'M7', [["      stateOf: function (x) { return x && asserts(x.assessment) ? byRole[x.assessment] : null; },\n      note: null,\n      inspect: INSPECT_ROW,\n      announce: '{word}',\n      record: false,",
       "      stateOf: function (x) { return x && asserts(x.assessment) ? byRole[x.assessment] : null; },\n      note: null,\n      inspect: INSPECT_ROW,\n      announce: '{word}',\n      record: true,"]]]
   ];
