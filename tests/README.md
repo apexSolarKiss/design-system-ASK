@@ -1697,7 +1697,8 @@ facets, legend, chrome, export, theme) on the synthetic composition, in two host
 reference specimen, which the fixture loads only when a check asks for it, on the
 visitor-facilities composition under Criterion Assessment, on the step-free-access composition
 under Evidence State, and on the works-plan composition under Review State, with every module but
-the export, which it lists there only to check its refusal (V10, X85). Keys that peel layers
+the export, which it lists there only to check its refusal (V10, X85) and to check that the
+inspector's refusal is reported before the export's (V14, X86). Keys that peel layers
 arrive as trusted DevTools input; the other checks drive the modules' own controls in the page.
 Each check is an in-page function, and group X runs some of them again against a planted fault in
 a copy of a module, each of which must fail the check written for it.
@@ -1948,8 +1949,10 @@ V  Review State on the works-plan composition, on its own page: V1 the key (the 
    record panel no control by its listeners: for a leaf of each outcome, DevTools' own list
    (DOMDebugger.getEventListeners, the whole subtree) of the listeners on the inspector's record box,
    the panel and its head, and on everything in it holds no click, key, pointer, mouse or touch
-   listener, the same reading finding the inspector body's one click listener; V13 no uncaught
-   error;
+   listener, the same reading finding the inspector body's one click listener; V23 the live key
+   where the data records only two outcomes (the works plan with every leaf's record Open question
+   or Declined, then Accepted or none): its word rows on the page the five owner words in the
+   owner's order, with no none row; V13 no uncaught error;
    V19 the same keyboard and chooser walk on the works-plan preview, to a Correction requested leaf,
    each selection announced "<label>, recorded decision: <Word>" by the engine and the inspector,
    never with selected; V21 the chooser, by a real click where a leaf with none meets a decided one:
@@ -1990,7 +1993,10 @@ V  Review State on the works-plan composition, on its own page: V1 the key (the 
    mounts, the closed <details> included, and the hidden slot listed with the export is refused for
    the export, failing V14; X89 plants the works plan's adapter without the decision word in its
    search, failing V16: Accepted finds no place; X118 plants it indexing the park status beside the
-   decision word, failing V16: Proposed also finds the 21 places whose park status alone says proposed
+   decision word, failing V16: Proposed also finds the 21 places whose park status alone says proposed;
+   X125 plants the legend's mount to draw, under Review State, only the rows whose outcome some node
+   records, its model left whole, failing V23 (Open question and Declined, then Accepted alone) while
+   V1 still passes on the works plan
 X  planted faults: OR as AND, the record layer below the selection, rows without direction, an
    unbounded drawer, a panel without its claim, a locator linking anything, the root framed alone,
    a hidden selection kept, a selection refitting the opened sheet, the sheet claiming before it
