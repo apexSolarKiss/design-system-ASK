@@ -80,15 +80,18 @@
   }
   function fill(tpl, slots) { return R.labels.fill(tpl, slots); }
   /* how an element closes a slot it is or wraps to a reader, read from its markup at the mount, never
-     the host's stylesheets: it carries inert, aria-hidden="true" or hidden (not where `disclosed`, a
-     slot's own hidden that a module keeps for the reader to open), or it is a closed <dialog> or a
-     popover not showing; null where it does none of these. A closed <details> opens by its summary */
-  function closes(w, disclosed) {
+     the host's stylesheets or inline styles: it carries inert, aria-hidden="true" or hidden (not where
+     `disclosed`, a slot's own hidden that a module keeps for the reader to open), or it is a closed
+     <dialog> or a popover not showing; null where it does none of these. A closed <details> opens by
+     its summary, so it passes, unless `details` says it must stand open: a selection opens no
+     <details>, so a record shown on selection would stay folded inside one */
+  function closes(w, disclosed, details) {
     return w.hasAttribute('inert') ? 'carries inert'
       : (w.getAttribute('aria-hidden') || '').trim().toLowerCase() === 'true' ? 'carries aria-hidden="true"'
       : w.hasAttribute('hidden') && !disclosed ? 'carries hidden'
       : w.localName === 'dialog' && typeof w.showModal === 'function' && !w.open ? 'is a closed <dialog>'
-      : w.hasAttribute('popover') && typeof w.showPopover === 'function' && !w.matches(':popover-open') ? 'is a popover not showing' : null;
+      : w.hasAttribute('popover') && typeof w.showPopover === 'function' && !w.matches(':popover-open') ? 'is a popover not showing'
+      : details && w.localName === 'details' && !w.open ? 'is a closed <details>' : null;
   }
 
   /* ------------------------------------------------------------------ mount -- */
@@ -128,9 +131,9 @@
     catch (e) { contractError = e; }
     /* a decision mark is shown only with its whole record a selection away. Under Review State, with
        its data valid, the inspector, which shows the record whole, is listed and open to every reader,
-       read as the key's openness is (below): from its slot up to the nearest element that holds the
-       map too, nothing carries hidden, inert or aria-hidden="true", and nothing is a closed <dialog>
-       or a popover not showing.
+       read as the key's openness is (below), and more strictly: from its slot up to the nearest element
+       that holds the map too, nothing carries hidden, inert or aria-hidden="true", and nothing is a
+       closed <dialog>, a popover not showing or a closed <details>, which a selection does not open.
        The inspector's own pill, collapsed inside its open slot, opens on a selection, and passes; an
        element that closes the map with the inspector, the host included, shows no decision, and
        passes. The export, which would draw the marks without their object, actor and scope, is refused
@@ -143,7 +146,7 @@
       if (listed.indexOf('inspector') < 0) throw MountError('RECORD_WHOLE', an(RS.title) + ' instance shows each decision whole in its inspector: list the inspector module');
       var recordSlot = host.querySelector('[data-radial-slot="inspector"]');
       for (var rw = recordSlot; rw && rw !== host && !rw.contains(stage); rw = rw.parentElement) {
-        var unread = closes(rw, false);
+        var unread = closes(rw, false, true);
         if (unread) throw MountError('RECORD_WHOLE', an(RS.title) + ' instance shows each decision whole in its inspector: its inspector must be open to every reader, and ' +
           (rw === recordSlot ? 'its inspector slot' : 'a wrapper of its inspector slot') + ' ' + unread);
       }
@@ -208,7 +211,7 @@
        module's compact disclosure keeps the slot's own hidden attribute for the reader to open, so
        both pass. An element that closes the map with its key, the host included, leaves no color
        drawn without its key, and passes. The markup is read at the mount, never the host's
-       stylesheets */
+       stylesheets or inline styles */
     if (SYS.keyed) {
       if (listed.indexOf('legend') < 0) throw MountError('KEY_REQUIRED', an(SYS.title) + ' instance is drawn keyed only: list the legend module');
       var keySlot = host.querySelector('[data-radial-slot="legend"]');
