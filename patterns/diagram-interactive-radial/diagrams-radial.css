@@ -322,15 +322,16 @@ body.radial-page {
 .radial-insp-state-sec--hollow { border-left: 2px dashed var(--st); padding-left: 9px; }
 /* Review State: an item's whole record, Review Semantics' decision panel (review-semantics.css binds
    its role, surface-panel.css and surface-treatments.css draw its surface, perimeter and outcome
-   label), headed by the node's name and identifier. This sheet sets its layout, its padding, its rows
-   and the head above it, and its fields' type and text roles, each label in the inspector's small
-   uppercase mono in --fg-3 and each value in --fg-1; nothing else of it: never its surface, edge,
-   bloom or outcome label */
+   label), headed by the node's name and identifier. This sheet sets its layout, a column of rows 6px
+   apart held to its start, the fields stretched across it, its padding, its rows and the head above
+   it, and its fields' type and text roles, each label in the inspector's small uppercase mono in
+   --fg-3 and each value in --fg-1; nothing else of it: never its surface, edge, bloom or outcome
+   label */
 .radial-insp-record { margin: 2px 0 12px; }
 .radial-insp-record-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin-bottom: 8px; }
 .radial-insp-record-name { color: var(--fg-1); }
 .radial-insp-record-id { font-family: var(--font-mono); font-size: 10.5px; color: var(--fg-2); word-break: break-word; }
-.radial-insp-record .radial-insp-panel { padding: 10px 12px; gap: 6px; margin: 0 1px; }
+.radial-insp-record .radial-insp-panel { display: flex; flex-direction: column; align-items: flex-start; padding: 10px 12px; gap: 6px; margin: 0 1px; }
 .radial-insp-record .radial-insp-panel .radial-insp-field { margin: 0; align-self: stretch; }
 .radial-insp-field { margin: 9px 0; }
 .radial-insp-lbl { font-family: var(--font-mono); font-size: 8.5px; letter-spacing: 0.14em; text-transform: uppercase;
