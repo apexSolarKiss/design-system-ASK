@@ -194,9 +194,9 @@
        the owner words, and a role that asserts nothing (unassessed, unrecorded, none) is no option; a
        role drawn hollow (not yet testable) is its own option, with its hollow swatch, and two roles
        sharing a paint (proposed, correction requested) are two options, each with its own word. On
-       items its counts are the roles' own: each item's value must be the role the system reads for it
-       (roleOf), where that role asserts, and nothing where it does not, so an owner word never counts
-       an item the data gives another role */
+       items its counts are the roles' own: each item's values that assert must be the role the system
+       reads for it (roleOf), where that role asserts, and none where it does not, so an owner word
+       never counts an item the data gives another role */
     var strict = function (f) { return M.system.keyed && !!f.swatch; };
     var said = function (vs) { return vs.length ? vs.map(function (v) { return JSON.stringify(v); }).join(', ') : 'nothing'; };
     var facets = cfg.declared.map(function (f, fi) {
@@ -204,15 +204,17 @@
       var pop = f.family === 'items' ? items.map(function (n) { return M.byId.get(n.id); }) : M.relations;
       var of = new Map(), tally = new Map(), present = 0;
       pop.forEach(function (x) {
-        var vs = values(f.value(x));
-        if (strict(f)) vs = vs.filter(function (v) {
+        var raw = values(f.value(x)), vs = raw;
+        if (strict(f)) vs = raw.filter(function (v) {
           if (M.system.roles.indexOf(v) < 0) throw FacetsError('facets.declared[' + fi + ']: ' + JSON.stringify(String(v)) + ' is not ' + an(M.system.title) + ' role');
           return M.system.asserts(v);
         });
+        /* the item's values that assert, read apart from the filter above, which decides the options, and
+           compared with the role the system reads for the item */
         if (strict(f) && f.family === 'items') {
-          var role = M.system.roleOf(x), want = M.system.asserts(role) ? [role] : [];
-          if (vs.length !== want.length || vs.some(function (v, k) { return v !== want[k]; }))
-            throw FacetsError('facets.declared[' + fi + ']: item ' + JSON.stringify(x.id) + ' takes ' + said(vs) + ' here, not its role, ' +
+          var took = raw.filter(function (v) { return M.system.asserts(v); }), role = M.system.roleOf(x), want = M.system.asserts(role) ? [role] : [];
+          if (took.length !== want.length || took.some(function (v, k) { return v !== want[k]; }))
+            throw FacetsError('facets.declared[' + fi + ']: item ' + JSON.stringify(x.id) + ' takes ' + said(took) + ' here, not its role, ' +
               JSON.stringify(role) + ': a swatch facet under ' + M.system.title + ' must count each item by its role');
         }
         of.set(f.family === 'items' ? x.id : x.key, vs);
