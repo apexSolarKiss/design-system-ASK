@@ -127,7 +127,7 @@ semantic semanticspectral semanticcriterion topcriterion nodecriterion recordcri
 criterion assessment favorable caution adverse unassessed direction scope basis assignment
 cannot does exports refused resolve stylesheet words colors css
 inert popover open wrapper
-hollow
+hollow floor
 semanticevidence topevidence nodeevidence recordevidence evidence supported partially weakened contradicted unresolved
 testable yet unrecorded recorded gray dashed filled
 available supports bounded part qualified extent material undermines without sufficient sufficiently grounds reject current
