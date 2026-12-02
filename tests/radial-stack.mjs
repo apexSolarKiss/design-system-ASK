@@ -75,8 +75,9 @@
         review facet; the inspector's decision panel (headed by the node, the separate surface with its perimeter, its outcome label,
         its object, actor, scope and any condition, and no control), No decision recorded for a leaf with none; selection that changes
         no record; C18 on the panel on the published shell; the keyed mount refused without the legend or a resolving role token; a
-        whole record (the export module refused before any check of its own, whatever its section, and an unlisted inspector
-        refused); the strict swatch facet and the muted-only tone
+        whole record (the export module refused before any check of its own, whatever its section, and an unlisted inspector, or one
+        not open to every reader, refused); the strict swatch facet and the muted-only tone; every published expression's preview
+        still mounting
      X  controls: a planted fault in a copy of a module fails the check written for it, or, for a
         public expression, in a copy loaded into that page and remounted */
 import { spawn } from 'node:child_process';
@@ -1526,6 +1527,40 @@ window.C = (function () {
                  [noInspector, both].every((r) => r.code === 'RECORD_WHOLE' && r.msg === insp && r.same) &&
                  R.modules.export === keep && ok.code === 'mounted' && ok.exported === null && controls === 0 && service === null && J(ignored) === '[]',
              d: { exportAll, exportOnly, noSection, noScript, malformed, noInspector, both, ok, controls, service: service === null ? null : 'offered', ignored } }; };
+  /* the inspector open to every reader, read from the markup as the key is: its slot, or a wrapper of it below the element that holds
+     the stage, carrying hidden, inert or aria-hidden="true", or a wrapper that is a closed <dialog> or a popover not showing, is refused
+     RECORD_WHOLE naming the inspector, the host left as it was, and before the export where that is listed too. The same mount with
+     the slot open mounts (the control). Collapsed by the reader's own toggle, the panel keeps its slot open, none of those attributes
+     on it, and a selection by the API and a keyboard Enter on the stage each open it on the record */
+  C.rvInspectorOpen = async () => { const slot = () => q('#D [data-radial-slot="inspector"]'), out = {};
+    const words = (where, how) => 'radial mount RECORD_WHOLE: a Review State instance shows each decision whole in its inspector: its inspector must be open to every reader, and ' + where + ' ' + how;
+    const own = (k, attr, val, o) => { const s = slot(); s.setAttribute(attr, val); try { out[k] = rvRefused(o || {}); } finally { s.removeAttribute(attr); } };
+    const wrap = (k, make, o) => { const s = slot(), w = make(); s.parentNode.insertBefore(w, s); w.appendChild(s);
+      try { out[k] = rvRefused(o || {}); } finally { w.parentNode.insertBefore(s, w); w.remove(); } };
+    const div = (attr, val) => () => { const w = document.createElement('div'); w.setAttribute(attr, val); return w; };
+    own('hidden', 'hidden', ''); own('inert', 'inert', ''); own('ariaHidden', 'aria-hidden', 'true');
+    wrap('hiddenWrap', div('hidden', '')); wrap('inertWrap', div('inert', '')); wrap('ariaHiddenWrap', div('aria-hidden', 'true'));
+    wrap('dialog', () => document.createElement('dialog')); wrap('popover', div('popover', ''));
+    own('withExport', 'hidden', '', { modules: FX.ALL });
+    out.control = rvRefused({});
+    const want = { hidden: words('its inspector slot', 'carries hidden'), inert: words('its inspector slot', 'carries inert'),
+      ariaHidden: words('its inspector slot', 'carries aria-hidden="true"'), hiddenWrap: words('a wrapper of its inspector slot', 'carries hidden'),
+      inertWrap: words('a wrapper of its inspector slot', 'carries inert'), ariaHiddenWrap: words('a wrapper of its inspector slot', 'carries aria-hidden="true"'),
+      dialog: words('a wrapper of its inspector slot', 'is a closed <dialog>'), popover: words('a wrapper of its inspector slot', 'is a popover not showing'),
+      withExport: words('its inspector slot', 'carries hidden') };
+    const refused = Object.keys(want).filter((k) => !(out[k] && out[k].code === 'RECORD_WHOLE' && out[k].msg === want[k] && out[k].same));
+    /* collapsed by the reader: still open to a selection */
+    const m = rvFresh(); await frames(); const toggle = () => q('#D .radial-insp-toggle'), shut = () => ['hidden', 'inert', 'aria-hidden'].filter((a) => slot().hasAttribute(a));
+    const a = rvLeaf(m, 'accepted'), d = rvLeaf(m, 'declined'), col = {};
+    toggle().click(); await frames(); col.collapsed = { expanded: st().inspector.expanded, shut: shut() };
+    m.select(a.id); await frames(); col.api = { expanded: st().inspector.expanded, label: (rvPanel() || {}).label || null };
+    toggle().click(); await frames(); col.again = st().inspector.expanded;
+    m.focus(d.id); q('#D [data-radial-slot="stage"]').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); await frames();
+    col.key = { expanded: st().inspector.expanded, locked: st().selection.locked === d.id, label: (rvPanel() || {}).label || null };
+    return { ok: refused.length === 0 && out.control.code === 'mounted' &&
+                 col.collapsed.expanded === false && col.collapsed.shut.length === 0 && col.api.expanded === true && col.api.label === 'Accepted' &&
+                 col.again === false && col.key.expanded === true && col.key.locked && col.key.label === 'Declined',
+             d: { refused: refused.map((k) => [k, out[k]]), control: out.control, col } }; };
   /* the swatch facet takes the owner words: an adapter's label, or a value no role names, is refused */
   C.rvFacetErrors = async () => { const a = FX.adapterFor('review'); a.facets.declared[0].label = (v) => v;
     const b = FX.adapterFor('review'), f = b.facets.declared[0], v = f.value; f.value = (x) => x.review && x.review.outcome === 'accepted' ? 'approved' : v(x);
@@ -2436,6 +2471,34 @@ Object.assign(KEYED, {
     const failsFor = (x, f) => !!x && x.status === 'fail' && x.findings.indexOf(f) >= 0;
     return { ok: ['proposed', 'correction-requested', 'open', 'accepted', 'declined'].every((o) => clean(r[o])) && failsFor(r.noActor, 'C18.fields') &&
                  failsFor(r.control, 'C18.inert') && failsFor(r.labelLast, 'C18.label') && errors.length === 0, d: { r, errors } };
+  },
+  /* V15: every published expression still mounts, as its gallery preview serves it in this repository (the pattern folder's examples
+     read a consumer's vendored foundation mirror, which the repository does not carry, and each view host frames its preview), at
+     1280x800 with no page error; and the works-plan preview on a compact canvas, 390x844 by touch, where the inspector starts
+     collapsed: the mount holds, the slot carries no hidden, inert or aria-hidden, and a decided leaf selected by the API opens the
+     sheet on its record */
+  async v15(b, base) {
+    const pages = ['', '.neutral', '.facilities', '.access', '.review'].map((n) => '/patterns/_preview/diagram-interactive-radial' + n + '.html');
+    const wide = [], compact = [];
+    for (const p of pages) {
+      const P = await open(b, base + p, { width: 1280, height: 800 });
+      const m = await P.ev(`!!window.RADIAL_MAP && typeof RADIAL_MAP.state === 'function' && !!RADIAL_MAP.state().inspector`);
+      wide.push([p, m, P.errors.length]); await P.close();
+    }
+    for (const p of pages.filter((x) => x.indexOf('.review.html') >= 0)) {
+      const P = await open(b, base + p, { width: 390, height: 844, touch: true });
+      const r = await P.ev(`(async () => { const M = window.RADIAL_MAP, frames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        if (!M) return { mounted: false };
+        const slot = document.querySelector('[data-radial-slot="inspector"]'), s0 = M.state().inspector;
+        const shut = ['hidden', 'inert', 'aria-hidden'].filter((a) => slot.hasAttribute(a));
+        const n = M.layout.nodes.find((x) => x.kind === 'leaf' && x.state === 'open'); M.select(n.id); await frames();
+        const s1 = M.state().inspector, panel = slot.querySelector('.review-record');
+        return { mounted: true, start: [s0.arrangement, s0.expanded], shut, after: [s1.arrangement, s1.expanded], panel: !!panel && !panel.closest('[hidden]') }; })()`);
+      compact.push([p, r, P.errors.length]); await P.close();
+    }
+    return { ok: wide.length === 5 && wide.every(([, m, e]) => m === true && e === 0) && compact.length === 1 &&
+                 compact.every(([, r, e]) => r.mounted && J(r.start) === J(['compact', false]) && r.shut.length === 0 && J(r.after) === J(['compact', true]) && r.panel && e === 0),
+             d: { wide: wide.filter(([, m, e]) => !(m === true && e === 0)), compact } };
   }
 });
 
@@ -2614,12 +2677,14 @@ async function run() {
       await V('V8 KEY_REQUIRED: without the legend module, beside every other module or the inspector alone, the mount is refused in the system\'s words (a Review State instance) and leaves the host as it was', 'rvKeyRequired');
       await V('V9 TOKENS: where a host style sets --review-accepted to an empty value, the mount is refused naming that token and leaves the host as it was; without the style the same mount succeeds', 'rvTokens');
       await V('V10 a whole record: the export module listed, beside every module or alone, is refused RECORD_WHOLE before any check of its own, whatever its section: a page or a diagram profile, none (the published adapter), with its module loaded or not, or a malformed profile; the inspector unlisted is refused RECORD_WHOLE, and that refusal is the one reported where the export is listed too; each in the system\'s words and leaving the host as it was; the instance as published mounts with no export control, no export service and no ignored section', 'rvWhole');
+      await V('V14 the inspector open to every reader: its slot, or a wrapper of it, carrying hidden, inert or aria-hidden="true", a closed <dialog> wrapper and a popover wrapper not showing are each refused RECORD_WHOLE naming the inspector, before the export where that is listed too, the host left as it was; open, the same mount succeeds; collapsed by the reader\'s toggle, its slot carries none of those, and a selection by the API and a keyboard Enter each open it on the record', 'rvInspectorOpen');
       await V('V11 the swatch facet takes the owner words: an adapter\'s label on it, or a value that is no Review State role, is HOOK_MISSING in the system\'s words, the host left as it was', 'rvFacetErrors');
       await V('V12 under Review State a structured field\'s tone is muted only: a role tone is SECTION in the system\'s words, and muted draws with var(--fg-3)', 'rvTone');
       check('V13 no uncaught error on the Review State page', Pv.errors.length === 0, J(Pv.errors.slice(0, 3)));
       await Pv.close();
     }
     { const r = await KEYED.v7(b, base); check('V7 C18 on the inspector\'s decision panel, on the works-plan shell as published: with a leaf of each outcome selected, tools/role-conformance.js over the inspector passes, one decision record governed and no finding; planted on the page, the panel without its actor fails C18.fields, with a button in it C18.inert, and with its outcome label moved last C18.label', r.ok, J(r.d).slice(0, 500)); }
+    { const r = await KEYED.v15(b, base); check('V15 every published expression still mounts: its five gallery previews at 1280x800 with no page error; on a compact canvas, 390x844 by touch, the works-plan preview mounts with the inspector collapsed, its slot carrying no hidden, inert or aria-hidden, and a decided leaf selected by the API opens the sheet on its record', r.ok, J(r.d).slice(0, 500)); }
 
     /* compact */
     P = await open(b, url, { width: 390, height: 844, touch: true });
@@ -3058,6 +3123,20 @@ async function run() {
       check('X85 the export refusal, layered and first: the engine planted without its refusal fails V10 for its intended reason: a valid export section is still refused at the export module, in the same words, but the published adapter with no export section, the export module not loaded and a malformed profile are refused by the export\'s own checks (HOOK_MISSING, MODULE_MISSING, HOOK_MISSING), and the inspector\'s refusals hold; the module planted without its own too, the export mounts, a page plate of the decision marks is drawn without their records, and V10 fails',
         pe.planted && !one.ok && layered && own && px.planted && !two.ok && two.d.exportAll.code === 'mounted' && two.d.exportAll.exported === 'export service offered' && !!plate && plate.ok && plate.hasPanel === false,
         J({ one: one.ok, layered, own, codes: ['noSection', 'noScript', 'malformed', 'both'].map((k) => o[k] && o[k].code), two: two.d && two.d.exportAll, plate }).slice(0, 400));
+      await Q.close(); }
+    /* the inspector's openness planted out of a copy of the engine: every closed slot and wrapper mounts, and the one listed with the
+       export is refused for the export instead, which fails V14 for its intended reason; the open control and the collapsed panel's
+       reopening still hold */
+    { const Q = await open(b, url);
+      const pl = await Q.ev(`C.plant('diagrams-radial-engine.js', '      for (var rw = recordSlot; rw && rw !== host && !rw.contains(stage); rw = rw.parentElement) {', '      for (var rw = null; rw; ) {')`);
+      let r = { ok: true, d: 'not run' }; if (pl.planted) { try { r = await at(Q, 'rvInspectorOpen'); } catch (e) { r = { ok: true, d: 'threw: ' + String(e).slice(0, 120) }; } }
+      const by = pl.planted && r.d && r.d.refused ? Object.fromEntries(r.d.refused.map(([k, x]) => [k, x && x.code])) : {};
+      const closed = ['hidden', 'inert', 'ariaHidden', 'hiddenWrap', 'inertWrap', 'ariaHiddenWrap', 'dialog', 'popover'];
+      check('X86 the inspector\'s openness planted out of a copy of the engine fails V14 for its intended reason: each closed slot or wrapper mounts, and the hidden slot listed with the export is refused for the export instead; the open control mounts and the collapsed panel still opens on a selection',
+        pl.planted && !r.ok && r.d.refused.length === 9 && closed.every((k) => by[k] === 'mounted') && by.withExport === 'RECORD_WHOLE' &&
+        /^radial mount RECORD_WHOLE: a Review State instance exports no image: /.test(r.d.refused.find(([k]) => k === 'withExport')[1].msg) &&
+        r.d.control.code === 'mounted' && r.d.col.api.expanded === true && r.d.col.key.expanded === true,
+        pl.planted ? J(by).slice(0, 300) : 'the fault could not be planted: the module text changed');
       await Q.close(); }
     /* the controls run on the public expressions: the sheet planted to stay open over the drawer, and the
        select handler planted without the deferred check */

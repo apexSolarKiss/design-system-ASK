@@ -31,9 +31,9 @@
    strength, with nothing dimmed. A chooser's preview overrides it while the chooser is open.
 
    A WHOLE RECORD. Under Review State a mark is a recorded decision, shown whole only in the
-   inspector: the mount requires the inspector, refuses the export before any check of the export's
-   own, and selection reads a record without changing it, announced as the decision it records,
-   never as an act. */
+   inspector: the mount requires the inspector, open to every reader, refuses the export before any
+   check of the export's own, and selection reads a record without changing it, announced as the
+   decision it records, never as an act. */
 (function (root) {
   'use strict';
 
@@ -79,6 +79,17 @@
     return e;
   }
   function fill(tpl, slots) { return R.labels.fill(tpl, slots); }
+  /* how an element closes a slot it is or wraps to a reader, read from its markup at the mount, never
+     the host's stylesheets: it carries inert, aria-hidden="true" or hidden (not where `disclosed`, a
+     slot's own hidden that a module keeps for the reader to open), or it is a closed <dialog> or a
+     popover not showing; null where it does none of these. A closed <details> opens by its summary */
+  function closes(w, disclosed) {
+    return w.hasAttribute('inert') ? 'carries inert'
+      : (w.getAttribute('aria-hidden') || '').trim().toLowerCase() === 'true' ? 'carries aria-hidden="true"'
+      : w.hasAttribute('hidden') && !disclosed ? 'carries hidden'
+      : w.localName === 'dialog' && typeof w.showModal === 'function' && !w.open ? 'is a closed <dialog>'
+      : w.hasAttribute('popover') && typeof w.showPopover === 'function' && !w.matches(':popover-open') ? 'is a popover not showing' : null;
+  }
 
   /* ------------------------------------------------------------------ mount -- */
   function mount(opts) {
@@ -113,13 +124,24 @@
     var model = R.contract.assemble(opts.data);                 /* throws: radial contract <CODE> */
     var SYS = model.system;                                     /* the declared system: every role's paint and word */
     /* a decision mark is shown only with its whole record a selection away. Under Review State the
-       inspector, which shows the record whole, is listed. The export, which would draw the marks
-       without their object, actor and scope, is refused here, before any check of its own, so
-       neither a missing module nor any export section, absent, malformed or valid, changes the
-       reason. Where both apply, the inspector is reported first: without it no decision may be shown
-       at all, and the export would only add a picture of them */
+       inspector, which shows the record whole, is listed and open to every reader, read as the key's
+       openness is (below): from its slot up to the nearest element that holds the map too, nothing
+       carries hidden, inert or aria-hidden="true", and nothing is a closed <dialog> or a popover not
+       showing. The inspector's own pill, collapsed inside its open slot, opens on a selection, and
+       passes; an element that closes the map with the inspector, the host included, shows no
+       decision, and passes. The export, which would draw the marks without their object, actor and
+       scope, is refused here, before any check of its own, so neither a missing module nor any export
+       section, absent, malformed or valid, changes the reason. Where more than one applies, the
+       inspector is reported first: without it no decision may be shown at all, and the export would
+       only add a picture of them */
     if (SYS.record) {
       if (listed.indexOf('inspector') < 0) throw MountError('RECORD_WHOLE', an(SYS.title) + ' instance shows each decision whole in its inspector: list the inspector module');
+      var recordSlot = host.querySelector('[data-radial-slot="inspector"]');
+      for (var rw = recordSlot; rw && rw !== host && !rw.contains(stage); rw = rw.parentElement) {
+        var unread = closes(rw, false);
+        if (unread) throw MountError('RECORD_WHOLE', an(SYS.title) + ' instance shows each decision whole in its inspector: its inspector must be open to every reader, and ' +
+          (rw === recordSlot ? 'its inspector slot' : 'a wrapper of its inspector slot') + ' ' + unread);
+      }
       if (listed.indexOf('export') >= 0) throw MountError('RECORD_WHOLE', an(SYS.title) + ' instance exports no image: a decision mark without its object, actor and scope would show a decision that is not a whole record; leave the export module unlisted');
     }
     listed.forEach(function (m) {
@@ -184,11 +206,7 @@
       var keySlot = host.querySelector('[data-radial-slot="legend"]');
       var disclosed = listed.indexOf('chrome') >= 0 && adapter.chrome.panels.some(function (x) { return x.slot === 'legend'; });
       for (var w = keySlot; w && w !== host && !w.contains(stage); w = w.parentElement) {
-        var shut = w.hasAttribute('inert') ? 'carries inert'
-          : (w.getAttribute('aria-hidden') || '').trim().toLowerCase() === 'true' ? 'carries aria-hidden="true"'
-          : w.hasAttribute('hidden') && !(w === keySlot && disclosed) ? 'carries hidden'
-          : w.localName === 'dialog' && typeof w.showModal === 'function' && !w.open ? 'is a closed <dialog>'
-          : w.hasAttribute('popover') && typeof w.showPopover === 'function' && !w.matches(':popover-open') ? 'is a popover not showing' : null;
+        var shut = closes(w, w === keySlot && disclosed);
         if (shut) throw MountError('KEY_REQUIRED', an(SYS.title) + ' instance is drawn keyed only: its legend must be open to every reader, and ' +
           (w === keySlot ? 'its legend slot' : 'a wrapper of its legend slot') + ' ' + shut);
       }

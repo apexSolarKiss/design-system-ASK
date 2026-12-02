@@ -1844,8 +1844,15 @@ V  Review State on the works-plan composition, on its own page: V1 the key (the 
    diagram profile, none, as the published adapter declares, with the export module loaded or not,
    or a malformed profile), and the inspector unlisted refused RECORD_WHOLE, the refusal reported
    where the export is listed too, the host untouched, and the instance as published with no export
-   control, service or ignored section; V11 the strict swatch facet and V12 the muted-only tone; V13
-   no uncaught error. X79 plants an
+   control, service or ignored section; V14 the inspector open to every reader: its slot, or a
+   wrapper of it, carrying hidden, inert or aria-hidden="true", a closed <dialog> wrapper and a
+   popover wrapper not showing each refused RECORD_WHOLE naming the inspector, before the export
+   where that is listed too, the host untouched; the open slot mounting; and a panel the reader
+   collapsed keeping its slot open and opening on the record at a selection by the API and at a
+   keyboard Enter; V11 the strict swatch facet and V12 the muted-only tone; V13 no uncaught error;
+   V15 the five gallery previews mounting at 1280x800 with no page error, and the works-plan preview
+   at 390x844 by touch mounting with its inspector collapsed, its slot open, and opening on its
+   record at a selection. X79 plants an
    inspector that writes the record as it draws it, failing V6; X80 one that drops the actor and X81
    one with a button in the panel, failing V5; X82 an engine that announces a selection as an act,
    failing V2; X83 and X84 Correction requested worded as Proposed, failing V1 and V4; X85 plants the
@@ -1853,7 +1860,9 @@ V  Review State on the works-plan composition, on its own page: V1 the key (the 
    the export module itself, in the same words, while the published adapter with no export section,
    the export module not loaded and a malformed profile reach the export's own checks (HOOK_MISSING,
    MODULE_MISSING, HOOK_MISSING), failing V10; then the module without its own, under which the
-   export mounts and draws a plate of the decision marks with no record in it, failing V10
+   export mounts and draws a plate of the decision marks with no record in it, failing V10; X86
+   plants the engine without the inspector's openness, under which every closed slot and wrapper
+   mounts and the hidden slot listed with the export is refused for the export, failing V14
 X  planted faults: OR as AND, the record layer below the selection, rows without direction, an
    unbounded drawer, a panel without its claim, a locator linking anything, the root framed alone,
    a hidden selection kept, a selection refitting the opened sheet, the sheet claiming before it
