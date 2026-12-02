@@ -2165,7 +2165,22 @@ V  the step-free-access composition, Evidence State: every mark in a chromatic r
    the same floor (V7); on screen, each not-yet-testable leaf one of the two directed relations drawn
    always runs into (VM-SE-194 > VM-OV-065, VM-SE-201 > VM-KQ-002) zoomed in and focused into the room
    the chrome leaves, its pixels inside the mark, 1.2 units or more from its outline, the same in a
-   screenshot with the relations shown as in one with them hidden, so no head reads it as filled (V8)
+   screenshot with the relations shown as in one with them hidden, so no head reads it as filled (V8);
+   on screen at the Fit the page loads with, in device pixels, at 1440x900 and 1x (V9) and at 390x844
+   and 2x (V10), the relations and names hidden so the marks are read alone, three screenshots (as
+   drawn; the hollow edge drawn solid, the reference; every leaf's mark hidden, the ground), read on
+   every not-yet-testable and unrecorded circle whose ground is even and whose center the mark takes:
+   the not-yet-testable outline, pixel by pixel round the circle against the solid reference, broken
+   into off and on runs (two or more each at 1x, one or more at 2x) and holding between 0.45 and 0.8
+   (0.85 at 2x) of the solid edge's paint, and its inside, every device pixel half a pixel or more
+   inside the line's inner edge, within 6 levels of the ground; every unrecorded circle's inside at
+   least 10 levels from it, the wash this reading tells apart. What those pixels carry is bounded by
+   the marks' size there, which the checks report: at 1x a circle is 2.11 CSS px in radius with the
+   floored 1px line, 13.3px of outline, four periods of the 2px dash and 1.33px gap, of which the pixel
+   grid resolves two or three gaps per mark (a 0.62 to 0.65 share of the solid edge's paint); at 2x it
+   is 1.01 CSS px (2.03 device px) in radius with a 2 device px line, under two periods, resolving one
+   or two gaps (a 0.67 to 0.72 share), and its open inside is about one device pixel, which some marks
+   do not hold whole, so the inside is read where it does (at least three marks)
 W  the works-plan composition, Review State: every leaf with a recorded decision at 100% of its
    --review- token, Correction requested of --review-proposed, by reference and against an independent
    value map, its chip a hole, the node holding no words; every leaf with none, container and the root
@@ -2188,7 +2203,10 @@ N  controls: with surface-treatments.css off, S's paint check fails (N1); with s
    alone (N15); an export copy whose style probe does not hold the floor at 1 fails V6: the plate
    taken at the minimum zoom differs from the one at the Fit, its hollow rule the reader's floored
    edge (N16); and an engine copy whose arrow clearance holds filled marks only fails V8: inside each
-   of the two leaves the pixels differ with the relations shown, where the head now ends (N17)
+   of the two leaves the pixels differ with the relations shown, where the head now ends (N17); not yet
+   testable's edge planted solid fails V9 (N18) and V10 (N19) on every read circle's outline, no off run
+   and the solid edge's whole paint, and planted as the wash fails them on the inside, tinted, the outline
+   still broken
 ```
 
 Each fix this guard was written for was reverted alone, in its own copy, and the suite run against it: the

@@ -50,7 +50,10 @@
    a 1px line on screen; a selected frame clear of it at each zoom and the relations drawn the same at each, a directed
    relation into a hollow leaf cut short of it as into a filled one, so on screen the leaf's inside reads the same with
    the relations shown as hidden; the page plate the same bytes at any zoom, its hollow marks dashed and open to the
-   plate's ground in its pixels.
+   plate's ground in its pixels. On screen at the Fit a page loads with, in device pixels, at 1x on a desktop and at 2x
+   on a phone, where a leaf's circle is about 2 CSS px and 1 CSS px in radius: its outline, read against the same edge
+   drawn solid, broken into dashes and holding about 0.6 of the solid edge's paint, and its inside the ground, where an
+   unrecorded circle's inside reads the wash.
    Review State, on the works-plan composition: a leaf with a recorded decision is filled at 100% of its outcome's
    var(--review-<role>), Correction requested of var(--review-proposed), by that reference, a wordless shape; a leaf with
    none, a container and the root keep the 15% wash of var(--fg-1); the inspector's decision panel for a decision of
@@ -67,7 +70,8 @@
    the Fit and the minimum zoom; they plant not yet testable washed and solid-stroked in the plate and require its pixel
    check to fail for each reason, an export copy whose probe takes the reader's zoom and require the plate to vary
    with it, and an engine copy whose arrow clearance holds filled marks only and require the on-screen inside check to
-   fail; on the works-plan composition they plant accepted as an alias of earned, a word in a decision node, and
+   fail; they plant not yet testable solid-stroked and washed on screen at the Fit and require its device-pixel
+   reading to fail on the outline and on the inside; on the works-plan composition they plant accepted as an alias of earned, a word in a decision node, and
    review-semantics.css off, and require the paint check to fail for each reason. */
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -128,7 +132,7 @@ async function page(b, url, scheme, size = { width: 1440, height: 900, mobile: f
   });
   const call = (method, params = {}) => new Promise((res, rej) => { const i = ++id; pending.set(i, { res, rej }); ws.send(JSON.stringify({ id: i, method, params })); });
   await call('Page.enable'); await call('Runtime.enable');
-  await call('Emulation.setDeviceMetricsOverride', { width: size.width, height: size.height, deviceScaleFactor: 1, mobile: size.mobile });
+  await call('Emulation.setDeviceMetricsOverride', { width: size.width, height: size.height, deviceScaleFactor: size.dpr || 1, mobile: size.mobile });
   await call('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }, { name: 'prefers-reduced-motion', value: 'reduce' }] });
   await call('Page.navigate', { url });
   await Promise.race([onLoad, new Promise((r) => setTimeout(r, 15000))]);
@@ -589,6 +593,67 @@ const REMOUNT_ACCESS = `(function(){var S=window.RADIAL_ACCESS,N=window.RADIAL_N
   window.RADIAL_MAP=window.DIAGRAM_RADIAL.mount({host:document.querySelector('[data-radial]'),data:S.data,adapter:N.adapterFor(S.data,S.adapter),modules:N.modules});
   return new Promise(function(r){setTimeout(r,600);});})()`;
 
+/* not yet testable's mark at the default Fit, on screen, in its device pixels. The marks there are small: a leaf's circle is drawn at a
+   radius of about 2 CSS px with the floored 1px line, at 1x on a desktop, and of about 1 CSS px, 2 device px, at 2x on a phone; so this
+   reads what those pixels can carry. Three screenshots at the device's own pixels, with the relations and the names hidden so the marks
+   are read alone (V8 reads a relation's head at a hollow mark): A as drawn; S, the reference, the hollow edge drawn solid by a test style;
+   G, the ground, every leaf's mark hidden. For each not-yet-testable circle (no ring) and each unrecorded one whose ground is even (no
+   other drawing under it: its channels within 24 levels across its box) and whose center the mark itself takes: on its outline, every
+   device pixel the solid reference covers by half or more, in order round the circle, read as on (A's share of it toward lavender-gray
+   0.7 of the reference's or more) or off (0.3 or less), the runs of each counted; the share of the reference's paint the outline holds;
+   and inside it, every device pixel whose center is half a device pixel or more inside the line's inner edge, its largest channel
+   difference from the ground */
+const HOLLOW_QUIET = '.radial-edge, .radial-arrow, .radial-lbl { visibility: hidden !important; }';
+const HOLLOW_REF = '.radial-node .radial-mark.radial-mark--hollow:not(.surface-fill) { stroke-dasharray: none !important; }';
+const LEAVES_OFF = 'g.radial-node--leaf .radial-mark, g.radial-node--leaf .radial-chip { visibility: hidden !important; }';
+const FIT_PIXELS = (A, S, G) => `(async function(){var M=window.RADIAL_MAP,dpr=devicePixelRatio;
+  async function px(b64){var bmp=await createImageBitmap(await (await fetch('data:image/png;base64,'+b64)).blob()),cv=document.createElement('canvas');cv.width=bmp.width;cv.height=bmp.height;
+    var c=cv.getContext('2d');c.drawImage(bmp,0,0);var o={w:cv.width,h:cv.height,d:c.getImageData(0,0,cv.width,cv.height).data};cv.width=0;cv.height=0;return o;}
+  var IA=await px(${JSON.stringify(A)}),IS=await px(${JSON.stringify(S)}),IG=await px(${JSON.stringify(G)});
+  function rgb(v){var s=document.createElement('span');document.body.appendChild(s);s.style.color=v;var c=getComputedStyle(s).color;s.remove();return c.match(/[\\d.]+/g).slice(0,3).map(Number);}
+  var L=rgb('var(--evidence-not-yet-testable)'),stage=document.querySelector('[data-radial-slot="stage"]');
+  function dev(I,X,Y){var i=(Y*I.w+X)*4;return [I.d[i],I.d[i+1],I.d[i+2]];}
+  function share(I,X,Y){var p=dev(I,X,Y),g=dev(IG,X,Y),n=0,d=0;for(var c=0;c<3;c++){n+=(p[c]-g[c])*(L[c]-g[c]);d+=(L[c]-g[c])*(L[c]-g[c]);}return d?n/d:0;}
+  function off(X,Y){var p=dev(IA,X,Y),q=dev(IG,X,Y);return Math.max(Math.abs(p[0]-q[0]),Math.abs(p[1]-q[1]),Math.abs(p[2]-q[2]));}
+  var out={dpr:dpr,k:M.view().k,atFit:M.view().atFit,size:[IA.w,IA.h],marks:[]};
+  M.layout.nodes.forEach(function(n,i){if(n.kind!=='leaf'||(n.state!=='not-yet-testable'&&n.state!=='unrecorded'))return;var g=document.getElementById(M.id+'-n'+i),m=g.querySelector('.radial-mark');
+    if(m.localName!=='circle'||g.querySelector('.radial-chip'))return;
+    var ctm=m.getScreenCTM(),cx=ctm.e+ctm.a*(+m.getAttribute('cx')||0),cy=ctm.f+ctm.d*(+m.getAttribute('cy')||0),r=+m.getAttribute('r')*ctm.a,sw=parseFloat(getComputedStyle(m).strokeWidth)*ctm.a;
+    var R=r*dpr,SW=sw*dpr,CX=cx*dpr,CY=cy*dpr,ri=R-SW/2,ro=R+SW/2,lo=[255,255,255],hi=[0,0,0],X,Y,c;
+    if(CX-ro-4<0||CY-ro-4<0||CX+ro+4>=IA.w||CY+ro+4>=IA.h)return;
+    for(Y=Math.floor(CY-ro-3);Y<=Math.ceil(CY+ro+3);Y++)for(X=Math.floor(CX-ro-3);X<=Math.ceil(CX+ro+3);X++){var q=dev(IG,X,Y);for(c=0;c<3;c++){lo[c]=Math.min(lo[c],q[c]);hi[c]=Math.max(hi[c],q[c]);}}
+    var e=document.elementFromPoint(cx,cy),clean=Math.max(hi[0]-lo[0],hi[1]-lo[1],hi[2]-lo[2])<=24&&!!e&&e===m&&stage.contains(e);
+    var ring=[],inside=[];
+    for(Y=Math.floor(CY-ro-2);Y<=Math.ceil(CY+ro+2);Y++)for(X=Math.floor(CX-ro-2);X<=Math.ceil(CX+ro+2);X++){var dx=X+0.5-CX,dy=Y+0.5-CY,dd=Math.hypot(dx,dy);
+      if(dd<=ri-0.5)inside.push(off(X,Y));var sr=share(IS,X,Y);if(sr>=0.5)ring.push([Math.atan2(dy,dx),share(IA,X,Y)/sr,sr,share(IA,X,Y)]);}
+    ring.sort(function(a,b){return a[0]-b[0];});
+    var gaps=0,dashes=0,st=null,first=null;ring.forEach(function(x){var k=x[1]>=0.7?'on':x[1]<=0.3?'off':null;if(!k)return;if(first===null)first=k;if(k!==st){if(k==='off')gaps++;else dashes++;st=k;}});
+    if(ring.length&&st===first&&gaps+dashes>1){if(st==='off')gaps--;else dashes--;}
+    var a=0,b=0;ring.forEach(function(x){a+=x[3];b+=x[2];});
+    out.marks.push({id:n.id,state:n.state,clean:clean,r:+r.toFixed(2),line:+sw.toFixed(2),ring:ring.length,gaps:gaps,dashes:dashes,frac:b?+(a/b).toFixed(2):null,
+      inside:inside.length,insideMax:inside.length?Math.max.apply(null,inside):null,insideMin:inside.length?Math.min.apply(null,inside):null});});
+  return out;})()`;
+/* the three screenshots of a page at the Fit it loaded with, then the reading; a plant, where given, styles the marks first */
+async function fitPixels(p, plant) {
+  if (plant) await p.evaluate(OVERRIDE(plant));
+  await p.evaluate(OVERRIDE(HOLLOW_QUIET)); const A = (await p.call('Page.captureScreenshot', { format: 'png' })).data;
+  await p.evaluate(OVERRIDE(HOLLOW_REF)); const S = (await p.call('Page.captureScreenshot', { format: 'png' })).data;
+  await p.evaluate(OVERRIDE(LEAVES_OFF)); const G = (await p.call('Page.captureScreenshot', { format: 'png' })).data;
+  await p.evaluate(NO_OVERRIDE);
+  return p.evaluate(FIT_PIXELS(A, S, G));
+}
+/* what the pixels carry. On the hollow marks read: their outline breaking into dashes (at least the given number of off runs and as
+   many on runs) and holding a share of the solid reference's paint between the bounds (a dash of 2 and a gap of 1.33 hold 0.6 of it);
+   inside, the ground (no inside pixel more than 6 levels from it). On the unrecorded marks read: inside, the wash (every inside pixel 10
+   levels or more from the ground), which this reading tells apart. At least the given number of each, clean */
+const fitHollowOk = (x, gaps, frac) => { const h = x.marks.filter((m) => m.clean && m.state === 'not-yet-testable'), w = x.marks.filter((m) => m.clean && m.state === 'unrecorded');
+  return x.atFit && h.length >= 3 && w.length >= 3 && h.every((m) => m.gaps >= gaps && m.dashes >= gaps && m.frac >= frac[0] && m.frac <= frac[1]) &&
+    h.filter((m) => m.inside > 0).length >= 3 && h.every((m) => m.insideMax === null || m.insideMax <= 6) && w.every((m) => m.inside > 0 && m.insideMin >= 10); };
+const fitRead = (x) => x && ({ dpr: x.dpr, k: +x.k.toFixed(4), atFit: x.atFit, image: x.size.join('x'),
+  hollow: x.marks.filter((m) => m.clean && m.state === 'not-yet-testable').map((m) => [m.id, 'r ' + m.r + ' line ' + m.line, 'gaps ' + m.gaps, 'dashes ' + m.dashes, 'share ' + m.frac, 'inside ' + m.inside + ' max ' + m.insideMax]),
+  wash: x.marks.filter((m) => m.clean && m.state === 'unrecorded').map((m) => [m.id, 'inside ' + m.inside + ' min ' + m.insideMin]),
+  covered: x.marks.filter((m) => !m.clean).map((m) => m.id) });
+
 /* the works-plan composition, under Review State. A leaf with a recorded decision at 100% of its outcome's value, by reference:
    its --st and its fill paint's color are var(--review-<paint role>), Correction requested var(--review-proposed), never a --state-*,
    --assessment-* or --evidence-* token; its chip a hole; the node a wordless shape, with no text in it. Every leaf with none, container
@@ -952,6 +1017,22 @@ try {
       cleared && insPlanted.into.length === 2 && !openInside(insPlanted) && insPlanted.rows.every((r) => r.onTop && r.inside >= 200 && r.differ > 20),
       cleared ? insPlanted : 'the fault could not be planted: the module text changed');
     errors.push(...p.errors); await p.close();
+    /* not yet testable at the default Fit, on screen, in device pixels: at 1x on a desktop and at 2x on a phone; then the controls, its
+       edge planted solid and its inside planted as the wash */
+    for (const [id, nid, size, gaps, frac, what] of [['V9', 'N18', { width: 1440, height: 900, mobile: false, dpr: 1 }, 2, [0.45, 0.8], '1440x900 at 1x'],
+                                                     ['V10', 'N19', { width: 390, height: 844, mobile: true, dpr: 2 }, 1, [0.45, 0.85], '390x844 at 2x']]) {
+      p = await page(b, RE, scheme, size);
+      const fx = await fitPixels(p);
+      check(`${S}${id}`, `access radial, ${scheme}, ${what}, at the Fit it loads with, in device pixels (a not-yet-testable circle there is about ${size.dpr === 1 ? '2 CSS px in radius with a 1px line, 13 px of outline: four periods of the floored 2px dash and 1.33px gap' : '1 CSS px, 2 device px, in radius with a 2 device px line, under two periods of its dash and gap, its open inside about one device pixel'}, so this reads what those pixels carry): on each clean not-yet-testable circle the outline, against the same edge drawn solid, breaks into at least ${gaps} off and ${gaps} on run${gaps > 1 ? 's' : ''} and holds between ${frac[0]} and ${frac[1]} of the solid edge's paint, and inside it reads the ground, not a fill and not the wash; on each clean unrecorded circle the inside reads the wash, at least 10 levels from the ground, which this reading tells apart`,
+        fitHollowOk(fx, gaps, frac), fitRead(fx));
+      const sx = await fitPixels(p, HOLLOW_REF), wx = await fitPixels(p, '.radial-node .radial-mark.radial-mark--hollow:not(.surface-fill){fill:var(--st) !important;fill-opacity:0.15 !important}');
+      const hs = (x) => x.marks.filter((m) => m.clean && m.state === 'not-yet-testable');
+      check(`${S}${nid}`, `control, ${scheme}, ${what}: with not yet testable's edge planted solid, ${id} fails on every clean not-yet-testable circle's outline, no off run and the solid edge's whole paint; planted as the wash, it fails on their inside, tinted, the outline still broken`,
+        !fitHollowOk(sx, gaps, frac) && hs(sx).length >= 3 && hs(sx).every((m) => m.gaps === 0 && m.frac >= 0.9) &&
+        !fitHollowOk(wx, gaps, frac) && hs(wx).every((m) => m.gaps >= 1 && m.frac < 0.9) && hs(wx).filter((m) => m.inside > 0).every((m) => m.insideMax > 6) && hs(wx).filter((m) => m.inside > 0).length >= 3,
+        { solid: fitRead(sx).hollow, wash: fitRead(wx).hollow });
+      errors.push(...p.errors); await p.close();
+    }
     p = await page(b, RE, scheme);
     /* aliasing: every Spectral State and Criterion Assessment role token held at a sentinel moves no evidence mark */
     await p.evaluate(OVERRIDE(STATE_SENTINEL + ':root{--assessment-favorable:rgb(1,2,3) !important;--assessment-caution:rgb(1,2,3) !important;--assessment-adverse:rgb(1,2,3) !important}'));
