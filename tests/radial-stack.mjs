@@ -3659,8 +3659,10 @@ async function run() {
         [o.noInspector, o.both].every((r) => !!r && r.code === 'RECORD_WHOLE' && r.msg === insp && r.same);
       const px = await Q.ev(`C.plant('diagrams-radial-export.js', '    if (model.system.record) throw RecordError(', '    if (false) throw RecordError(')`);
       let two = { ok: true, d: 'not run' }; if (px.planted) { try { two = await at(Q, 'rvWhole'); } catch (e) { two = { ok: true, d: 'threw: ' + String(e).slice(0, 120) }; } }
+      /* a refused mount (the engine's refusal still in place where its anchor moved) is reported as X85's failure, and the run goes on */
       const plate = px.planted ? await Q.ev(`(async () => { FX.mode('one'); if (FX.inst.D) { try { FX.inst.D.destroy(); } catch (e) {} }
-        const m = FX.mount('D', 'review', { modules: FX.ALL, patch: { export: { filenameBase: 'radial-review', profiles: { page: true } } } });
+        let m; try { m = FX.mount('D', 'review', { modules: FX.ALL, patch: { export: { filenameBase: 'radial-review', profiles: { page: true } } } }); }
+        catch (e) { return { ok: false, reason: 'mount refused: ' + (e.code || String(e)) }; }
         try { const r = await m.service('export').run('page'); return { ok: r.ok, width: r.width, hasPanel: /review-record/.test(r.svg) }; } catch (e) { return { ok: false, reason: e.reason || String(e) }; }
         finally { m.destroy(); FX.inst.D = null; } })()`) : null;
       check('X85 the export refusal, layered and first: the engine planted without its refusal fails V10 for its intended reason: a valid export section is still refused at the export module, in the same words, but the published adapter with no export section, the export module not loaded and a malformed profile are refused by the export\'s own checks (HOOK_MISSING, MODULE_MISSING, HOOK_MISSING), and the inspector\'s refusals hold; the module planted without its own too, the export mounts, a page plate of the decision marks is drawn without their records, and V10 fails',
