@@ -328,22 +328,25 @@
     function qAt(t, a, c, b) { var u = 1 - t; return [u * u * a[0] + 2 * u * t * c[0] + t * t * b[0], u * u * a[1] + 2 * u * t * c[1] + t * t * b[1]]; }
 
     /* relations, drawn by their plane's policy; a 'never' plane is never drawn. A directed relation
-       into a filled target ends just past the target's reach rather than at its center, so its tip
-       clears the fill: the curve is cut where it meets that reach, by splitting it (de Casteljau),
-       so the part drawn is the same curve. */
+       into a filled or a hollow target ends just past the target's reach rather than at its center,
+       so its tip clears the mark: the curve is cut where it meets that reach, by splitting it (de
+       Casteljau), so the part drawn is the same curve. */
     var edgeEls = [], undrawn = 0, obscured = [];
     /* a mark's treatment is its system's: a filled role at 100%, a hollow role a dashed edge with no
-       fill, and the root and a mark asserting none the wash. Only a filled mark clears an arrow. */
+       fill, and the root and a mark asserting none the wash. Every mark that is not the wash clears an
+       arrow: a filled one, which would hide the head, and a hollow one, whose open inside a solid head
+       larger than the leaf would read as filled. */
     function treatment(n) { return n.kind === 'root' ? 'wash' : SYS.treatment(n.state); }
     function filled(n) { return treatment(n) === 'fill'; }
-    var filledMarks = L.nodes.filter(filled).map(function (n) { return { n: n, shape: shapeOf(n) }; });
+    function clears(n) { return treatment(n) !== 'wash'; }
+    var clearMarks = L.nodes.filter(clears).map(function (n) { return { n: n, shape: shapeOf(n) }; });
     var strokeOf = {};                                       /* a plane's stroke width, read once per drawn class */
     function tipUnderFill(cut, p, target, drawn) {
       if (!(drawn in strokeOf)) strokeOf[drawn] = parseFloat(root.getComputedStyle(p).strokeWidth) || 1;
       var sw = strokeOf[drawn];
       var ux = cut.e[0] - cut.c[0], uy = cut.e[1] - cut.c[1], ul = Math.sqrt(ux * ux + uy * uy) || 1;
       var tx = cut.e[0] + ux / ul * 0.6 * sw, ty = cut.e[1] + uy / ul * 0.6 * sw;
-      return filledMarks.some(function (m) {
+      return clearMarks.some(function (m) {
         if (m.n === target || Math.abs(m.n.x - tx) > m.n.r * 1.5 + 1 || Math.abs(m.n.y - ty) > m.n.r * 1.5 + 1) return false;
         return gap(m, tx, ty) <= 0.75;                       /* inside the mark or its 1.5 outline */
       });
@@ -356,12 +359,12 @@
       var mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2, dx = B.x - A.x, dy = B.y - A.y;
       var bow = Math.sqrt(dx * dx + dy * dy) * 0.15, nl = Math.sqrt(dx * dx + dy * dy) || 1;
       var d = 'M' + A.x + ' ' + A.y + ' Q' + (mx - dy / nl * bow) + ' ' + (my + dx / nl * bow) + ' ' + B.x + ' ' + B.y;
-      /* A target filled at 100% would hide a head that ends under it, so a directed relation into a
-         filled mark stops short of it. A washed target (no asserted role, or the root) shows the head
-         through its 15% fill, and a hollow one through its unfilled inside, so its relation keeps the
-         full curve, as before the fill paint. */
+      /* A target filled at 100% would hide a head that ends under it, and a hollow one would read as
+         filled with a solid head inside it, so a directed relation into either stops short of it, its
+         tip at the hollow mark's dashed edge. A washed target (no asserted role, or the root) shows the
+         head through its 15% fill, so its relation keeps the full curve, as before the fill paint. */
       var cut = null, hidden = false;
-      if (pl.directed && filled(B)) {
+      if (pl.directed && clears(B)) {
         var qa = [A.x, A.y], qc = [mx - dy / nl * bow, my + dx / nl * bow], qb = [B.x, B.y];
         /* past the target's painted outline (0.75) and the head's tip, which overshoots the path's
            end by 0.6 of the stroke width (refX 9 of 10, markerWidth 6; 1.14 at the widest plane).
@@ -391,12 +394,13 @@
       if (pl.drawn === 'always') p.classList.add('is-on');
       gEdge.appendChild(p);
       edgeEls.push({ p: p, e: e, drawn: pl.drawn });
-      /* Where the head has no visible place it stays under a fill, and report().obscuredHeads names
-         the relation rather than leaving it silent: the source stands within the target's reach, or
-         the tip, 0.6 of the path's own stroke width past the cut, falls on another filled mark (the
-         source, or a neighbor overlapping the target). "On" is within the outline's half-width (0.75)
-         of the mark's drawn shape, as measured at mount: a tip in a neighbor's mitered corner is not
-         counted, a tip in a filled ring's chip hole is, and a later membership change does not recount. */
+      /* Where the head has no visible place it stays on a mark, and report().obscuredHeads names the
+         relation rather than leaving it silent: the source stands within the target's reach, or the
+         tip, 0.6 of the path's own stroke width past the cut, falls on another mark that clears an
+         arrow, filled or hollow (the source, or a neighbor overlapping the target). "On" is within the
+         outline's half-width (0.75) of the mark's drawn shape, as measured at mount: a tip in a
+         neighbor's mitered corner is not counted, a tip in a filled ring's chip hole is, and a later
+         membership change does not recount. */
       if (cut && !hidden) hidden = tipUnderFill(cut, p, B, pl.drawn);
       if (hidden) obscured.push({ key: e.key, from: e.from, to: e.to, plane: e.plane });
     });
@@ -424,7 +428,7 @@
        as 1px (diagrams-radial.css). Above that zoom the factor is 1 and the edge scales as before. It
        is set only where a mark is drawn hollow, so any other instance's drawing is as it was, and on
        the drawing, outside the world a plate copies; the plate's style probe holds it at 1, so no
-       plate carries the reader's zoom. The arrow clearance (filledMarks) reads none of it. */
+       plate carries the reader's zoom. The arrow clearance (clearMarks) reads none of it. */
     var HOLLOW_DASH = 2.4, HOLLOW_DASH_PX = 2, hollowAt = 1;
     var hollowDrawn = L.nodes.some(function (n) { return treatment(n) === 'hollow'; });
     function floorHollow(k) {

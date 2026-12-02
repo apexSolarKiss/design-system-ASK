@@ -47,8 +47,10 @@
    and the root keep the 15% wash of var(--fg-1); with every Spectral State and Criterion Assessment role token held at a
    sentinel, no evidence mark moves. The hollow edge at 1x: zoomed in at its world size, scaling with the mark; at the
    Fit and at the minimum zoom, at 1440x900 and at 390x844, held by the floor at no less than a 2px dash, a 1.33px gap and
-   a 1px line on screen; a selected frame clear of it at each zoom and the relations drawn as before; the page plate the
-   same bytes at any zoom, its hollow marks dashed and open to the plate's ground in its pixels.
+   a 1px line on screen; a selected frame clear of it at each zoom and the relations drawn the same at each, a directed
+   relation into a hollow leaf cut short of it as into a filled one, so on screen the leaf's inside reads the same with
+   the relations shown as hidden; the page plate the same bytes at any zoom, its hollow marks dashed and open to the
+   plate's ground in its pixels.
    Review State, on the works-plan composition: a leaf with a recorded decision is filled at 100% of its outcome's
    var(--review-<role>), Correction requested of var(--review-proposed), by that reference, a wordless shape; a leaf with
    none, a container and the root keep the 15% wash of var(--fg-1); the inspector's decision panel for a decision of
@@ -63,8 +65,9 @@
    plant not yet testable filled, washed and solid-stroked, supported as an alias of earned, and evidence-state.css off,
    and require the paint check to fail for each reason; they hold the floor at 1 and require the floor check to fail at
    the Fit and the minimum zoom; they plant not yet testable washed and solid-stroked in the plate and require its pixel
-   check to fail for each reason, and an export copy whose probe takes the reader's zoom and require the plate to vary
-   with it; on the works-plan composition they plant accepted as an alias of earned, a word in a decision node, and
+   check to fail for each reason, an export copy whose probe takes the reader's zoom and require the plate to vary
+   with it, and an engine copy whose arrow clearance holds filled marks only and require the on-screen inside check to
+   fail; on the works-plan composition they plant accepted as an alias of earned, a word in a decision node, and
    review-semantics.css off, and require the paint check to fail for each reason. */
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -514,12 +517,37 @@ const HOLLOW_FRAME = (ids) => `(async function(){${GID}${OFFSET}var M=window.RAD
   out.push({id:id,shape:o.shape,k:o.k,beyond:o.beyond,frameLine:fw,clearPx:+(o.beyond-fw/2).toFixed(2),spread:o.spread});}M.select(null);await new Promise(function(r){setTimeout(r,120);});return out;})()`;
 const frameClear = (rows) => rows.length === 5 && rows.every((r) => r.frameLine === 2 && r.clearPx >= 3.25 - 0.05);
 /* the relations: every drawn path, and report().obscuredHeads, as read now; each directed relation into a not-yet-testable leaf
-   keeps its full curve, ending at the leaf's center */
+   is cut short of the leaf, as one into a filled leaf is: its head's tip (from the marker's own geometry, as HEADS finds it) lies
+   neither inside the mark nor on its dashed edge, so it ends at the edge and the leaf's open inside stays open */
 const HOLLOW_HEADS = `(function(){var M=window.RADIAL_MAP,ix={};M.layout.nodes.forEach(function(n,i){ix[n.id]=i;});
   var rel=M.model.relations.filter(function(e){var pl=M.model.planes.get(e.plane);return pl&&pl.drawn!=='never'&&ix[e.from]!==undefined&&ix[e.to]!==undefined;}),paths=document.querySelectorAll('path.radial-edge');
-  var out={paths:paths.length,relations:rel.length,into:0,shortened:[],drawn:'',obscured:JSON.stringify(M.report().obscuredHeads||[])};if(paths.length!==rel.length)return out;
+  var out={paths:paths.length,relations:rel.length,into:0,shortened:[],tipInside:[],drawn:'',obscured:JSON.stringify(M.report().obscuredHeads||[])};if(paths.length!==rel.length)return out;
   [].forEach.call(paths,function(p,k){out.drawn+=p.getAttribute('d')+(p.getAttribute('marker-end')||'')+'|';var e=rel[k],T=M.layout.nodes[ix[e.to]];if(!p.getAttribute('marker-end')||T.state!=='not-yet-testable')return;out.into++;
-    var d=p.getAttribute('d').trim().split(/[\\sMQ]+/).filter(Boolean).map(Number);if(Math.hypot(d[d.length-2]-T.x,d[d.length-1]-T.y)>1e-6)out.shortened.push(e.from+'>'+e.to);});return out;})()`;
+    var d=p.getAttribute('d').trim().split(/[\\sMQ]+/).filter(Boolean).map(Number),ex=d[d.length-2],ey=d[d.length-1],px=d[d.length-4],py=d[d.length-3];
+    if(Math.hypot(ex-T.x,ey-T.y)>1e-6)out.shortened.push(e.from+'>'+e.to);
+    var tm=document.getElementById(M.id+'-n'+ix[e.to]).querySelector('.radial-mark'),mk=document.getElementById(p.getAttribute('marker-end').slice(5,-1)),vb=mk.viewBox.baseVal,sw=parseFloat(getComputedStyle(p).strokeWidth),
+        xs=mk.querySelector('path').getAttribute('d').match(/-?[\\d.]+/g).map(Number).filter(function(_,i){return i%2===0;}),s=Math.min(+mk.getAttribute('markerWidth')/vb.width,+mk.getAttribute('markerHeight')/vb.height)*sw,
+        L=Math.hypot(ex-px,ey-py)||1,o=(Math.max.apply(null,xs)-(+mk.getAttribute('refX')))*s,tp=new DOMPoint(ex+(ex-px)/L*o,ey+(ey-py)/L*o);
+    if(tm.isPointInFill(tp)||tm.isPointInStroke(tp))out.tipInside.push(e.from+'>'+e.to);});return out;})()`;
+/* the directed relations drawn always into a not-yet-testable leaf, [from, to] */
+const HOLLOW_INTO = `(function(){var M=window.RADIAL_MAP,by={};M.layout.nodes.forEach(function(n){by[n.id]=n;});
+  return M.model.relations.filter(function(e){var pl=M.model.planes.get(e.plane);return pl&&pl.directed&&pl.drawn==='always'&&by[e.from]&&by[e.to]&&by[e.to].state==='not-yet-testable';}).map(function(e){return [e.from,e.to];});})()`;
+/* a leaf on screen and large: from the Fit, zoomed to the zoom's end about it, then focused, which brings it into the room the
+   chrome leaves; its mark's box, to the pixel, and whether the mark is what lies at its center */
+const HOLLOW_PLACE = (id) => `(async function(){${GID}var M=window.RADIAL_MAP;M.fit('explicit');await new Promise(function(r){setTimeout(r,500);});var q=M.project('${id}');M.zoom(100,q.x,q.y);
+  await new Promise(function(r){setTimeout(r,500);});M.focus('${id}');await new Promise(function(r){setTimeout(r,500);});
+  var g=gid('${id}'),b=g.querySelector('.radial-mark').getBoundingClientRect(),c=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2);
+  return {k:M.view().k,onTop:!!c&&c.closest('g.radial-node')===g,clip:{x:Math.floor(b.left)-2,y:Math.floor(b.top)-2,width:Math.ceil(b.width)+4,height:Math.ceil(b.height)+4}};})()`;
+/* two screenshots of that box, with the relations shown and hidden, compared inside the mark: every pixel whose point lies in the
+   mark's shape at least 1.2 world units from its outline, so the dashed edge and its antialiasing are left out */
+const HOLLOW_INSIDE = (id, clip, shown, hidden) => `(async function(){${GID}var m=gid('${id}').querySelector('.radial-mark'),inv=m.getScreenCTM().inverse(),clip=${JSON.stringify(clip)};
+  async function px(b64){var bmp=await createImageBitmap(await (await fetch('data:image/png;base64,'+b64)).blob()),cv=document.createElement('canvas');cv.width=bmp.width;cv.height=bmp.height;
+    var c=cv.getContext('2d');c.drawImage(bmp,0,0);var o={w:cv.width,h:cv.height,d:c.getImageData(0,0,cv.width,cv.height).data};cv.width=0;cv.height=0;return o;}
+  var A=await px('${shown}'),B=await px('${hidden}'),n=0,differ=0,max=0;
+  for(var y=0;y<A.h;y++)for(var x=0;x<A.w;x++){var w=new DOMPoint(clip.x+x+0.5,clip.y+y+0.5).matrixTransform(inv);if(!m.isPointInFill(w))continue;var ok=true;
+    for(var t=0;t<8&&ok;t++){var a=t*Math.PI/4;if(!m.isPointInFill(new DOMPoint(w.x+Math.cos(a)*1.2,w.y+Math.sin(a)*1.2)))ok=false;}if(!ok)continue;
+    n++;var i=(y*A.w+x)*4,dd=Math.max(Math.abs(A.d[i]-B.d[i]),Math.abs(A.d[i+1]-B.d[i+1]),Math.abs(A.d[i+2]-B.d[i+2]));if(dd>max)max=dd;if(dd>16)differ++;}
+  return {id:'${id}',inside:n,differ:differ,max:max};})()`;
 /* the page plate as pixels, at each not-yet-testable mark: along the mark's own outline, at half-pixel steps, each pixel's share
    of the way from the plate's ground (its gradient, computed from --bg-from and --bg-to) to lavender-gray, counted into runs of
    dash (0.55 or more) and gap (0.3 or less); and inside it, at least 1.5 units from its edge and, in a ring, clear of its chip,
@@ -851,10 +879,10 @@ try {
        2px frame clears the floored edge; every relation is drawn as it was, a relation into such a leaf on its full curve */
     const shapes = await p.evaluate(HOLLOW_SHAPES), fr = {}, hd = {};
     for (const [w, go] of [['fit', FIT], ['minimum', ZOOM_MIN], ['zoomedIn', ZOOM_ON(nyt, 100)]]) { await p.evaluate(go); fr[w] = await p.evaluate(HOLLOW_FRAME(shapes)); hd[w] = await p.evaluate(HOLLOW_HEADS); }
-    check(`${S}V5`, `access radial, ${scheme}: a not-yet-testable leaf of each shape (circle, ring, rounded square, diamond, triangle) selected at the Fit, the minimum zoom and zoomed in, its 2px frame's line stands at least 3.25px clear of the dashed edge as drawn; every relation's path and report().obscuredHeads read the same at all three, the two directed relations into such a leaf on their full curve, ending at its center`,
-      ['fit', 'minimum', 'zoomedIn'].every((w) => frameClear(fr[w]) && hd[w].paths === hd[w].relations && hd[w].into === 2 && hd[w].shortened.length === 0 &&
-        hd[w].drawn === hd.fit.drawn && hd[w].obscured === hd.fit.obscured),
-      { frames: Object.fromEntries(Object.entries(fr).map(([w, rows]) => [w, rows.map((r) => [r.shape, r.k, r.clearPx])])), into: hd.fit.into, shortened: hd.fit.shortened });
+    check(`${S}V5`, `access radial, ${scheme}: a not-yet-testable leaf of each shape (circle, ring, rounded square, diamond, triangle) selected at the Fit, the minimum zoom and zoomed in, its 2px frame's line stands at least 3.25px clear of the dashed edge as drawn; every relation's path and report().obscuredHeads read the same at all three, and the two directed relations into such a leaf are cut short of it as into a filled leaf, zoomed in the head's tip neither inside the mark nor on its dashed edge`,
+      ['fit', 'minimum', 'zoomedIn'].every((w) => frameClear(fr[w]) && hd[w].paths === hd[w].relations && hd[w].into === 2 && hd[w].shortened.length === 2 &&
+        hd[w].drawn === hd.fit.drawn && hd[w].obscured === hd.fit.obscured) && hd.zoomedIn.tipInside.length === 0,
+      { frames: Object.fromEntries(Object.entries(fr).map(([w, rows]) => [w, rows.map((r) => [r.shape, r.k, r.clearPx])])), into: hd.fit.into, shortened: hd.fit.shortened, tipInside: hd.zoomedIn.tipInside });
     /* the page plate's pixels, taken at the Fit and at the minimum zoom: the same bytes, its hollow rule the edge at its world size,
        and every not-yet-testable mark in it dashed along its own outline and open to the plate's ground inside */
     await p.evaluate(FIT); const pxFit = await p.evaluate(PLATE_PIXELS);
@@ -899,6 +927,30 @@ try {
     await p.evaluate(ZOOM_MIN); const phMin = await p.evaluate(HOLLOW_EDGE);
     check(`${S}V7`, `access radial, ${scheme}, 390x844: at the Fit and at the minimum zoom every not-yet-testable edge is held on screen at no less than a 2px dash, a 1.33px gap and a 1px line, a ring's chip lengthening its dash and gap by the same factor on its 1-unit line`,
       floorOk(phFit) && floorOk(phMin) && phMin.k <= phFit.k, { fit: edgeRead(phFit), minimum: edgeRead(phMin) });
+    errors.push(...p.errors); await p.close();
+    /* the hollow leaf's open inside, on screen: each not-yet-testable leaf a directed relation drawn always runs into, zoomed in, its
+       pixels inside the mark the same with the relations shown as hidden, so no head reads it as filled. Then the control: the arrow
+       clearance planted back to filled marks only, in a copy of the engine, and the same reading differs inside both marks */
+    const insideOf = async (q) => { const into = await q.evaluate(HOLLOW_INTO), rows = [];
+      for (const [, to] of into) { const pl = await q.evaluate(HOLLOW_PLACE(to));
+        const shot = async () => (await q.call('Page.captureScreenshot', { format: 'png', clip: Object.assign({ scale: 1 }, pl.clip) })).data;
+        const shown = await shot(); await q.evaluate(OVERRIDE('.radial-edge{visibility:hidden !important}')); const hidden = await shot(); await q.evaluate(NO_OVERRIDE);
+        rows.push(Object.assign({ k: +pl.k.toFixed(2), onTop: pl.onTop }, await q.evaluate(HOLLOW_INSIDE(to, pl.clip, shown, hidden)))); }
+      return { into, rows }; };
+    const openInside = (x) => x.into.length === 2 && x.rows.length === 2 && x.rows.every((r) => r.onTop && r.k >= 10 && r.inside >= 200 && r.differ === 0);
+    p = await page(b, RE, scheme);
+    const ins = await insideOf(p);
+    check(`${S}V8`, `access radial, ${scheme}, on screen: each not-yet-testable leaf one of the two directed relations drawn always runs into, zoomed in, shows the same pixels inside its mark with the relations shown as with them hidden: the head ends at its dashed edge and never reads it as filled`,
+      openInside(ins), ins);
+    errors.push(...p.errors); await p.close();
+    p = await page(b, RE, scheme);
+    const cleared = await p.evaluate(`(async function(){var src=await (await fetch('/patterns/diagram-interactive-radial/diagrams-radial-engine.js')).text(),
+      from="    function clears(n) { return treatment(n) !== 'wash'; }\\n";if(src.split(from).length!==2)return false;(0,eval)(src.replace(from,"    function clears(n) { return treatment(n) === 'fill'; }\\n"));return true;})()`);
+    let insPlanted = null;
+    if (cleared) { await p.evaluate(REMOUNT_ACCESS); insPlanted = await insideOf(p); }
+    check(`${S}N17`, `control, ${scheme}: with the arrow clearance planted back to filled marks only, in a copy of the engine, V8 fails for its reason: inside each of the two not-yet-testable leaves the pixels differ with the relations shown, where the head now ends`,
+      cleared && insPlanted.into.length === 2 && !openInside(insPlanted) && insPlanted.rows.every((r) => r.onTop && r.inside >= 200 && r.differ > 20),
+      cleared ? insPlanted : 'the fault could not be planted: the module text changed');
     errors.push(...p.errors); await p.close();
     p = await page(b, RE, scheme);
     /* aliasing: every Spectral State and Criterion Assessment role token held at a sentinel moves no evidence mark */
