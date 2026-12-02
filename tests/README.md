@@ -1840,15 +1840,20 @@ V  Review State on the works-plan composition, on its own page: V1 the key (the 
    outcome, one decision record governed and no finding, with planted controls (the actor field
    removed failing C18.fields, a button in the panel C18.inert, the outcome label moved last
    C18.label); V8 KEY_REQUIRED and V9 TOKENS in the system's words; V10 a whole record: the export
-   module listed, with any profile, and the inspector unlisted each refused RECORD_WHOLE, the host
-   untouched, and the instance as published with no export control, service or ignored section; V11
-   the strict swatch facet and V12 the muted-only tone; V13 no uncaught error. X79 plants an
+   module listed refused RECORD_WHOLE before any check of its own, whatever its section (a page or a
+   diagram profile, none, as the published adapter declares, with the export module loaded or not,
+   or a malformed profile), and the inspector unlisted refused RECORD_WHOLE, the refusal reported
+   where the export is listed too, the host untouched, and the instance as published with no export
+   control, service or ignored section; V11 the strict swatch facet and V12 the muted-only tone; V13
+   no uncaught error. X79 plants an
    inspector that writes the record as it draws it, failing V6; X80 one that drops the actor and X81
    one with a button in the panel, failing V5; X82 an engine that announces a selection as an act,
    failing V2; X83 and X84 Correction requested worded as Proposed, failing V1 and V4; X85 plants the
-   engine without its refusal of the export, under which the export module still refuses (V10 holds),
-   then the module without its own, under which the export mounts and draws a plate of the decision
-   marks with no record in it, failing V10
+   engine without its refusal of the export, under which a valid export section is still refused by
+   the export module itself, in the same words, while the published adapter with no export section,
+   the export module not loaded and a malformed profile reach the export's own checks (HOOK_MISSING,
+   MODULE_MISSING, HOOK_MISSING), failing V10; then the module without its own, under which the
+   export mounts and draws a plate of the decision marks with no record in it, failing V10
 X  planted faults: OR as AND, the record layer below the selection, rows without direction, an
    unbounded drawer, a panel without its claim, a locator linking anything, the root framed alone,
    a hidden selection kept, a selection refitting the opened sheet, the sheet claiming before it

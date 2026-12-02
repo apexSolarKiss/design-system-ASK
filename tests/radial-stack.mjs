@@ -75,7 +75,8 @@
         review facet; the inspector's decision panel (headed by the node, the separate surface with its perimeter, its outcome label,
         its object, actor, scope and any condition, and no control), No decision recorded for a leaf with none; selection that changes
         no record; C18 on the panel on the published shell; the keyed mount refused without the legend or a resolving role token; a
-        whole record (the export module and an unlisted inspector refused); the strict swatch facet and the muted-only tone
+        whole record (the export module refused before any check of its own, whatever its section, and an unlisted inspector
+        refused); the strict swatch facet and the muted-only tone
      X  controls: a planted fault in a copy of a module fails the check written for it, or, for a
         public expression, in a copy loaded into that page and remounted */
 import { spawn } from 'node:child_process';
@@ -1503,18 +1504,28 @@ window.C = (function () {
     const control = rvRefused({}).code;
     return { ok: resolved.trim() === '' && r.code === 'TOKENS' && r.msg === 'radial mount TOKENS: --review-accepted does not resolve in the host; load colors_and_type.css and the Review State stylesheet' &&
                  r.same && control === 'mounted', d: { resolved, r, control } }; };
-  /* a whole record: the export listed is refused, with or without its other modules; the inspector unlisted is refused; each leaves the
-     host as it was; the instance as published mounts with no export control and no export service */
-  C.rvWhole = async () => { const exportAll = rvRefused({ modules: FX.ALL, patch: { export: { filenameBase: 'radial-review', profiles: { page: true } } } }),
+  /* a whole record: the export listed is refused, with or without its other modules, and whatever its section: a valid one with a
+     page or a diagram profile, none (the published adapter declares none), with the export module loaded or not, or a malformed one;
+     the export's own checks never speak first. The inspector unlisted is refused, and where the export is listed too, its module not
+     loaded, the inspector is the one reported. Each leaves the host as it was; the instance as published mounts with no export
+     control and no export service */
+  C.rvWhole = async () => { const R = DIAGRAM_RADIAL;
+    const exportAll = rvRefused({ modules: FX.ALL, patch: { export: { filenameBase: 'radial-review', profiles: { page: true } } } }),
       exportOnly = rvRefused({ modules: ['inspector', 'legend', 'export'], patch: { theme: 'host', export: { filenameBase: 'radial-review', profiles: { diagram: true } } } }),
+      noSection = rvRefused({ modules: FX.ALL }),
+      malformed = rvRefused({ modules: FX.ALL, patch: { export: { filenameBase: 'radial-review', profiles: { page: { scale: 0 } } } } }),
       noInspector = rvRefused({ modules: rvMods().filter((x) => x !== 'inspector') });
+    const keep = R.modules.export; let noScript = null, both = null;
+    try { delete R.modules.export; noScript = rvRefused({ modules: FX.ALL }); both = rvRefused({ modules: FX.ALL.filter((x) => x !== 'inspector') }); }
+    finally { R.modules.export = keep; }
     const ok = rvRefused({});
     const m = rvFresh(); await frames(); const controls = qa('#D .radial-export-control').length, service = m.service('export'), ignored = m.report().ignoredAdapterSections;
     const ex = 'radial mount RECORD_WHOLE: a Review State instance exports no image: a decision mark without its object, actor and scope would show a decision that is not a whole record; leave the export module unlisted';
-    return { ok: [exportAll, exportOnly].every((r) => r.code === 'RECORD_WHOLE' && r.msg === ex && r.same) &&
-                 noInspector.code === 'RECORD_WHOLE' && noInspector.msg === 'radial mount RECORD_WHOLE: a Review State instance shows each decision whole in its inspector: list the inspector module' && noInspector.same &&
-                 ok.code === 'mounted' && ok.exported === null && controls === 0 && service === null && J(ignored) === '[]',
-             d: { exportAll, exportOnly, noInspector, ok, controls, service: service === null ? null : 'offered', ignored } }; };
+    const insp = 'radial mount RECORD_WHOLE: a Review State instance shows each decision whole in its inspector: list the inspector module';
+    return { ok: [exportAll, exportOnly, noSection, noScript, malformed].every((r) => r.code === 'RECORD_WHOLE' && r.msg === ex && r.same) &&
+                 [noInspector, both].every((r) => r.code === 'RECORD_WHOLE' && r.msg === insp && r.same) &&
+                 R.modules.export === keep && ok.code === 'mounted' && ok.exported === null && controls === 0 && service === null && J(ignored) === '[]',
+             d: { exportAll, exportOnly, noSection, noScript, malformed, noInspector, both, ok, controls, service: service === null ? null : 'offered', ignored } }; };
   /* the swatch facet takes the owner words: an adapter's label, or a value no role names, is refused */
   C.rvFacetErrors = async () => { const a = FX.adapterFor('review'); a.facets.declared[0].label = (v) => v;
     const b = FX.adapterFor('review'), f = b.facets.declared[0], v = f.value; f.value = (x) => x.review && x.review.outcome === 'accepted' ? 'approved' : v(x);
@@ -2602,7 +2613,7 @@ async function run() {
       await V('V6 selection reads a record and changes nothing: all 220 leaves selected, a keyboard Enter on the stage, every reference the inspector offers followed, a record opened and closed, each review facet option toggled: the data the page gave the mount is byte-identical, each record still shows as the data gave it, and the inspector\'s only controls are its way back, references and show-all, none inside the panel', 'rvUnchanged');
       await V('V8 KEY_REQUIRED: without the legend module, beside every other module or the inspector alone, the mount is refused in the system\'s words (a Review State instance) and leaves the host as it was', 'rvKeyRequired');
       await V('V9 TOKENS: where a host style sets --review-accepted to an empty value, the mount is refused naming that token and leaves the host as it was; without the style the same mount succeeds', 'rvTokens');
-      await V('V10 a whole record: the export module listed, beside every module or alone, with a page or a diagram profile, is refused RECORD_WHOLE, and the inspector unlisted is refused RECORD_WHOLE, each in the system\'s words and leaving the host as it was; the instance as published mounts with no export control, no export service and no ignored section', 'rvWhole');
+      await V('V10 a whole record: the export module listed, beside every module or alone, is refused RECORD_WHOLE before any check of its own, whatever its section: a page or a diagram profile, none (the published adapter), with its module loaded or not, or a malformed profile; the inspector unlisted is refused RECORD_WHOLE, and that refusal is the one reported where the export is listed too; each in the system\'s words and leaving the host as it was; the instance as published mounts with no export control, no export service and no ignored section', 'rvWhole');
       await V('V11 the swatch facet takes the owner words: an adapter\'s label on it, or a value that is no Review State role, is HOOK_MISSING in the system\'s words, the host left as it was', 'rvFacetErrors');
       await V('V12 under Review State a structured field\'s tone is muted only: a role tone is SECTION in the system\'s words, and muted draws with var(--fg-3)', 'rvTone');
       check('V13 no uncaught error on the Review State page', Pv.errors.length === 0, J(Pv.errors.slice(0, 3)));
@@ -3023,20 +3034,30 @@ async function run() {
         pl.dropped === 1 && !r.ok && !!r.d['not-yet-testable'] && r.d['not-yet-testable'].rail[1] === 'none' && r.d['not-yet-testable'].name === 'Not yet testable',
         pl.dropped === 1 ? J(r.d['not-yet-testable'] || r.d).slice(0, 200) : 'the rule could not be dropped: ' + J(pl));
       await Q.close(); }
-    /* the export refusal, layered: the engine planted without its RECORD_WHOLE refusal of the export still refuses, at the export module's
-       own refusal (V10 holds); the module planted without its refusal too, the export mounts and a plate is drawn, which fails V10 */
+    /* the export refusal, layered: the engine planted without its RECORD_WHOLE refusal of the export fails V10 for the reason the refusal
+       is checked first: a valid export section is still refused, at the export module's own refusal, in the same words, but the published
+       adapter with no export section, the export module not loaded and a malformed profile each reach the export's own checks and are
+       refused for them instead (HOOK_MISSING, MODULE_MISSING, HOOK_MISSING); the inspector's refusals hold. The module planted without
+       its refusal too, the export mounts and a plate is drawn, which fails V10 */
     { const Q = await open(b, url);
       const pe = await Q.ev(`C.plant('diagrams-radial-engine.js', "      if (listed.indexOf('export') >= 0) throw MountError('RECORD_WHOLE',", "      if (false) throw MountError('RECORD_WHOLE',")`);
-      let one = { ok: false, d: 'not run' }; if (pe.planted) { try { one = await at(Q, 'rvWhole'); } catch (e) { one = { ok: false, d: 'threw: ' + String(e).slice(0, 120) }; } }
+      let one = { ok: true, d: 'not run' }; if (pe.planted) { try { one = await at(Q, 'rvWhole'); } catch (e) { one = { ok: true, d: 'threw: ' + String(e).slice(0, 120) }; } }
+      const ex = 'radial mount RECORD_WHOLE: a Review State instance exports no image: a decision mark without its object, actor and scope would show a decision that is not a whole record; leave the export module unlisted';
+      const insp = 'radial mount RECORD_WHOLE: a Review State instance shows each decision whole in its inspector: list the inspector module';
+      const o = one.d || {}, layered = !!o.exportAll && [o.exportAll, o.exportOnly].every((r) => r && r.code === 'RECORD_WHOLE' && r.msg === ex && r.same);
+      const own = !!o.noSection && o.noSection.code === 'HOOK_MISSING' && o.noSection.msg === 'radial mount HOOK_MISSING: export.filenameBase' && o.noSection.same &&
+        !!o.noScript && o.noScript.code === 'MODULE_MISSING' && o.noScript.msg === 'radial mount MODULE_MISSING: export' && o.noScript.same &&
+        !!o.malformed && o.malformed.code === 'HOOK_MISSING' && /^radial mount HOOK_MISSING: export\.profiles\.page\.scale/.test(o.malformed.msg) && o.malformed.same &&
+        [o.noInspector, o.both].every((r) => !!r && r.code === 'RECORD_WHOLE' && r.msg === insp && r.same);
       const px = await Q.ev(`C.plant('diagrams-radial-export.js', '    if (model.system.record) throw RecordError(', '    if (false) throw RecordError(')`);
       let two = { ok: true, d: 'not run' }; if (px.planted) { try { two = await at(Q, 'rvWhole'); } catch (e) { two = { ok: true, d: 'threw: ' + String(e).slice(0, 120) }; } }
       const plate = px.planted ? await Q.ev(`(async () => { FX.mode('one'); if (FX.inst.D) { try { FX.inst.D.destroy(); } catch (e) {} }
         const m = FX.mount('D', 'review', { modules: FX.ALL, patch: { export: { filenameBase: 'radial-review', profiles: { page: true } } } });
         try { const r = await m.service('export').run('page'); return { ok: r.ok, width: r.width, hasPanel: /review-record/.test(r.svg) }; } catch (e) { return { ok: false, reason: e.reason || String(e) }; }
         finally { m.destroy(); FX.inst.D = null; } })()`) : null;
-      check('X85 the export refusal, layered: the engine planted without its refusal still refuses at the export module (V10 holds); the module planted without its own, the export mounts, a page plate of the decision marks is drawn without their records, and V10 fails',
-        pe.planted && one.ok && px.planted && !two.ok && two.d.exportAll.code === 'mounted' && two.d.exportAll.exported === 'export service offered' && !!plate && plate.ok && plate.hasPanel === false,
-        J({ one: one.ok, two: two.d && two.d.exportAll, plate }).slice(0, 300));
+      check('X85 the export refusal, layered and first: the engine planted without its refusal fails V10 for its intended reason: a valid export section is still refused at the export module, in the same words, but the published adapter with no export section, the export module not loaded and a malformed profile are refused by the export\'s own checks (HOOK_MISSING, MODULE_MISSING, HOOK_MISSING), and the inspector\'s refusals hold; the module planted without its own too, the export mounts, a page plate of the decision marks is drawn without their records, and V10 fails',
+        pe.planted && !one.ok && layered && own && px.planted && !two.ok && two.d.exportAll.code === 'mounted' && two.d.exportAll.exported === 'export service offered' && !!plate && plate.ok && plate.hasPanel === false,
+        J({ one: one.ok, layered, own, codes: ['noSection', 'noScript', 'malformed', 'both'].map((k) => o[k] && o[k].code), two: two.d && two.d.exportAll, plate }).slice(0, 400));
       await Q.close(); }
     /* the controls run on the public expressions: the sheet planted to stay open over the drawer, and the
        select handler planted without the deferred check */

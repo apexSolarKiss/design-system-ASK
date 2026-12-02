@@ -31,8 +31,9 @@
    strength, with nothing dimmed. A chooser's preview overrides it while the chooser is open.
 
    A WHOLE RECORD. Under Review State a mark is a recorded decision, shown whole only in the
-   inspector: the mount requires the inspector, refuses the export, and selection reads a record
-   without changing it, announced as the decision it records, never as an act. */
+   inspector: the mount requires the inspector, refuses the export before any check of the export's
+   own, and selection reads a record without changing it, announced as the decision it records,
+   never as an act. */
 (function (root) {
   'use strict';
 
@@ -106,6 +107,21 @@
     var listed = opts.modules === undefined ? [] : opts.modules;
     if (!Array.isArray(listed) || listed.some(function (m) { return typeof m !== 'string'; }))
       throw MountError('MOUNT', 'modules must be an array of module names');
+
+    /* the data is read before any listed module is checked, so what its system asks of the list is
+       settled first */
+    var model = R.contract.assemble(opts.data);                 /* throws: radial contract <CODE> */
+    var SYS = model.system;                                     /* the declared system: every role's paint and word */
+    /* a decision mark is shown only with its whole record a selection away. Under Review State the
+       inspector, which shows the record whole, is listed. The export, which would draw the marks
+       without their object, actor and scope, is refused here, before any check of its own, so
+       neither a missing module nor any export section, absent, malformed or valid, changes the
+       reason. Where both apply, the inspector is reported first: without it no decision may be shown
+       at all, and the export would only add a picture of them */
+    if (SYS.record) {
+      if (listed.indexOf('inspector') < 0) throw MountError('RECORD_WHOLE', an(SYS.title) + ' instance shows each decision whole in its inspector: list the inspector module');
+      if (listed.indexOf('export') >= 0) throw MountError('RECORD_WHOLE', an(SYS.title) + ' instance exports no image: a decision mark without its object, actor and scope would show a decision that is not a whole record; leave the export module unlisted');
+    }
     listed.forEach(function (m) {
       if (listed.indexOf(m) !== listed.lastIndexOf(m)) throw MountError('MOUNT', 'module listed twice: ' + m);
       if (MODULES.indexOf(m) < 0 || !R.modules[m] || typeof R.modules[m].mount !== 'function') throw MountError('MODULE_MISSING', m);
@@ -154,8 +170,6 @@
     var ignored = [];
     MODULES.forEach(function (m) { if (adapter[m] !== undefined && listed.indexOf(m) < 0 && m !== 'theme') ignored.push(m); });
 
-    var model = R.contract.assemble(opts.data);                 /* throws: radial contract <CODE> */
-    var SYS = model.system;                                     /* the declared system: every role's paint and word */
     /* a keyed system is read with its key: the legend module is listed, its key is open to every
        reader, and the system's role tokens and the structural wash resolve in this host, before
        anything is drawn. Open: from the legend slot up to the nearest element that holds the map too,
@@ -182,13 +196,6 @@
       SYS.tokenNames.concat(['--fg-1']).forEach(function (t) {
         if (!tcs.getPropertyValue(t).trim()) throw MountError('TOKENS', t + ' does not resolve in the host; load colors_and_type.css and the ' + SYS.title + ' stylesheet');
       });
-    }
-    /* a decision mark is shown only with its whole record a selection away: under Review State the
-       inspector, which shows the record whole, is listed, and the export, which would draw the marks
-       without their object, actor and scope, is not */
-    if (SYS.record) {
-      if (listed.indexOf('inspector') < 0) throw MountError('RECORD_WHOLE', an(SYS.title) + ' instance shows each decision whole in its inspector: list the inspector module');
-      if (listed.indexOf('export') >= 0) throw MountError('RECORD_WHOLE', an(SYS.title) + ' instance exports no image: a decision mark without its object, actor and scope would show a decision that is not a whole record; leave the export module unlisted');
     }
     var L = R.layout.layout(model, adapter.layout);             /* throws: radial layout <CODE> */
     var LC = R.labels.configure(adapter.labels);                /* throws: radial labels <CODE> */
