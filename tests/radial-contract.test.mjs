@@ -898,6 +898,20 @@ function evidenceContract(RC, P = EVFIX) {
   })();
   add('E8', 'E8 R.contract.EVIDENCE_ROLES lists the seven roles and is frozen: a host script\'s push throws and leaves it as it was',
     t.exposed && t.frozen && t.threw && t.kept && JSON.stringify(t.roles) === JSON.stringify(EV_ALL), JSON.stringify(t));
+  /* E11: each leaf's role is read as it was validated. The data stays the consumer's, unfrozen; a later change to a leaf's evidence
+     moves neither its role nor its row, so a mark, its inspector and its announcement keep one role */
+  const e11 = (() => {
+    const d = clone(P), A = (() => { try { return RC.contract.assemble(d); } catch (e) { return { error: e.message }; } })();
+    if (A.error) return { ok: false, why: A.error };
+    const S = A.system, L2 = leavesOf(d), a = L2.find((x) => x.evidence === 'not-yet-testable'), u = L2.find((x) => x.evidence === 'unrecorded');
+    const thawed = !Object.isFrozen(a) && !Object.isFrozen(u);
+    a.evidence = 'supported'; u.evidence = 'contradicted';
+    const roles = [call(S.roleOf, a), call(S.roleOf, u)], rows = [call(S.stateOf, a), call(S.stateOf, u)];
+    return { ok: thawed && JSON.stringify(roles) === JSON.stringify(['not-yet-testable', 'unrecorded']) && !!rows[0] && rows[0].label === 'Not yet testable' && rows[1] === null,
+             thawed, roles, rows: rows.map((r) => r && r.label) };
+  })();
+  add('E11', 'E11 each leaf\'s evidence is read as validated: the data stays the consumer\'s, unfrozen; changed afterwards, a not-yet-testable leaf keeps its role and row and an unrecorded one keeps none',
+    e11.ok, JSON.stringify(e11));
   return out;
 }
 {
@@ -1343,6 +1357,8 @@ rejects('X4 a kind with a shape outside the owner set', (() => { const m = G.bas
     ['a claim of spaces or punctuation accepted', 'E3n.claim', [["      if (!crit) need(says(s[k]), 'SEMANTIC_DECLARATION',", "      if (false) need(says(s[k]), 'SEMANTIC_DECLARATION',"]]],
     ['a declaration that says something read as one that is not blank', 'E3n.basis', [["function says(v) { return typeof v === 'string' && /[\\p{L}\\p{N}]/u.test(v); }",
       "function says(v) { return typeof v === 'string' && v.trim().length > 0; }"]]],
+    ['evidence read live from the data', 'E11', [["function roleOf(x) { var v = x && x.id !== undefined ? evidences.get(x.id) : undefined; return v === undefined ? 'unrecorded' : v; }",
+      "function roleOf(x) { return x && x.evidence !== undefined ? x.evidence : 'unrecorded'; }"]]],
   ];
   MUTATIONS.forEach(([what, target, pairs]) => {
     const text = mutate(pairs);

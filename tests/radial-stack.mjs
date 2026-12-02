@@ -1576,6 +1576,23 @@ window.C = (function () {
     const block = q('#D .radial-insp-block.has-tone'), tone = block && block.style.getPropertyValue('--tone');
     return { ok: !!err && err.code === 'SECTION' && /^radial inspector SECTION: section \d+ field 0: under Review State a field tone is muted only$/.test(err.message) && tone === 'var(--fg-3)',
              d: { err: err && err.message, tone } }; };
+  /* E13: each leaf's role is read as validated. The data the page gave the mount changed afterwards, a not-yet-testable leaf's evidence to
+     supported and an unrecorded one's to contradicted, then each selected: its mark, its inspector and its announcements keep the role it
+     was drawn with */
+  C.evFrozen = async () => { FX.mode('one'); if (FX.inst.D) { try { FX.inst.D.destroy(); } catch (e) {} }
+    const data = FX.DATA.access(), m = FX.mount('D', data); await frames();
+    const a = leafOf(m, (n) => n.state === 'not-yet-testable'), u = leafOf(m, (n) => n.state === 'unrecorded'), raw = (id) => data.nodes.find((n) => n.id === id);
+    raw(a.id).evidence = 'supported'; raw(u.id).evidence = 'contradicted';
+    listen();
+    const read = async (n) => { m.select(null); await frames(); m.select(n.id); await frames();
+      const g = q('#D g.radial-node[data-radial-id="' + CSS.escape(n.id) + '"]'), mk = g.querySelector('.radial-mark');
+      return { mark: mk.classList.contains('radial-mark--hollow') ? 'hollow' : mk.classList.contains('surface-fill') ? 'fill' : 'wash', st: g.style.getPropertyValue('--st'),
+               name: (q('#D .radial-insp-state-name') || {}).textContent || null, none: (q('#D .radial-insp-state--none') || {}).textContent || null }; };
+    const ra = await read(a), ru = await read(u), said = C.said();
+    return { ok: ra.mark === 'hollow' && ra.st === 'var(--evidence-not-yet-testable)' && ra.name === 'Not yet testable' && ru.mark === 'wash' && ru.st === 'var(--fg-1)' &&
+                 ru.name === null && ru.none === 'No evidence recorded' && said.indexOf(a.label + ' selected, Not yet testable') >= 0 && said.indexOf(a.label + ', Not yet testable') >= 0 &&
+                 said.indexOf(u.label + ' selected') >= 0 && said.indexOf(u.label) >= 0 && !said.some((x) => /Supported|Contradicted/.test(x)),
+             d: { a: ra, u: ru, said } }; };
   /* a planted stylesheet fault: not yet testable's swatch drawn with a solid edge */
   C.solidHollow = () => { const s = document.createElement('style'); s.textContent = '.radial-sw--hollow { border-style: solid !important; }'; document.head.appendChild(s); return { planted: true }; };
   /* ---- X: a planted fault in a copy of a module, then the check written for it ---- */
@@ -2659,6 +2676,7 @@ async function run() {
       await E('E8 the swatch facet takes the owner words: an adapter\'s label on it, or a value that is no Evidence State role, is HOOK_MISSING in the system\'s words, the host left as it was', 'evFacetErrors');
       await E('E9 under Evidence State a structured field\'s tone is muted only: a role tone is SECTION in the system\'s words, and muted draws with var(--fg-3)', 'evTone');
       await E('E10 the export, keyed: one control, PNG page; the page plate at 3840x2880 carries the base tokens and the six --evidence-* tokens and no --state- token or unrecorded word; its legend column draws the six words, Not yet testable\'s swatch a dashed circle with no fill, then EVIDENCE STATE, each declaration\'s label then value, and the owner note; its 21 not-yet-testable marks keep their class and a rule with no fill and a dashed edge; the diagram profile and a page plate with its legend off are refused at mount, the diagram plate is no profile, and a plate whose legend model carries no declarations fails as key missing', 'evExport');
+      await E('E13 each place\'s evidence is read as validated: with the data changed after the mount, a not-yet-testable place to supported and an unrecorded one to contradicted, each selected keeps the role it was drawn with in its mark, its inspector and its announcements', 'evFrozen');
       check('E11 no uncaught error on the Evidence State page', Pe.errors.length === 0, J(Pe.errors.slice(0, 3)));
       await Pe.close();
     }
@@ -3069,6 +3087,11 @@ async function run() {
       ['X84 the same word planted fails V4: the facet offers Proposed twice', 'diagrams-radial-contract.js',
        "'correction-requested': 'Correction requested', 'open': 'Open question',", "'correction-requested': 'Proposed', 'open': 'Open question',", 'rvFacets', {},
        (r) => !!r.d.opts && r.d.opts.filter((o) => o[1] === 'Proposed').length === 2]);
+    /* Evidence State's roles read as validated, planted out of a copy of the contract */
+    plants.push(['X90 Evidence State planted to read a leaf\'s evidence live from the data fails E13: the hollow mark\'s inspector says Supported', 'diagrams-radial-contract.js',
+       "function roleOf(x) { var v = x && x.id !== undefined ? evidences.get(x.id) : undefined; return v === undefined ? 'unrecorded' : v; }",
+       "function roleOf(x) { return x && x.evidence !== undefined ? x.evidence : 'unrecorded'; }", 'evFrozen', {},
+       (r) => r.d.a.mark === 'hollow' && r.d.a.name === 'Supported']);
     for (const [name, file, from, to, fn, opts, why] of plants) {
       const Q = await open(b, url, opts);
       const pl = await Q.ev(`C.plant(${J(file)}, ${J(from)}, ${J(to)})`);

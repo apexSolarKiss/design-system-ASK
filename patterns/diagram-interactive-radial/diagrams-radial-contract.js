@@ -311,7 +311,10 @@
       });
     }
     /* Evidence State: every leaf declares its evidence, unrecorded included; a container and an
-       undrawn record take none, and nothing is inferred or aggregated */
+       undrawn record take none, and nothing is inferred or aggregated. Each leaf's role is kept as
+       validated, in a copy the resolver reads, so a later change to the data neither splits a mark
+       from its inspector and announcement nor redraws it */
+    var evidences = new Map();
     if (sem.evidence) {
       nodes.forEach(function (n) {
         if (n.container === true || children.get(n.id).length > 0) {
@@ -321,6 +324,7 @@
         need(!absent(n, 'evidence'), 'NODE_ASSIGNMENT', show(n.id) + ': every leaf declares its evidence, one of ' + EVIDENCE_ROLES.join(', '));
         need(typeof n.evidence === 'string' && EVIDENCE_ROLES.indexOf(n.evidence) >= 0, 'NODE_ASSIGNMENT',
              show(n.id) + ': evidence ' + show(n.evidence) + ' is not one of ' + EVIDENCE_ROLES.join(', '));
+        evidences.set(n.id, n.evidence);
       });
       records.forEach(function (r) {
         need(absent(r, 'evidence'), 'ASSIGNMENT_SCOPE', show(r.id) + ' is an undrawn record: only a leaf takes evidence');
@@ -388,7 +392,7 @@
     });
     return { ids: ids, children: children, depth: depth, planes: planes, states: states, kinds: kinds,
              emptyContainers: emptyContainers, unresolved: unresolved, unsupported: unsupported, semantic: sem,
-             reviews: reviews };
+             evidences: evidences, reviews: reviews };
   }
   /* A leaf's review: a plain object whose outcome is one of the six. Every outcome but none is a whole
      record, its object, actor and scope non-empty strings that each say something, a letter or a number,
@@ -507,9 +511,12 @@
      asserts none, an unrecorded leaf, a container, the root, the structural wash from `var(--fg-1)`:
      no word, no key row. Its six rows carry the owner's words and meanings; its key, its owner note
      and its three declarations are part of reading its color, and its inspector's state section
-     shows the declarations under the role and says when no evidence is recorded. */
-  function evidenceSystem(decl) {
+     shows the declarations under the role and says when no evidence is recorded. Each leaf's role is
+     read as it was validated, never from the data as it may later stand, so its mark, its inspector
+     and its announcement keep one role. */
+  function evidenceSystem(decl, evidences) {
     function asserts(role) { return EVIDENCE_SHOWN.indexOf(role) >= 0; }
+    function roleOf(x) { var v = x && x.id !== undefined ? evidences.get(x.id) : undefined; return v === undefined ? 'unrecorded' : v; }
     var rows = EVIDENCE_SHOWN.map(function (r) { return Object.freeze({ role: r, label: EVIDENCE_WORDS[r], meaning: EVIDENCE_MEANINGS[r] }); });
     var byRole = {};
     rows.forEach(function (x) { byRole[x.role] = x; });
@@ -524,12 +531,12 @@
       none: 'unrecorded',
       rows: Object.freeze(rows),
       tokenNames: Object.freeze(EVIDENCE_SHOWN.map(function (r) { return '--evidence-' + r; })),
-      roleOf: function (x) { return x.evidence === undefined ? 'unrecorded' : x.evidence; },
+      roleOf: roleOf,
       asserts: asserts,
       treatment: function (role) { return EVIDENCE_FILLED.indexOf(role) >= 0 ? 'fill' : role === 'not-yet-testable' ? 'hollow' : 'wash'; },
       paint: function (role) { return 'var(--' + (asserts(role) ? 'evidence-' + role : 'fg-1') + ')'; },
       word: function (role) { return asserts(role) ? EVIDENCE_WORDS[role] : null; },
-      stateOf: function (x) { return x && asserts(x.evidence) ? byRole[x.evidence] : null; },
+      stateOf: function (x) { var r = roleOf(x); return asserts(r) ? byRole[r] : null; },
       note: EVIDENCE_NOTE,
       inspect: Object.freeze({ declarations: true, none: EVIDENCE_NONE }),
       announce: '{word}',
@@ -657,7 +664,7 @@
       unresolved: v.unresolved, unsupported: v.unsupported, hiddenRefs: hiddenRefs,
       kinds: v.kinds, planes: v.planes, states: v.states, emptyContainers: v.emptyContainers,
       kindOf: function (id) { return v.ids.get(id); },
-      system: v.semantic.criterion ? criterionSystem(v.semantic.decl) : v.semantic.evidence ? evidenceSystem(v.semantic.decl)
+      system: v.semantic.criterion ? criterionSystem(v.semantic.decl) : v.semantic.evidence ? evidenceSystem(v.semantic.decl, v.evidences)
         : v.semantic.review ? reviewSystem(v.semantic.decl, v.reviews) : spectralSystem(v.states)
     };
   }
