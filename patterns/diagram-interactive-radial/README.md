@@ -570,7 +570,7 @@ recordOf(x)      null · null · null · a leaf's record as validated, frozen, {
 | a second URL-arrival owner in one document | `radial mount ARRIVAL_OWNER_CONFLICT` |
 | a second instance declaring `theme: 'own'` in one document | `radial mount THEME_OWNER_CONFLICT` |
 | a malformed inspector, facets or export section, or an export profile that leaves no figure area | `radial mount HOOK_MISSING` |
-| under Criterion Assessment, Evidence State or Review State, a swatch facet with a `label` or a value outside the system's roles, or one on items that gives an item a value other than the role the system reads for it; under Criterion Assessment or Evidence State, a `diagram` export profile, or a page profile with `legend: false` | `radial mount HOOK_MISSING` |
+| under Criterion Assessment, Evidence State or Review State, a swatch facet with a `label` or a value outside the system's roles, or one on items whose asserting values for an item are not exactly the role the system reads for it (another role, nothing where that role asserts, or the role more than once); under Criterion Assessment or Evidence State, a `diagram` export profile, or a page profile with `legend: false` | `radial mount HOOK_MISSING` |
 | an inspector section the adapter returns malformed; under Criterion Assessment, Evidence State or Review State, a structured field's tone other than `muted` | `radial inspector SECTION`, when it is rendered |
 | an export plate check fails; under Criterion Assessment or Evidence State, a page plate whose legend model carries no `declarations` list | the export is refused with a brief `reason` (`key missing` for the key); nothing is downloaded |
 | no stage slot, or a listed module's slot missing | `radial mount SLOT` |
