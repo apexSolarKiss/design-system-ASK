@@ -20,7 +20,9 @@
    each in a field of its own. Every word in it is the record's or the owner's; it holds no link or
    control, and nothing in this module writes to a record. Where the adapter's sections hold no
    state section, the owner draws it first, so an item with a decision is never shown without its
-   record.
+   record. So too under Evidence State, whose state section draws the item's role with the claim,
+   scope and basis, not yet testable's with its dashed rail, or says No evidence recorded: an item
+   is never shown without its evidence.
 
    VIEWS
      idle       nothing selected or previewed: the adapter's idle text
@@ -480,8 +482,10 @@
         out.appendChild(el('div', 'radial-insp-title', h.title));
         var secs = cfg.sections(t, ctx);
         if (!Array.isArray(secs)) throw SectionError('sections must return an array');
-        /* under Review State an item is never shown without its record */
-        if (M.system.record && t.type === 'item' && !secs.some(function (x) { return plain(x) && x.type === 'state'; }))
+        /* an item is never shown without what its system says of it: under Review State its record,
+           under Evidence State its evidence with the claim, scope and basis it is read against */
+        if (t.type === 'item' && (M.system.record || (M.system.inspect && M.system.inspect.declarations)) &&
+            !secs.some(function (x) { return plain(x) && x.type === 'state'; }))
           secs = [{ type: 'state' }].concat(secs);
         secs.forEach(function (s, i) { var f = section(s, t, i); if (f) out.appendChild(f); });
         st = t.type === 'item' && t.state ? M.system.paint(t.state.role) : t.type === 'record' ? null : M.system.paint(null);

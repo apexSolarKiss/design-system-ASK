@@ -1556,7 +1556,15 @@ C  the responsive chrome, on the third host and once on the specimen shell: one 
    trigger withdrawn at 520x190 and 320x170 (C40); kept open and readable over the pill a decided
    selection opens (C41); its slot in a hidden wrapper refused KEY_REQUIRED, and its own modules with
    the export added (its module loaded for the attempt) RECORD_WHOLE, each in Review State's words and
-   leaving the host as it was, the shell as published mounting (C42); no uncaught error (C43)
+   leaving the host as it was, the shell as published mounting (C42); no uncaught error (C43).
+   C44 the step-free-access composition mounted again with an adapter whose inspector sections hold no
+   state section: the owner draws it first, after the title, so a not-yet-testable leaf shows Not yet
+   testable, the meaning read from evidence-state.md, Claim, Scope and Basis each labeled with the
+   instance's values, the hollow dot and the 2px dashed lavender-gray rail; a supported leaf the same
+   with no rail; an unrecorded leaf No evidence recorded. C45 the same strip under Criterion
+   Assessment (the facilities shell, a favorable leaf) and Spectral State (the synthetic shell, an
+   earned leaf): the owner draws none, as before. X14, an inspector copy that draws the state section
+   itself under Review State alone, fails C44: no leaf shows its evidence
 ```
 
 M6 checks that `DIAGRAM_RADIAL.VERSION` is 3.
