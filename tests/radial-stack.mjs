@@ -47,7 +47,10 @@
      Q  facets and search: the index; ranking and ties; what a result opens; OR within and AND
         across facets, counts, census and readout; relations; refit, and none for an empty result;
         a filter clearing a hidden selection but not a record; the Escape order; the drawer's
-        bound, edge and refit; exclusivity on a compact canvas; the result keyboard; no match; is-out
+        bound, edge and refit; exclusivity on a compact canvas; the result keyboard; no match; is-out;
+        search and reset by real input on the step-free-access and works-plan previews (a place by its
+        name, each decision word finding only the places that record it, a filtered reset on a wide
+        canvas and on a phone)
      W  export: page and diagram plates in both themes, sizes, determinism, the reader's state
         untouched, a record context left out of the plate, both font routes, failure surfaced on
         the control, teardown
@@ -61,7 +64,7 @@
         owner word; the assessment facet (the owner words, its counts, no unassessed option); the
         inspector's word, criterion and tint; the keyed mount refused without the legend module or a
         resolving role token; the strict swatch facet and the muted-only tone; the page plate with its
-        key, and the diagram plate refused
+        key, and the diagram plate refused; a system declaring no declarations
      E  Evidence State, on the step-free-access composition: the key (the six owner words with the owner's
         meanings, not yet testable's hollow dashed swatch, the system's name, its three declarations and
         the owner note); the announcements and the chooser with the owner word; the evidence facet (the
@@ -69,7 +72,10 @@
         inspector's section (the word, the meaning, the declarations, the dashed rail for not yet testable
         only, and No evidence recorded for an unrecorded leaf); the keyed mount refused without the legend
         module or a resolving role token; the strict swatch facet and the muted-only tone; the page plate
-        with its key and its hollow marks, and the diagram plate refused
+        with its key (each word with its meaning) and its hollow marks, their dashes read as dashes, and the
+        diagram plate refused; the key and the inspector in the dark scheme; the keyboard and a chooser pick
+        by real input on its preview; the chooser's wash for an unrecorded leaf; a system declaring no
+        declarations
      V  Review State, on the works-plan composition: the key (the five owner words, Correction requested on Proposed's magenta, the
         system's name, its subject and the owner note); the announcements naming the recorded decision, never an act; the chooser; the
         review facet; the inspector's decision panel (headed by the node, the separate surface with its perimeter, its outcome label,
@@ -77,7 +83,9 @@
         no record; C18 on the panel on the published shell; the keyed mount refused without the legend or a resolving role token; a
         whole record (the export module refused before any check of its own, whatever its section, and an unlisted inspector, or one
         not open to every reader, refused); the strict swatch facet and the muted-only tone; every published expression's preview
-        still mounting
+        still mounting; selection under real input (a hover, a click, clicks on the panel, a chooser pick) changing no record; the
+        keyboard and a chooser pick by real input on its preview; the chooser's wash for a leaf with none; the panel in the dark
+        scheme; no listener on the panel or in it
      X  controls: a planted fault in a copy of a module fails the check written for it, or, for a
         public expression, in a copy loaded into that page and remounted */
 import { spawn } from 'node:child_process';
