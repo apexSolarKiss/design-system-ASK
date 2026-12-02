@@ -139,6 +139,10 @@
   function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
   function absent(o, k) { return !has(o, k) || o[k] === undefined; }
   function text(v) { return typeof v === 'string' && v.length > 0; }
+  /* a string that says something: at least one letter or number, the test Review Semantics' rule C18
+     applies to a record's words. Evidence State's and Review State's declarations, and a Review State
+     record's fields, are held to it; a value of spaces or punctuation alone names nothing */
+  function says(v) { return typeof v === 'string' && /[\p{L}\p{N}]/u.test(v); }
   /* a plain object from any realm (a page, a frame, a test context): its prototype is null or
      an Object.prototype, never a class, a Date or a Map */
   function plain(v) {
@@ -201,6 +205,7 @@
     var decl = {};
     (crit ? DECLARATIONS : evid ? EVIDENCE_DECLARATIONS : REVIEW_DECLARATIONS).forEach(function (k) {
       need(text(s[k]), 'SEMANTIC_DECLARATION', 'semantic.' + k + ' must be a non-empty string, got ' + show(s[k]));
+      if (!crit) need(says(s[k]), 'SEMANTIC_DECLARATION', 'semantic.' + k + ' must be a string with a letter or a number in it, got ' + show(s[k]));
       decl[k] = s[k];
     });
     return { name: s.system, criterion: crit, evidence: evid, review: rev, decl: decl };
@@ -386,8 +391,9 @@
              reviews: reviews };
   }
   /* A leaf's review: a plain object whose outcome is one of the six. Every outcome but none is a whole
-     record, its object, actor and scope non-empty strings and its condition one where it is given; none
-     records no decision, so it names nothing else. Returned as a frozen copy of exactly what it names. */
+     record, its object, actor and scope non-empty strings that each say something, a letter or a number,
+     and its condition one where it is given; none records no decision, so it names nothing else.
+     Returned as a frozen copy of exactly what it names. */
   function reviewRecord(n) {
     var v = n.review;
     need(plain(v), 'NODE_ASSIGNMENT', show(n.id) + ': review must be a plain object, got ' + show(v));
@@ -401,9 +407,12 @@
     }
     REVIEW_REQUIRED.forEach(function (k) {
       need(text(v[k]), 'REVIEW_RECORD', show(n.id) + ': review.' + k + ' must be a non-empty string, got ' + show(v[k]));
+      need(says(v[k]), 'REVIEW_RECORD', show(n.id) + ': review.' + k + ' must be a string with a letter or a number in it, got ' + show(v[k]));
     });
-    if (!absent(v, 'condition'))
+    if (!absent(v, 'condition')) {
       need(text(v.condition), 'REVIEW_RECORD', show(n.id) + ': review.condition must be a non-empty string when present, got ' + show(v.condition));
+      need(says(v.condition), 'REVIEW_RECORD', show(n.id) + ': review.condition must be a string with a letter or a number in it, got ' + show(v.condition));
+    }
     var copy = { outcome: v.outcome };
     named.forEach(function (k) { copy[k] = v[k]; });
     return Object.freeze(copy);

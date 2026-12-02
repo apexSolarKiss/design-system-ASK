@@ -723,6 +723,10 @@ function criterion(RC, P = FIX) {
    evidence-state.md, so a paraphrase in either place fails. */
 const EV = ['supported', 'partially-supported', 'weakened', 'contradicted', 'unresolved', 'not-yet-testable'];
 const EV_ALL = [...EV, 'unrecorded'];
+/* strings that say nothing, spaces and punctuation alone, each as a refusal shows it; and strings that say something, one letter or
+   number in any script, among spaces and punctuation: the predicate Review Semantics' C18 applies to a record's words */
+const SAYS_NOTHING = [['   ', '"   "'], ['\u2014', '"\u2014"'], ['...', '"..."'], [' - / ', '" - / "'], ['\t\n', '"\\t\\n"']];
+const SAYS_SOMETHING = ['\u2014a', ' 7 ', '\u00e9', '\u65e5', '(x)'];
 const EV_FILLED = ['supported', 'partially-supported', 'weakened', 'contradicted', 'unresolved'];
 const EV_WORDS = { 'supported': 'Supported', 'partially-supported': 'Partially supported', 'weakened': 'Weakened',
                    'contradicted': 'Contradicted', 'unresolved': 'Unresolved', 'not-yet-testable': 'Not yet testable' };
@@ -839,6 +843,16 @@ function evidenceContract(RC, P = EVFIX) {
     });
     add('E3.' + k, `E3 semantic.${k} missing, empty, a number or an object is SEMANTIC_DECLARATION, naming the field`, got.every((g) => g.ok),
       got.filter((g) => !g.ok).map((g) => g.got).join(' · ') || 'missing · empty · 7 · an object');
+  }
+  /* E3n: a declaration must say something: spaces or punctuation alone are SEMANTIC_DECLARATION, as Review Semantics' C18 reads a
+     record's words; one letter or number, in any script, is accepted */
+  for (const [k] of EV_DECLARED) {
+    const off = SAYS_NOTHING.map(([v, shown]) => {
+      const o = result(evid({}, { ...EVSEM, [k]: v })), want = `radial contract SEMANTIC_DECLARATION: semantic.${k} must be a string with a letter or a number in it, got ${shown}`;
+      return o.ok ? shown + ' accepted' : o.code === 'SEMANTIC_DECLARATION' && o.message === want ? null : o.message;
+    }).concat(SAYS_SOMETHING.map((v) => { const o = result(evid({}, { ...EVSEM, [k]: v })); return o.ok ? null : JSON.stringify(v) + ' refused: ' + o.message; })).filter(Boolean);
+    add('E3n.' + k, `E3n semantic.${k} of spaces or punctuation alone is SEMANTIC_DECLARATION: it names nothing; with one letter or number, in any script, it is accepted`,
+      off.length === 0, off.slice(0, 2).join(' · ') || SAYS_NOTHING.length + ' refused · ' + SAYS_SOMETHING.length + ' accepted');
   }
   /* E4: every leaf declares one of the seven */
   const ONE = 'one of ' + EV_ALL.join(', ');
@@ -1032,6 +1046,15 @@ function reviewContract(RC, P = RVFIX) {
     add('W3.subject', 'W3 semantic.subject missing, empty, a number or an object is SEMANTIC_DECLARATION, naming the field', got.every((g) => g.ok),
       got.filter((g) => !g.ok).map((g) => g.got).join(' · ') || 'missing · empty · 7 · an object');
   }
+  /* W3n: the subject must say something: spaces or punctuation alone are SEMANTIC_DECLARATION; a letter or a number is accepted */
+  {
+    const off = SAYS_NOTHING.map(([v, shown]) => {
+      const o = result(rev({}, { ...RVSEM, subject: v })), want = `radial contract SEMANTIC_DECLARATION: semantic.subject must be a string with a letter or a number in it, got ${shown}`;
+      return o.ok ? shown + ' accepted' : o.code === 'SEMANTIC_DECLARATION' && o.message === want ? null : o.message;
+    }).concat(SAYS_SOMETHING.map((v) => { const o = result(rev({}, { ...RVSEM, subject: v })); return o.ok ? null : JSON.stringify(v) + ' refused: ' + o.message; })).filter(Boolean);
+    add('W3n.subject', 'W3n semantic.subject of spaces or punctuation alone is SEMANTIC_DECLARATION: it names nothing; with one letter or number, in any script, it is accepted',
+      off.length === 0, off.slice(0, 2).join(' · ') || SAYS_NOTHING.length + ' refused · ' + SAYS_SOMETHING.length + ' accepted');
+  }
   /* W4: every leaf declares a review, a plain object whose outcome is one of the six */
   refuses('W4.missing', 'W4 a leaf without a review is NODE_ASSIGNMENT: nothing is inferred, not even none', rev({ nodes: [{ id: 'n', label: 'n' }] }), 'NODE_ASSIGNMENT',
     `"n": every leaf declares its review, a record whose outcome is ${RV_ONE}`);
@@ -1063,6 +1086,20 @@ function reviewContract(RC, P = RVFIX) {
     '"n": no decision recorded draws no record, so its review names no object');
   refuses('W5.noneAll', 'W5 none naming a whole record is REVIEW_RECORD, naming every field', rev(leaf({ outcome: 'none', object: 'o', actor: 'a', scope: 's', condition: 'c' })), 'REVIEW_RECORD',
     '"n": no decision recorded draws no record, so its review names no object, actor, scope, condition');
+  /* W5n: a record's fields must say something, as C18 reads the panel that shows them: under each outcome, an object, an actor, a scope
+     or a condition of spaces or punctuation alone is REVIEW_RECORD, naming the field; one letter or number, in any script, is accepted */
+  for (const k of ['object', 'actor', 'scope', 'condition']) {
+    const off = [];
+    for (const o of RV) {
+      for (const [v, shown] of SAYS_NOTHING) {
+        const got = result(rev(leaf(REC(o, { [k]: v })))), want = `radial contract REVIEW_RECORD: "n": review.${k} must be a string with a letter or a number in it, got ${shown}`;
+        if (got.ok || got.code !== 'REVIEW_RECORD' || got.message !== want) off.push(`${o}.${k}=${shown}: ${got.ok ? 'accepted' : got.message}`);
+      }
+      for (const v of SAYS_SOMETHING) { const got = result(rev(leaf(REC(o, { [k]: v })))); if (!got.ok) off.push(`${o}.${k}=${JSON.stringify(v)} refused: ${got.message}`); }
+    }
+    add('W5n.' + k, `W5n under each of the five outcomes, a review whose ${k} is spaces or punctuation alone is REVIEW_RECORD, naming the field; with one letter or number, in any script, it is accepted`,
+      off.length === 0, off.slice(0, 2).join(' · ') || `five outcomes × ${SAYS_NOTHING.length} refused · ${SAYS_SOMETHING.length} accepted`);
+  }
   /* W6: a container and an undrawn record take none */
   refuses('W6.container', 'W6 a review on a declared container is ASSIGNMENT_SCOPE', rev({ nodes: [{ id: 'g', label: 'g', container: true, review: REC('accepted') }, { id: 'n', label: 'n', review: REC('accepted') }] }),
     'ASSIGNMENT_SCOPE', '"g" is a container: only a leaf takes a review');
@@ -1303,6 +1340,9 @@ rejects('X4 a kind with a shape outside the owner set', (() => { const m = G.bas
     ['the evidence roles left open to a host script', 'E8', [["var EVIDENCE_ROLES = Object.freeze(['supported', 'partially-supported', 'weakened', 'contradicted', 'unresolved', 'not-yet-testable', 'unrecorded']);",
       "var EVIDENCE_ROLES = ['supported', 'partially-supported', 'weakened', 'contradicted', 'unresolved', 'not-yet-testable', 'unrecorded'];"]]],
     ['Criterion Assessment given a hollow role', 'M5', [["treatment: function (role) { return asserts(role) ? 'fill' : 'wash'; },", "treatment: function (role) { return role === 'caution' ? 'hollow' : asserts(role) ? 'fill' : 'wash'; },"]]],
+    ['a claim of spaces or punctuation accepted', 'E3n.claim', [["      if (!crit) need(says(s[k]), 'SEMANTIC_DECLARATION',", "      if (false) need(says(s[k]), 'SEMANTIC_DECLARATION',"]]],
+    ['a declaration that says something read as one that is not blank', 'E3n.basis', [["function says(v) { return typeof v === 'string' && /[\\p{L}\\p{N}]/u.test(v); }",
+      "function says(v) { return typeof v === 'string' && v.trim().length > 0; }"]]],
   ];
   MUTATIONS.forEach(([what, target, pairs]) => {
     const text = mutate(pairs);
@@ -1349,6 +1389,11 @@ rejects('X4 a kind with a shape outside the owner set', (() => { const m = G.bas
     ['the record read live from the data', 'W10', [['    return Object.freeze(copy);', '    return v;']]],
     ['a record left writable', 'M6.record', [["fields: Object.freeze(REVIEW_FIELDS.filter(", "fields: (REVIEW_FIELDS.filter("]]],
     ['a selection announced as an act', 'M6.key', [["announce: 'recorded decision: {word}',", "announce: 'selected, {word}',"]]],
+    ['a subject of spaces or punctuation accepted', 'W3n.subject', [["      if (!crit) need(says(s[k]), 'SEMANTIC_DECLARATION',", "      if (false) need(says(s[k]), 'SEMANTIC_DECLARATION',"]]],
+    ['a record field of spaces or punctuation accepted', 'W5n.actor', [["      need(says(v[k]), 'REVIEW_RECORD',", "      need(true, 'REVIEW_RECORD',"]]],
+    ['a condition of spaces or punctuation accepted', 'W5n.condition', [["      need(says(v.condition), 'REVIEW_RECORD',", "      need(true, 'REVIEW_RECORD',"]]],
+    ['a record field that says something read as one that is not blank', 'W5n.object', [["function says(v) { return typeof v === 'string' && /[\\p{L}\\p{N}]/u.test(v); }",
+      "function says(v) { return typeof v === 'string' && v.trim().length > 0; }"]]],
     ['Criterion Assessment given a record', 'M7', [["      stateOf: function (x) { return x && asserts(x.assessment) ? byRole[x.assessment] : null; },\n      note: null,\n      inspect: INSPECT_ROW,\n      announce: '{word}',\n      record: false,",
       "      stateOf: function (x) { return x && asserts(x.assessment) ? byRole[x.assessment] : null; },\n      note: null,\n      inspect: INSPECT_ROW,\n      announce: '{word}',\n      record: true,"]]]
   ];
