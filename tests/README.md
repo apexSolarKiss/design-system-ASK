@@ -1102,7 +1102,10 @@ W  Review State's contract: W1 the system admitted and a near name refused SEMAN
    composition with its counts; W8 its layout the specimen's under both allocations; W9
    R.contract.REVIEW_ROLES frozen; W10 a record kept as validated: the data left unfrozen, and a later
    change to it moving neither the leaf's role nor its record, which no write changes; W11 the legend
-   model built in Node: the five rows with no meaning, Review State, Subject and the note
+   model built in Node: the five rows with no meaning, Review State, Subject and the note; W12 the
+   key's five rows, in the owner's order with the owner's words, where only two outcomes occur (Open
+   question and Declined; Accepted beside none), none never a row; W13 the same five rows in the
+   legend model built in Node from those compositions
 X  negative controls: the invariant checks and the geometry comparison each fail for their
    reason; X4 rejects Spectral State's retired external role, declared or on a node or a record,
    with a message that names it retired, and accepts each of the seven remaining roles; X6 runs
@@ -1132,7 +1135,8 @@ X  negative controls: the invariant checks and the geometry comparison each fail
    left open, the record read live from the data or left writable, a selection announced as an act,
    Criterion Assessment given a record, the subject, a record field or a condition of spaces or
    punctuation accepted, or the test of one read as not blank, Review State's stylesheet named by its
-   system), each failing the check written for it
+   system, the key listing only the outcomes its data records, none given a key row where only two
+   occur), each failing the check written for it; the last two also fail W13 in the legend model
 ```
 
 **The retired role's control is the contract before Spectral State v2.0.** Run against that

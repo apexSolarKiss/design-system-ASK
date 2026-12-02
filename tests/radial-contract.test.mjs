@@ -1032,8 +1032,19 @@ function reviewResolver(RC, P = RVFIX) {
   add('M8', 'M8 sheet names the stylesheet a TOKENS refusal asks for: "the Criterion Assessment stylesheet", "the Evidence State stylesheet", "review-semantics.css" for Review State, whose file defines its tokens, and null for Spectral State',
     JSON.stringify(sheets) === JSON.stringify([['Spectral State', null], ['Criterion Assessment', 'the Criterion Assessment stylesheet'], ['Evidence State', 'the Evidence State stylesheet'], ['Review State', 'review-semantics.css']]) &&
     /--review-accepted\s*:/.test(fs.readFileSync(path.join(ROOT, 'review-semantics.css'), 'utf8')), JSON.stringify(sheets));
+  /* W12: the key is the owner's, never the data's census: whatever outcomes the data records, its rows are the five outcomes in the
+     owner's order with the owner's words, and none is never a row. Two compositions where only two outcomes occur, two decided ones
+     and one decided beside none */
+  const twoRows = REVIEW_ONLY.map(([a, b]) => { const X = asm(reviewOnly(P, a, b)), Y = X.system;
+    return { only: [a, b], error: X.error || null, rows: Y ? Y.rows.map((r) => [r.role, r.label, r.meaning]) : null }; });
+  add('W12', 'W12 the key lists its five rows whatever the data records: where only two outcomes occur (Open question and Declined; Accepted beside none), the rows are still proposed, correction requested, open, accepted and declined in the owner\'s order with the owner\'s words and no meaning, and none is never a row',
+    twoRows.every((x) => !x.error && JSON.stringify(x.rows) === JSON.stringify(RV.map((r) => [r, RV_WORDS[r], null]))),
+    twoRows.map((x) => x.only.join('+') + ': ' + (x.error || x.rows.map((r) => r[0]).join(' · '))).join(' | '));
   return out;
 }
+/* W12's compositions: the test's own, every leaf's review one of the two outcomes given, in turn */
+const REVIEW_ONLY = [['open', 'declined'], ['accepted', 'none']];
+function reviewOnly(P, a, b) { const c = clone(P); leavesOf(c).forEach((n, i) => { n.review = REC(i % 2 ? b : a); }); return c; }
 function reviewContract(RC, P = RVFIX) {
   const out = [], add = (key, name, ok, detail) => out.push({ key, name, ok: !!ok, detail });
   const result = (data) => { try { RC.contract.assemble(data); return { ok: true }; } catch (e) { return { ok: false, code: e.code, message: e.message }; } };
@@ -1178,17 +1189,32 @@ function reviewContract(RC, P = RVFIX) {
   for (const r of reviewContract(R)) check(r.name, r.ok, r.detail);
 }
 /* W11: the legend model under Review State, DOM-free: the five rows with the owner's words and no meaning, the
-   system's name, its subject and the owner note */
-{
+   system's name, its subject and the owner note. W13: the same five rows where only two outcomes occur, so the
+   key the live legend and any plate draw from it lists every outcome, and none never */
+const legendOf = (contractSource) => {
   const ctx = {}; ctx.window = ctx; vm.createContext(ctx);
   for (const f of ['diagrams-radial-contract.js', 'diagrams-radial-legend.js'])
-    vm.runInContext(fs.readFileSync(path.join(DIR, f), 'utf8'), ctx, { filename: f });
-  const RL = ctx.DIAGRAM_RADIAL, cfg = { headings: { state: 'color', line: 'line', shape: 'shape' } };
+    vm.runInContext(f === 'diagrams-radial-contract.js' && contractSource ? contractSource : fs.readFileSync(path.join(DIR, f), 'utf8'), ctx, { filename: f });
+  return ctx.DIAGRAM_RADIAL;
+};
+const LEGEND_CFG = { headings: { state: 'color', line: 'line', shape: 'shape' } };
+/* W13's reading: the legend model's rows for each two-outcome composition, or the error the model threw */
+function reviewKeyRows(RL) {
+  return REVIEW_ONLY.map(([a, b]) => { try { const V = RL.modules.legend.model(RL.contract.assemble(reviewOnly(RVFIX, a, b)), LEGEND_CFG);
+    return { only: [a, b], rows: V.states.map((s) => [s.role, s.label, s.meaning]) }; } catch (e) { return { only: [a, b], error: e.message }; } });
+}
+const keyRowsOk = (rows) => rows.every((x) => !x.error && JSON.stringify(x.rows) === JSON.stringify(RV.map((r) => [r, RV_WORDS[r], null])));
+const keyRowsRead = (rows) => rows.map((x) => x.only.join('+') + ': ' + (x.error || x.rows.map((r) => r[0]).join(' · '))).join(' | ');
+{
+  const RL = legendOf(), cfg = LEGEND_CFG;
   let V; try { V = RL.modules.legend.model(RL.contract.assemble(clone(RVFIX)), cfg); } catch (e) { V = { error: e.message }; }
   check('W11 the Review State legend model: the five rows with the owner\'s words and no meaning, "Review State", Subject with its value, and the owner note',
     !V.error && same(V.states, RV.map((r) => ({ role: r, label: RV_WORDS[r], meaning: null }))) && V.system === 'Review State' &&
     same(V.declarations, [{ field: 'subject', label: 'Subject', value: RVSEM.subject }]) && V.note === RV_NOTE,
     V.error || `${V.states.length} rows · ${V.declarations.map((d) => d.label).join(' · ')} · ${JSON.stringify(V.note)}`);
+  const rows = reviewKeyRows(RL);
+  check('W13 the Review State legend model where only two outcomes occur (Open question and Declined; Accepted beside none): its five rows, proposed, correction requested, open, accepted and declined, in the owner\'s order with the owner\'s words, and no row for none',
+    keyRowsOk(rows), keyRowsRead(rows));
 }
 
 /* ------------------------------------------------------------------ X -- */
@@ -1377,6 +1403,10 @@ rejects('X4 a kind with a shape outside the owner set', (() => { const m = G.bas
   });
 }
 
+/* the Review State key planted to list only the outcomes its data records: W12's mutation, and W13's control */
+const REVIEW_ROWS_FROM = '    var rows = REVIEW_SHOWN.map(function (r) { return Object.freeze({ role: r, label: REVIEW_WORDS[r], meaning: null }); });';
+const REVIEW_ROWS_SEEN = '    var seen = new Set(); reviews.forEach(function (v) { seen.add(v.outcome); });\n' +
+  '    var rows = REVIEW_SHOWN.filter(function (r) { return seen.has(r); }).map(function (r) { return Object.freeze({ role: r, label: REVIEW_WORDS[r], meaning: null }); });';
 /* X9: the M6, M7 and W checks against mutated copies of the contract module, each with one plausible
    regression of Review State: Correction requested given a paint or a word of its own or Proposed's word,
    none given a row or a state token, an outcome relabeled, filled marks washed or hollow, a record accepted
@@ -1393,6 +1423,9 @@ rejects('X4 a kind with a shape outside the owner set', (() => { const m = G.bas
     ['Accepted relabeled Approved', 'M6.words', [["'accepted': 'Accepted', 'declined': 'Declined' };", "'accepted': 'Approved', 'declined': 'Declined' };"]]],
     ['none given a key row and a word', 'M6.rows', [["var REVIEW_SHOWN = ['proposed', 'correction-requested', 'open', 'accepted', 'declined'];",
       "var REVIEW_SHOWN = ['proposed', 'correction-requested', 'open', 'accepted', 'declined', 'none'];"]]],
+    ['none given a key row where only two outcomes occur', 'W12', [["var REVIEW_SHOWN = ['proposed', 'correction-requested', 'open', 'accepted', 'declined'];",
+      "var REVIEW_SHOWN = ['proposed', 'correction-requested', 'open', 'accepted', 'declined', 'none'];"]]],
+    ['the key listing only the outcomes the data records', 'W12', [[REVIEW_ROWS_FROM, REVIEW_ROWS_SEEN]]],
     ['none painted from a Spectral State token', 'M6.paint', [["var STRUCTURAL_WASH = 'var(--fg-1)';", "var STRUCTURAL_WASH = 'var(--state-neutral)';"]]],
     ['a decided outcome washed', 'M6.treatment', [["treatment: function (role) { return REVIEW_SHOWN.indexOf(role) >= 0 ? 'fill' : 'wash'; },",
       "treatment: function (role) { return role !== 'declined' && REVIEW_SHOWN.indexOf(role) >= 0 ? 'fill' : 'wash'; },"]]],
@@ -1429,6 +1462,16 @@ rejects('X4 a kind with a shape outside the owner set', (() => { const m = G.bas
     const hit = res.find((r) => r.key === target);
     check(`X9 ${what} fails ${target}`, failing.includes(target), `failing: ${failing.join(', ') || 'none'} · ${hit ? String(hit.detail).slice(0, 110) : 'no such check'}`);
   });
+  /* W13's controls: the legend model built over the same two mutations, each failing W13's reading for its reason */
+  for (const [what, pairs, why] of [
+    ['the key listing only the outcomes the data records', [[REVIEW_ROWS_FROM, REVIEW_ROWS_SEEN]], (rows) => rows.every((x) => !x.error && x.rows.length < 5 && x.rows.every((r) => r[0] !== 'none'))],
+    ['none given a key row', [["var REVIEW_SHOWN = ['proposed', 'correction-requested', 'open', 'accepted', 'declined'];", "var REVIEW_SHOWN = ['proposed', 'correction-requested', 'open', 'accepted', 'declined', 'none'];"]],
+      (rows) => rows.every((x) => !x.error && x.rows.length === 6 && x.rows[5][0] === 'none')]]) {
+    const text = mutate(pairs);
+    if (text === null) { check(`X9 ${what}: the mutation applies to the legend model`, false, 'a replacement no longer matches the contract source'); continue; }
+    const rows = reviewKeyRows(legendOf(text));
+    check(`X9 ${what} fails W13: the legend model's rows`, !keyRowsOk(rows) && why(rows), keyRowsRead(rows));
+  }
 }
 
 console.log(`\nRESULT ${failed === 0 ? 'ALL PASS' : failed + ' FAILED'} · ${passed} passed`);
