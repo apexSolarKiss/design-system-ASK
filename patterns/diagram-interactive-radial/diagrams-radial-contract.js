@@ -44,9 +44,12 @@
      rule that assigns them; criterion-assessment.md), and every leaf declares
      its assessment. Evidence State takes its owner's six roles, each with its owner word and
      meaning (evidence-state.md, The six roles), and three declarations, the claim, its scope and
-     the basis, and every leaf declares its evidence. Review State takes its owner's five recorded
-     outcomes, each with its owner word (review-semantics.md, The five roles), and one declaration,
-     the subject the decisions concern, and every leaf declares its review: a whole record, or none.
+     the basis, and every leaf declares its evidence. Review State takes five recorded outcomes, each
+     with its owner word: the owner's proposed, open, accepted and declined roles, with Correction
+     requested, a word of proposed, keyed apart in Proposed's paint, as the owner admits for an
+     inspectable decision node (review-semantics.md, The five roles and The inspectable decision
+     node); and one declaration, the subject the decisions concern, and every leaf declares its
+     review: a whole record, or none.
      No other name is admitted, and nothing falls back from one system to another. SYSTEMS,
      ASSESSMENT_ROLES, DECLARATIONS, EVIDENCE_ROLES and REVIEW_ROLES, which R.contract exposes, are
      frozen: no host script can add a system, a role or a declaration to them. */
@@ -77,9 +80,10 @@
   var EVIDENCE_LABELS = { claim: 'Claim', scope: 'Scope', basis: 'Basis' };
   var EVIDENCE_NOTE = 'A gray mark records no evidence. Not yet testable is drawn hollow and dashed, never filled.';
   var EVIDENCE_NONE = 'No evidence recorded';
-  /* Review State: the owner's five outcomes in its order, then none, no decision recorded, which draws
-     no record and takes no word, no key row and no facet option. Correction requested shares
-     Proposed's paint, never its word: a candidate and a requested change are different events. Every
+  /* Review State: the five outcomes in the owner's order of words, Correction requested keyed apart
+     from Proposed, then none, no decision recorded, which draws no record and takes no word, no key row
+     and no facet option. Correction requested shares Proposed's paint and its record panel's
+     data-review, proposed, never its word: a candidate and a requested change are different events. Every
      outcome but none is a whole record, what it concerns, who decided or decides and its scope, with
      any material condition; the words are the owner's, never the data's (review-semantics.md). */
   var REVIEW_ROLES = Object.freeze(['proposed', 'correction-requested', 'open', 'accepted', 'declined', 'none']);
