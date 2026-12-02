@@ -85,7 +85,7 @@
         not open to every reader, refused); the strict swatch facet and the muted-only tone; every published expression's preview
         still mounting; selection under real input (a hover, a click, clicks on the panel, a chooser pick) changing no record; the
         keyboard and a chooser pick by real input on its preview; the chooser's wash for a leaf with none; the panel in the dark
-        scheme; no listener on the panel or in it
+        scheme; no listener on the panel or in it; the live key's five rows where the data records only two outcomes
      X  controls: a planted fault in a copy of a module fails the check written for it, or, for a
         public expression, in a copy loaded into that page and remounted */
 import { spawn } from 'node:child_process';
@@ -1418,6 +1418,22 @@ window.C = (function () {
                  J(decl) === J([['Subject', S.subject]]) && note === RV_NOTE && model.system === 'Review State' &&
                  J(model.declarations) === J([{ field: 'subject', label: 'Subject', value: S.subject }]) && model.note === RV_NOTE,
              d: { order, words: words.map((w) => ({ label: w.label, st: w.st, draw: w.draw, bg: w.bg })), magenta, decl: decl.map((x) => x[0]), note, system: model.system } }; };
+  /* V23: the live key is the owner's, never the data's census. The works plan with every leaf's record one of two outcomes, in turn
+     (Open question and Declined; Accepted beside none, as contract W12 and W13 compose them), each mounted: the outcomes the leaves
+     record are those two, and the key's word rows on the page are still the five owner words in the owner's order, with no none row */
+  C.rvKeySparse = async () => { const d = {};
+    for (const [a, b] of [['open', 'declined'], ['accepted', 'none']]) {
+      FX.mode('one'); if (FX.inst.D) { try { FX.inst.D.destroy(); } catch (e) {} FX.inst.D = null; }
+      const data = FX.DATA.review(); let i = 0;
+      data.nodes.forEach((n) => { if (!n.review) return; const o = i++ % 2 ? b : a;
+        n.review = o === 'none' ? { outcome: o } : { outcome: o, object: 'works request, v1', actor: 'parks board', scope: 'the 2027 works plan' }; });
+      let m; try { m = FX.mount('D', data, { modules: rvMods() }); } catch (e) { d[a + '+' + b] = { error: e.message }; continue; }
+      await frames();
+      const lg = q('#D [data-radial-slot="legend"]');
+      d[a + '+' + b] = { occurs: Array.from(new Set(m.layout.nodes.filter((n) => n.kind === 'leaf').map((n) => n.state))).sort(),
+        rows: Array.from(lg.children).filter((c) => c.querySelector('.radial-legend-sw')).map((c) => c.querySelector('.radial-legend-lbl').textContent) };
+    }
+    return { ok: Object.entries(d).every(([k, x]) => !x.error && J(x.occurs) === J(k.split('+').sort()) && J(x.rows) === J(RV_WORDS)), d }; };
   /* the default announcements: the start message names the system and its subject; a focus and a selection of a decided leaf, and the
      inspector's default, end with its recorded decision, and the selection is never announced as an act; a leaf with none carries
      no decision */
@@ -3114,6 +3130,7 @@ async function run() {
       await V('V17 the review facet counts each place by its recorded decision: an adapter that gives the places with none Accepted is refused HOOK_MISSING, naming the first such place, both values and the system, the host left as it was; the published adapter mounts', 'rvFacetRoles');
       { const r = await KEYED.washChooser(Pv, 'review'); check('V21 the chooser, by a real click where a leaf with none meets another: the leaf with none\'s item shows the wash, neither filled nor hollow: its swatch the wash class on var(--fg-1), no background of its own, no dashed edge, a 1.5px inset line and a 15% layer of --fg-1; the other items filled as their outcomes draw', r.ok, J(r.d).slice(0, 400)); }
       { const r = await KEYED.v22(Pv); check('V22 the record panel is no control: for a leaf of each outcome, DevTools\' own list of the listeners on the inspector\'s record box, the panel and its head, and on everything in it holds no click, key, pointer, mouse or touch listener; the same reading finds the inspector body\'s one click listener', r.ok, J(r.d).slice(0, 400)); }
+      await V('V23 the live key lists its five rows whatever the data records: the works plan with only two outcomes recorded (Open question and Declined; Accepted beside none) mounts, and the key\'s word rows on the page are Proposed, Correction requested, Open question, Accepted and Declined, in the owner\'s order, with no none row', 'rvKeySparse');
       check('V13 no uncaught error on the Review State page', Pv.errors.length === 0, J(Pv.errors.slice(0, 3)));
       await Pv.close();
     }
@@ -3564,6 +3581,16 @@ async function run() {
       ['X124 the export planted to head an empty declaration list fails E17 and A13: each page plate carries its system heading over no declaration', 'diagrams-radial-export.js',
        '            if (m.declarations && m.declarations.length) {', '            if (m.declarations) {', zeroBoth, {},
        (r) => r.d.access.plate.headings.indexOf('EVIDENCE STATE') >= 0 && r.d.facilities.plate.headings.indexOf('CRITERION ASSESSMENT') >= 0 && r.d.access.plate.labels.length === 0]);
+    /* V23's control: the legend's mount planted to draw, under Review State, only the rows whose outcome some node records, its model
+       left whole. The works plan records all five, so its key is unchanged and V1 still passes; the two-outcome compositions' keys drop
+       rows, which fails V23 */
+    const sparseBeside = async (Q) => { const s = await at(Q, 'rvKeySparse'), v1 = await at(Q, 'rvLegend'); return { ok: s.ok, d: Object.assign({ v1: v1.ok }, s.d) }; };
+    plants.push(['X125 the legend planted to draw under Review State only the rows whose outcome the data records fails V23 while V1 still passes on the works plan: the live key shows Open question and Declined, then Accepted alone', 'diagrams-radial-legend.js',
+       '      render(slot, m, api.model.system);',
+       "      var seen = {}; api.model.byId.forEach(function (n) { seen[api.model.system.roleOf(n)] = true; });\n" +
+       "      render(slot, api.model.system.record ? Object.assign({}, m, { states: m.states.filter(function (s) { return seen[s.role]; }) }) : m, api.model.system);",
+       sparseBeside, {},
+       (r) => r.d.v1 === true && !!r.d['open+declined'] && J(r.d['open+declined'].rows) === J(['Open question', 'Declined']) && !!r.d['accepted+none'] && J(r.d['accepted+none'].rows) === J(['Accepted'])]);
     /* the key plate's rail planted out of a copy of the export */
     plants.push(['X88 the page plate planted without the hollow row\'s rail fails E10: the plate\'s key draws no rail', 'diagrams-radial-export.js',
        "              if (tr === 'hollow') gG.appendChild(el('line', {", "              if (false) gG.appendChild(el('line', {", 'evExport', {},
