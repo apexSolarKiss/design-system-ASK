@@ -1581,6 +1581,29 @@ window.C = (function () {
     const block = q('#D .radial-insp-block.has-tone'), tone = block && block.style.getPropertyValue('--tone');
     return { ok: !!err && err.code === 'SECTION' && /^radial inspector SECTION: section \d+ field 0: under Review State a field tone is muted only$/.test(err.message) && tone === 'var(--fg-3)',
              d: { err: err && err.message, tone } }; };
+  /* ---- a strict swatch facet counts each item by its role (A12, E12, V17) ----
+     An adapter whose facet gives an item another role than its data's is refused at the mount, naming the first such item in the
+     layout's order and both values, the host left as it was; the published adapter, whose facet agrees with the data, mounts */
+  const roleWords = (sys, id, took, role) => 'radial mount HOOK_MISSING: facets.declared[0]: item ' + J(id) + ' takes ' + took + ' here, not its role, ' + J(role) +
+    ': a swatch facet under ' + sys + ' must count each item by its role';
+  C.critFacetRoles = async () => { const m = fresh('facilities'); await frames(); const first = leafOf(m, (n) => n.state === 'unassessed');
+    const b = FX.adapterFor('facilities'); b.facets.declared[0].value = (x) => x.assessment === 'unassessed' ? 'favorable' : x.assessment;
+    const remap = refused({ adapter: b }), control = refused({});
+    return { ok: !!first && remap.code === 'HOOK_MISSING' && remap.msg === roleWords('Criterion Assessment', first.id, '"favorable"', 'unassessed') && remap.same && control.code === 'mounted',
+             d: { first: first && first.id, remap, control } }; };
+  C.evFacetRoles = async () => { const m = fresh('access'); await frames();
+    const u = leafOf(m, (n) => n.state === 'unrecorded'), t = leafOf(m, (n) => n.state === 'not-yet-testable');
+    const b = FX.adapterFor('access'); b.facets.declared[0].value = (x) => x.evidence === 'unrecorded' ? 'not-yet-testable' : x.evidence;
+    const c = FX.adapterFor('access'); c.facets.declared[0].value = (x) => x.evidence === 'not-yet-testable' ? undefined : x.evidence;
+    const remap = evRefused({ adapter: b }), dropped = evRefused({ adapter: c }), control = evRefused({});
+    return { ok: !!u && !!t && remap.code === 'HOOK_MISSING' && remap.msg === roleWords('Evidence State', u.id, '"not-yet-testable"', 'unrecorded') && remap.same &&
+                 dropped.code === 'HOOK_MISSING' && dropped.msg === roleWords('Evidence State', t.id, 'nothing', 'not-yet-testable') && dropped.same && control.code === 'mounted',
+             d: { unrecorded: u && u.id, testable: t && t.id, remap, dropped, control } }; };
+  C.rvFacetRoles = async () => { const m = rvFresh(); await frames(); const first = rvLeaf(m, 'none');
+    const b = FX.adapterFor('review'); b.facets.declared[0].value = (x) => x.review && x.review.outcome === 'none' ? 'accepted' : x.review ? x.review.outcome : undefined;
+    const remap = rvRefused({ adapter: b }), control = rvRefused({});
+    return { ok: !!first && remap.code === 'HOOK_MISSING' && remap.msg === roleWords('Review State', first.id, '"accepted"', 'none') && remap.same && control.code === 'mounted',
+             d: { first: first && first.id, remap, control } }; };
   /* E13: each leaf's role is read as validated. The data the page gave the mount changed afterwards, a not-yet-testable leaf's evidence to
      supported and an unrecorded one's to contradicted, then each selected: its mark, its inspector and its announcements keep the role it
      was drawn with */
@@ -2662,6 +2685,7 @@ async function run() {
       await A('A8 the swatch facet takes the owner words: an adapter\'s label on it, or a value that is no Criterion Assessment role, is HOOK_MISSING in the system\'s words, the host left as it was', 'critFacetErrors');
       await A('A9 under Criterion Assessment a structured field\'s tone is muted only: a role tone is SECTION in the system\'s words, and muted draws with var(--fg-3)', 'critTone');
       await A('A10 the export, keyed: one control, PNG page; the page plate at 3840x2880 carries the base tokens and the three --assessment-* tokens and no --state- token, and its legend column draws the three words, then CRITERION ASSESSMENT and each declaration\'s label then value; the diagram profile and a page plate with its legend off are refused at mount, the diagram plate is no profile, and a plate whose legend model carries no declarations fails as key missing', 'critExport');
+      await A('A12 the assessment facet counts each place by its assessment: an adapter that gives the unassessed places Favorable is refused HOOK_MISSING, naming the first such place, both values and the system, the host left as it was; the published adapter mounts', 'critFacetRoles');
       check('A11 no uncaught error on the Criterion Assessment page', Pa.errors.length === 0, J(Pa.errors.slice(0, 3)));
       await Pa.close();
     }
@@ -2681,6 +2705,7 @@ async function run() {
       await E('E8 the swatch facet takes the owner words: an adapter\'s label on it, or a value that is no Evidence State role, is HOOK_MISSING in the system\'s words, the host left as it was', 'evFacetErrors');
       await E('E9 under Evidence State a structured field\'s tone is muted only: a role tone is SECTION in the system\'s words, and muted draws with var(--fg-3)', 'evTone');
       await E('E10 the export, keyed: one control, PNG page; the page plate at 3840x2880 carries the base tokens and the six --evidence-* tokens and no --state- token or unrecorded word; its legend column draws the six words, Not yet testable\'s swatch a dashed circle with no fill, then EVIDENCE STATE, each declaration\'s label then value, and the owner note; its 21 not-yet-testable marks keep their class and a rule with no fill and a dashed edge; the diagram profile and a page plate with its legend off are refused at mount, the diagram plate is no profile, and a plate whose legend model carries no declarations fails as key missing', 'evExport');
+      await E('E12 the evidence facet counts each place by its evidence: an adapter that gives the unrecorded places Not yet testable, or that drops Not yet testable, is refused HOOK_MISSING, naming the first such place, both values and the system, the host left as it was; the published adapter mounts', 'evFacetRoles');
       await E('E13 each place\'s evidence is read as validated: with the data changed after the mount, a not-yet-testable place to supported and an unrecorded one to contradicted, each selected keeps the role it was drawn with in its mark, its inspector and its announcements', 'evFrozen');
       check('E11 no uncaught error on the Evidence State page', Pe.errors.length === 0, J(Pe.errors.slice(0, 3)));
       await Pe.close();
@@ -2703,6 +2728,7 @@ async function run() {
       await V('V14 the inspector open to every reader: its slot, or a wrapper of it, carrying hidden, inert or aria-hidden="true", a closed <dialog> wrapper, a popover wrapper not showing and a closed <details> wrapper, which a selection does not open, are each refused RECORD_WHOLE naming the inspector, before the export where that is listed too, the host left as it was; open, the same mount succeeds, a <details> wrapper standing open included, and the key folded in a closed <details> still passes by the key\'s own rule; collapsed by the reader\'s toggle, its slot carries none of those, and a selection by the API and a keyboard Enter each open it on the record', 'rvInspectorOpen');
       await V('V11 the swatch facet takes the owner words: an adapter\'s label on it, or a value that is no Review State role, is HOOK_MISSING in the system\'s words, the host left as it was', 'rvFacetErrors');
       await V('V12 under Review State a structured field\'s tone is muted only: a role tone is SECTION in the system\'s words, and muted draws with var(--fg-3)', 'rvTone');
+      await V('V17 the review facet counts each place by its recorded decision: an adapter that gives the places with none Accepted is refused HOOK_MISSING, naming the first such place, both values and the system, the host left as it was; the published adapter mounts', 'rvFacetRoles');
       check('V13 no uncaught error on the Review State page', Pv.errors.length === 0, J(Pv.errors.slice(0, 3)));
       await Pv.close();
     }
@@ -3097,6 +3123,10 @@ async function run() {
        "function roleOf(x) { var v = x && x.id !== undefined ? evidences.get(x.id) : undefined; return v === undefined ? 'unrecorded' : v; }",
        "function roleOf(x) { return x && x.evidence !== undefined ? x.evidence : 'unrecorded'; }", 'evFrozen', {},
        (r) => r.d.a.mark === 'hollow' && r.d.a.name === 'Supported']);
+    /* the strict facet's role check planted out of a copy of the facets */
+    plants.push(['X91 the facets planted without the strict facet\'s role check fail E12: the remapped and the dropped facets mount', 'diagrams-radial-facets.js',
+       "        if (strict(f) && f.family === 'items') {", '        if (false) {', 'evFacetRoles', {},
+       (r) => r.d.remap.code === 'mounted' && r.d.dropped.code === 'mounted' && r.d.control.code === 'mounted']);
     for (const [name, file, from, to, fn, opts, why] of plants) {
       const Q = await open(b, url, opts);
       const pl = await Q.ev(`C.plant(${J(file)}, ${J(from)}, ${J(to)})`);
