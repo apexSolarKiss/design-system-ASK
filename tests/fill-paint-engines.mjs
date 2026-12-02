@@ -941,7 +941,8 @@ try {
       worldEdge(eIn) && eIn.marks.every((x) => x[3] >= 2) && floorOk(eFit) && floorOk(eMin) && eMin.k < eFit.k && eFit.k < 2 / 2.4,
       { zoomedIn: edgeRead(eIn), fit: edgeRead(eFit), minimum: edgeRead(eMin), fitFails: floorFails(eFit).length, minFails: floorFails(eMin).length });
     /* the frame and the relations, at the Fit, the minimum zoom and zoomed in: a not-yet-testable leaf of each shape selected, its
-       2px frame clears the floored edge; every relation is drawn as it was, a relation into such a leaf on its full curve */
+       2px frame clears the floored edge; every relation's path and report().obscuredHeads read the same at all three, and a
+       directed relation into such a leaf is cut short at its dashed edge */
     const shapes = await p.evaluate(HOLLOW_SHAPES), fr = {}, hd = {};
     for (const [w, go] of [['fit', FIT], ['minimum', ZOOM_MIN], ['zoomedIn', ZOOM_ON(nyt, 100)]]) { await p.evaluate(go); fr[w] = await p.evaluate(HOLLOW_FRAME(shapes)); hd[w] = await p.evaluate(HOLLOW_HEADS); }
     check(`${S}V5`, `access radial, ${scheme}: a not-yet-testable leaf of each shape (circle, ring, rounded square, diamond, triangle) selected at the Fit, the minimum zoom and zoomed in, its 2px frame's line stands at least 3.25px clear of the dashed edge as drawn; every relation's path and report().obscuredHeads read the same at all three, and the two directed relations into such a leaf are cut short of it as into a filled leaf, zoomed in the head's tip neither inside the mark nor on its dashed edge`,

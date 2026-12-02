@@ -1752,9 +1752,9 @@ window.C = (function () {
              d: { a: ra, u: ru, said } }; };
   /* V16: the works plan shows one state in decision words. Its inspector names a place's own status the park status, and its search finds a
      place by its recorded decision's owner word, never by its park status: with the search's limit raised past the population, Proposed,
-     Accepted, Correction requested, Open question and Declined each find exactly the places that record it (Proposed none of the 18
-     places whose park status alone is proposed). The parks composition's adapter still says status and finds no place
-     by such a word (the control) */
+     Accepted, Correction requested, Open question and Declined each find exactly the places that record it (Proposed none of the 21
+     places whose park status alone is proposed, 18 recording an open question and 3 none). The parks composition's adapter still says
+     status and finds no place by such a word (the control) */
   C.rvSearch = async () => { const a = FX.adapterFor('review'); a.facets.search.limit = 1000;
     const m = rvFresh({ adapter: a }); await frames(); const f = m.service('facets'), d = {}, leaves = m.layout.nodes.filter((n) => n.kind === 'leaf');
     for (const [w, r] of [['Proposed', 'proposed'], ['accepted', 'accepted'], ['correction requested', 'correction-requested'], ['open question', 'open'], ['Declined', 'declined']]) {
