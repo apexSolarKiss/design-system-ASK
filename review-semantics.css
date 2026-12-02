@@ -35,7 +35,9 @@
    .doc-annotation-note, .doc-annotation-item, .doc-annotations,
    .doc-annotation-list and .doc-annotation-range, and the decision record's
    .review-record and .review-record-outcome, which are never elements of that
-   composition. A
+   composition. The inspectable decision node's bounds bind the interactive
+   diagram that admits Review State, today diagram-interactive-radial, whose
+   own tests judge them; its node carries none of this module's classes. A
    data-review, data-evidence or data-state attribute alone opts nothing in
    and paints nothing. Evidence State and Spectral State presentations
    authored outside this composition, such as a consumer's own evidence

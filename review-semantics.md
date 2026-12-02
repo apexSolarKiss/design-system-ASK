@@ -112,7 +112,7 @@ The node is the diagram's own mark: never a `.review-record` and never declared 
 
 ## Applicability
 
-Every rule here applies to elements carrying this module's classes: the annotation composition's `.doc-mark`, `mark.doc-passage-mark`, `.doc-annotation-note`, `.doc-annotation-item`, `.doc-annotations`, `.doc-annotation-list` and `.doc-annotation-range`, and the decision record's `.review-record` and `.review-record-outcome`, which are never elements of that composition. A `data-review`, `data-evidence` or `data-state` attribute alone opts nothing in and paints nothing. Those attribute names already exist outside this composition: [Evidence State](evidence-state.md)'s own consumer example paints `.node[data-evidence]`, and the [`message-archive`](patterns/message-archive/README.md) pattern uses `data-state` with a vocabulary of its own. A keyed state or evidence label, `.state-label` or `.evidence-label` with the range it opens, is [Spectral State](spectral-state.md)'s or Evidence State's own presentation outside this composition. It is never an element of the composition and never sits in its rows, items, lists or notes: there state keeps its square and evidence its dot.
+Every rule here applies to elements carrying this module's classes: the annotation composition's `.doc-mark`, `mark.doc-passage-mark`, `.doc-annotation-note`, `.doc-annotation-item`, `.doc-annotations`, `.doc-annotation-list` and `.doc-annotation-range`, and the decision record's `.review-record` and `.review-record-outcome`, which are never elements of that composition. The inspectable decision node's bounds bind the interactive diagram that admits Review State, today [`diagram-interactive-radial`](patterns/diagram-interactive-radial/README.md#data-contract), whose own tests judge them; its node carries none of this module's classes. A `data-review`, `data-evidence` or `data-state` attribute alone opts nothing in and paints nothing. Those attribute names already exist outside this composition: [Evidence State](evidence-state.md)'s own consumer example paints `.node[data-evidence]`, and the [`message-archive`](patterns/message-archive/README.md) pattern uses `data-state` with a vocabulary of its own. A keyed state or evidence label, `.state-label` or `.evidence-label` with the range it opens, is [Spectral State](spectral-state.md)'s or Evidence State's own presentation outside this composition. It is never an element of the composition and never sits in its rows, items, lists or notes: there state keeps its square and evidence its dot.
 
 ## Checking
 
@@ -206,7 +206,7 @@ C12 compares a mark with its resolved role token. It does not independently esta
    </div>
    ```
 
-6. Outside a reviewed document's annotation, show one decision on its own as a record. In a review summary or a decision or status board it is a panel: the separate surface with its perimeter, opening on its outcome label, its words in the theme's text roles. In a diagram it is a node, declared as one: in SVG the group holds one shape and its text takes the ink. The layout and the fields' type are yours:
+6. Outside a reviewed document's annotation, show one decision on its own as a record. In a review summary or a decision or status board it is a panel: the separate surface with its perimeter, opening on its outcome label, its words in the theme's text roles. In a diagram it is a node, declared as one: in SVG the group holds one shape and its text takes the ink. In an interactive diagram that admits Review State it may instead be an inspectable decision node, whose record its inspector shows whole as a panel (The inspectable decision node, above). The layout and the fields' type are yours:
 
    ```html
    <div class="review-record surface-separate surface-material-page surface-attach-free surface-elevation-flush surface-perimeter" data-review="accepted">
@@ -225,7 +225,7 @@ C12 compares a mark with its resolved role token. It does not independently esta
 
    A link to the reviewed object sits beside the record, never inside it, and no decision recorded draws no record.
 
-7. Keep the labels visible, keep every shown decision's what, who and scope, and do not relabel a role by another axis's name.
+7. Keep the labels visible, keep every shown decision's what, who and scope, an inspectable decision node's through its inspector's panel, and do not relabel a role by another axis's name.
 
 ## What is upstream vs consumer-local
 
