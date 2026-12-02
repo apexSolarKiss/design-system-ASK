@@ -1917,9 +1917,9 @@ V  Review State on the works-plan composition, on its own page: V1 the key (the 
    keyboard Enter; V9's refusal names review-semantics.css, the file that defines --review-*; V11
    the strict swatch facet and V12 the muted-only tone; V16 the works plan showing one state in
    decision words: the inspector naming a place's own status the park status, and the search, its
-   limit raised past the population, finding by Accepted, Correction requested, Open question and
-   Declined exactly the 114, 20, 18 and 12 places that record each, the parks composition still
-   saying status and finding none by such a word; V17 the review facet counting each place by its
+   limit raised past the population, finding by Proposed, Accepted, Correction requested, Open
+   question and Declined exactly the 27, 114, 20, 18 and 12 places that record each, never a place
+   by its park status, the parks composition still saying status and finding none by such a word; V17 the review facet counting each place by its
    recorded decision: an adapter that gives the places with none Accepted refused HOOK_MISSING,
    naming the first such place, both values and the system, the published adapter mounting; V22 the
    record panel no control by its listeners: for a leaf of each outcome, DevTools' own list
@@ -1963,7 +1963,8 @@ V  Review State on the works-plan composition, on its own page: V1 the key (the 
    plants the engine without the inspector's openness, under which every closed slot and wrapper
    mounts, the closed <details> included, and the hidden slot listed with the export is refused for
    the export, failing V14; X89 plants the works plan's adapter without the decision word in its
-   search, failing V16: Accepted finds no place
+   search, failing V16: Accepted finds no place; X118 plants it indexing the park status beside the
+   decision word, failing V16: Proposed also finds the 21 places whose park status alone says proposed
 X  planted faults: OR as AND, the record layer below the selection, rows without direction, an
    unbounded drawer, a panel without its claim, a locator linking anything, the root framed alone,
    a hidden selection kept, a selection refitting the opened sheet, the sheet claiming before it

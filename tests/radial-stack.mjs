@@ -1710,12 +1710,13 @@ window.C = (function () {
                  said.indexOf(u.label + ' selected') >= 0 && said.indexOf(u.label) >= 0 && !said.some((x) => /Supported|Contradicted/.test(x)),
              d: { a: ra, u: ru, said } }; };
   /* V16: the works plan shows one state in decision words. Its inspector names a place's own status the park status, and its search finds a
-     place by its recorded decision's owner word: with the search's limit raised past the population, Accepted, Correction requested, Open
-     question and Declined each find exactly the places that record it. The parks composition's adapter still says status and finds no place
+     place by its recorded decision's owner word, never by its park status: with the search's limit raised past the population, Proposed,
+     Accepted, Correction requested, Open question and Declined each find exactly the places that record it (Proposed none of the 18
+     places whose park status alone is proposed). The parks composition's adapter still says status and finds no place
      by such a word (the control) */
   C.rvSearch = async () => { const a = FX.adapterFor('review'); a.facets.search.limit = 1000;
     const m = rvFresh({ adapter: a }); await frames(); const f = m.service('facets'), d = {}, leaves = m.layout.nodes.filter((n) => n.kind === 'leaf');
-    for (const [w, r] of [['accepted', 'accepted'], ['correction requested', 'correction-requested'], ['open question', 'open'], ['Declined', 'declined']]) {
+    for (const [w, r] of [['Proposed', 'proposed'], ['accepted', 'accepted'], ['correction requested', 'correction-requested'], ['open question', 'open'], ['Declined', 'declined']]) {
       const hits = f.search(w), want = leaves.filter((n) => n.state === r).map((n) => n.id).sort();
       d[r] = { hits: hits.length, want: want.length, same: J(hits.map((h) => h.key).sort()) === J(want) }; }
     m.select(rvLeaf(m, 'accepted').id); await frames();
@@ -1724,7 +1725,7 @@ window.C = (function () {
     const sp = FX.adapterFor('specimen'); sp.facets.search.limit = 1000; const s = fresh('specimen', { adapter: sp }); await frames();
     d.specimen = s.service('facets').search('accepted').length;
     s.select(leafOf(s).id); await frames(); d.specimenLabels = fieldLabels();
-    return { ok: d.accepted.same && d.accepted.want === 114 && d['correction-requested'].same && d['correction-requested'].want === 20 && d.open.same && d.open.want === 18 &&
+    return { ok: d.proposed.same && d.proposed.want === 27 && d.accepted.same && d.accepted.want === 114 && d['correction-requested'].same && d['correction-requested'].want === 20 && d.open.same && d.open.want === 18 &&
                  d.declined.same && d.declined.want === 12 && d.labels.indexOf('park status') >= 0 && d.labels.indexOf('status') < 0 &&
                  d.specimen === 0 && d.specimenLabels.indexOf('status') >= 0 && d.specimenLabels.indexOf('park status') < 0, d }; };
   /* a planted stylesheet fault: not yet testable's swatch drawn with a solid edge */
@@ -2975,7 +2976,7 @@ async function run() {
       await V('V14 the inspector open to every reader: its slot, or a wrapper of it, carrying hidden, inert or aria-hidden="true", a closed <dialog> wrapper, a popover wrapper not showing and a closed <details> wrapper, which a selection does not open, are each refused RECORD_WHOLE naming the inspector, before the export where that is listed too, the host left as it was; open, the same mount succeeds, a <details> wrapper standing open included, and the key folded in a closed <details> still passes by the key\'s own rule; collapsed by the reader\'s toggle, its slot carries none of those, and a selection by the API and a keyboard Enter each open it on the record', 'rvInspectorOpen');
       await V('V11 the swatch facet takes the owner words: an adapter\'s label on it, or a value that is no Review State role, is HOOK_MISSING in the system\'s words, the host left as it was', 'rvFacetErrors');
       await V('V12 under Review State a structured field\'s tone is muted only: a role tone is SECTION in the system\'s words, and muted draws with var(--fg-3)', 'rvTone');
-      await V('V16 the works plan shows one state in decision words: the inspector names a place\'s own status the park status, and the search finds a place by its recorded decision\'s owner word, Accepted, Correction requested, Open question and Declined each exactly the 114, 20, 18 and 12 places that record it; the parks composition still says status and finds no place by such a word', 'rvSearch');
+      await V('V16 the works plan shows one state in decision words: the inspector names a place\'s own status the park status, and the search finds a place by its recorded decision\'s owner word, never by its park status, Proposed, Accepted, Correction requested, Open question and Declined each exactly the 27, 114, 20, 18 and 12 places that record it; the parks composition still says status and finds no place by such a word', 'rvSearch');
       await V('V17 the review facet counts each place by its recorded decision: an adapter that gives the places with none Accepted is refused HOOK_MISSING, naming the first such place, both values and the system, the host left as it was; the published adapter mounts', 'rvFacetRoles');
       { const r = await KEYED.washChooser(Pv, 'review'); check('V21 the chooser, by a real click where a leaf with none meets another: the leaf with none\'s item shows the wash, neither filled nor hollow: its swatch the wash class on var(--fg-1), no background of its own, no dashed edge, a 1.5px inset line and a 15% layer of --fg-1; the other items filled as their outcomes draw', r.ok, J(r.d).slice(0, 400)); }
       { const r = await KEYED.v22(Pv); check('V22 the record panel is no control: for a leaf of each outcome, DevTools\' own list of the listeners on the inspector\'s record box, the panel and its head, and on everything in it holds no click, key, pointer, mouse or touch listener; the same reading finds the inspector body\'s one click listener', r.ok, J(r.d).slice(0, 400)); }
@@ -3432,8 +3433,11 @@ async function run() {
        (r) => J(r.d.undashed) === J(['swatch']) && r.d.missing === null && r.d.rows === null]);
     /* the works plan's search planted out of a copy of its adapter */
     plants.push(['X89 the works plan\'s search planted without the decision word fails V16: Accepted finds no place', 'diagram-interactive-radial.neutral.adapter.js',
-       'd && d.status, decisionWord(e.node)].filter(Boolean)', 'd && d.status].filter(Boolean)', 'rvSearch', {},
-       (r) => r.d.accepted.hits === 0 && r.d.labels.indexOf('park status') >= 0]);
+       'review ? decisionWord(e.node) : d && d.status].filter(Boolean)', 'review ? null : d && d.status].filter(Boolean)', 'rvSearch', {},
+       (r) => r.d.accepted.hits === 0 && r.d.labels.indexOf('park status') >= 0],
+      ['X118 the works plan\'s search planted to index the park status beside the decision word fails V16: Proposed also finds the 21 places whose park status alone says proposed, 18 recording an open question and 3 none', 'diagram-interactive-radial.neutral.adapter.js',
+       'review ? decisionWord(e.node) : d && d.status].filter(Boolean)', 'd && d.status, decisionWord(e.node)].filter(Boolean)', 'rvSearch', {},
+       (r) => r.d.proposed.hits === 48 && r.d.proposed.want === 27 && r.d.accepted.same && r.d.declined.same]);
     /* Evidence State's roles read as validated, planted out of a copy of the contract */
     plants.push(['X90 Evidence State planted to read a leaf\'s evidence live from the data fails E13: the hollow mark\'s inspector says Supported', 'diagrams-radial-contract.js',
        "function roleOf(x) { var v = x && x.id !== undefined ? evidences.get(x.id) : undefined; return v === undefined ? 'unrecorded' : v; }",
