@@ -1961,7 +1961,13 @@ V  Review State on the works-plan composition, on its own page: V1 the key (the 
    listener, the same reading finding the inspector body's one click listener; V23 the live key
    where the data records only two outcomes (the works plan with every leaf's record Open question
    or Declined, then Accepted or none): its word rows on the page the five owner words in the
-   owner's order, with no none row; V13 no uncaught error;
+   owner's order, with no none row; V24 the decision panel's rows standing apart: for a leaf of each
+   outcome and an accepted leaf with a condition, the outcome label and each field's label and value
+   measured on the page, the outcome label ending at least 4px above the first field's label, each
+   value at least 4px above the next field's label, each label at or above its value, every part
+   inside the panel's box and the outcome label as wide as its words, narrower than the panel's
+   content box, the smallest gaps reported (the panel's own sheets leave its layout to the
+   consumer, and the pattern's sheet sets it a column); V13 no uncaught error;
    V19 the same keyboard and chooser walk on the works-plan preview, to a Correction requested leaf,
    each selection announced "<label>, recorded decision: <Word>" by the engine and the inspector,
    never with selected; V21 the chooser, by a real click where a leaf with none meets a decided one:
@@ -2005,7 +2011,9 @@ V  Review State on the works-plan composition, on its own page: V1 the key (the 
    decision word, failing V16: Proposed also finds the 21 places whose park status alone says proposed;
    X125 plants the legend's mount to draw, under Review State, only the rows whose outcome some node
    records, its model left whole, failing V23 (Open question and Declined, then Accepted alone) while
-   V1 still passes on the works plan
+   V1 still passes on the works plan; X126 plants, in the page's stylesheet, the decision panel back
+   to the block layout its own sheets leave it in, failing V24 on every panel it measures (the outcome
+   label ending less than 4px above the first field's label) while V5 under the same plant passes
 X  planted faults: OR as AND, the record layer below the selection, rows without direction, an
    unbounded drawer, a panel without its claim, a locator linking anything, the root framed alone,
    a hidden selection kept, a selection refitting the opened sheet, the sheet claiming before it

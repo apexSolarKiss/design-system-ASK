@@ -85,7 +85,8 @@
         not open to every reader, refused); the strict swatch facet and the muted-only tone; every published expression's preview
         still mounting; selection under real input (a hover, a click, clicks on the panel, a chooser pick) changing no record; the
         keyboard and a chooser pick by real input on its preview; the chooser's wash for a leaf with none; the panel in the dark
-        scheme; no listener on the panel or in it; the live key's five rows where the data records only two outcomes
+        scheme; no listener on the panel or in it; the live key's five rows where the data records only two outcomes; the panel's rows
+        standing apart (its outcome label, each field's label and value, measured on the page)
      X  controls: a planted fault in a copy of a module fails the check written for it, or, for a
         public expression, in a copy loaded into that page and remounted */
 import { spawn } from 'node:child_process';
@@ -1514,6 +1515,38 @@ window.C = (function () {
                  J(d.container) === J([0, 0]) && J(d.root) === J([0, 0]) && J(d.record) === J([0, '']) &&
                  d.noSection.next === 'radial-insp-record' && !!d.noSection.panel && d.noSection.panel.label === 'Accepted',
              d: Object.assign({}, d, Object.fromEntries(RV.map((r) => [r, d[r] ? { review: d[r].review, label: d[r].label, fields: d[r].fields.map((f) => f[0]), controls: d[r].controls, self: d[r].self, host: d[r].host, edge: d[r].edge, tint: d[r].tint, head: d[r].head } : null]))) }; };
+  /* V24: the decision panel's rows stand apart. For a leaf of each outcome, and an accepted leaf with a condition, selected: the outcome
+     label, then each field's label and value in order, measured on the page. The outcome label ends at least 4px above the first
+     field's label, each value at least 4px above the next field's label, and each label at or above its value; every part lies inside
+     the panel's box, and the outcome label is as wide as its words, narrower than the panel's content box. The panel's own sheets do
+     not lay it out (review-semantics.md leaves that to its consumer); the pattern's sheet sets it a column, without which the outcome
+     label meets the first field's label. The smallest of each gap over the six panels leads the detail */
+  C.rvRows = async () => { const m = rvFresh(); await frames(); const d = {};
+    const raw = (id) => m.model.byId.get(id).review, R = (e) => e.getBoundingClientRect(), px = (v) => Math.round(v * 100) / 100;
+    const cond = m.layout.nodes.find((n) => n.kind === 'leaf' && n.state === 'accepted' && raw(n.id).condition !== undefined);
+    for (const [k, n] of RV.map((r) => [r, rvLeaf(m, r)]).concat([['accepted+condition', cond]])) {
+      if (!n) { d[k] = null; continue; }
+      m.select(n.id); await frames();
+      const p = q('#D .radial-insp-record .review-record'), out = p && p.querySelector('.review-record-outcome');
+      if (!p || !out) { d[k] = { id: n.id, panel: !!p, outcomeLabel: !!out }; continue; }
+      const w = raw(n.id), pr = R(p), cs = getComputedStyle(p), or = R(out);
+      const content = pr.width - ['borderLeftWidth', 'borderRightWidth', 'paddingLeft', 'paddingRight'].reduce((s, x) => s + parseFloat(cs[x]), 0);
+      const rows = qa('.radial-insp-field', p).map((f) => { const l = f.querySelector('.radial-insp-lbl'), v = f.querySelector('[data-record-field]');
+        return { field: v ? v.getAttribute('data-record-field') : null, lbl: l ? R(l) : null, val: v ? R(v) : null }; });
+      const whole = rows.length > 0 && rows.every((r) => r.lbl && r.val);
+      const parts = whole ? [or].concat(rows.flatMap((r) => [r.lbl, r.val])) : [or];
+      d[k] = { id: n.id, display: cs.display,
+        fields: rows.map((r) => r.field), want: ['object', 'actor', 'scope', 'condition'].filter((x) => w[x] !== undefined),
+        outcome: whole ? px(rows[0].lbl.top - or.bottom) : null,
+        values: whole ? rows.slice(1).map((r, i) => px(r.lbl.top - rows[i].val.bottom)) : null,
+        labels: whole ? rows.map((r) => px(r.val.top - r.lbl.bottom)) : null,
+        inside: parts.every((b) => b.left >= pr.left && b.right <= pr.right && b.top >= pr.top && b.bottom <= pr.bottom),
+        hug: [px(or.width), px(content)] }; }
+    const all = Object.values(d), min = (f) => { const v = all.flatMap((x) => x && x[f] !== null && x[f] !== undefined ? [].concat(x[f]) : []); return v.length ? Math.min.apply(null, v) : null; };
+    const okRows = (x) => !!x && x.display !== undefined && J(x.fields) === J(x.want) && x.outcome !== null && x.outcome >= 4 &&
+      x.values.every((g) => g >= 4) && x.labels.every((g) => g >= 0) && x.inside && x.hug[0] < x.hug[1];
+    return { ok: all.length === 6 && all.every(okRows) && d['accepted+condition'].fields[3] === 'condition',
+             d: { min: { outcome: min('outcome'), value: min('values'), label: min('labels') }, picks: d } }; };
   /* selection reads a record and changes nothing, through the page's own calls: every leaf selected by the API, an Enter dispatched on
      the stage (an untrusted event) for each of 12 focused leaves, every reference one leaf's inspector offers followed by its button's
      click(), one record opened by the inspector's service and closed by a dispatched Escape, and every review facet option toggled by its
@@ -3131,6 +3164,7 @@ async function run() {
       { const r = await KEYED.washChooser(Pv, 'review'); check('V21 the chooser, by a real click where a leaf with none meets another: the leaf with none\'s item shows the wash, neither filled nor hollow: its swatch the wash class on var(--fg-1), no background of its own, no dashed edge, a 1.5px inset line and a 15% layer of --fg-1; the other items filled as their outcomes draw', r.ok, J(r.d).slice(0, 400)); }
       { const r = await KEYED.v22(Pv); check('V22 the record panel is no control: for a leaf of each outcome, DevTools\' own list of the listeners on the inspector\'s record box, the panel and its head, and on everything in it holds no click, key, pointer, mouse or touch listener; the same reading finds the inspector body\'s one click listener', r.ok, J(r.d).slice(0, 400)); }
       await V('V23 the live key lists its five rows whatever the data records: the works plan with only two outcomes recorded (Open question and Declined; Accepted beside none) mounts, and the key\'s word rows on the page are Proposed, Correction requested, Open question, Accepted and Declined, in the owner\'s order, with no none row', 'rvKeySparse');
+      await V('V24 the decision panel\'s rows stand apart: for a leaf of each outcome and an accepted leaf with a condition, measured on the page, the outcome label ends at least 4px above the first field\'s label, each field\'s value at least 4px above the next field\'s label, each label at or above its value, every part inside the panel\'s box, and the outcome label as wide as its words, narrower than the panel\'s content box', 'rvRows');
       check('V13 no uncaught error on the Review State page', Pv.errors.length === 0, J(Pv.errors.slice(0, 3)));
       await Pv.close();
     }
@@ -3735,6 +3769,14 @@ async function run() {
       const dk = await KEYED.schemeRun(b, url, fns, 'dark', css), lt = await KEYED.schemeRun(b, url, fns, 'light', css);
       let because = false; try { because = !!why(dk); } catch (e) { because = false; }
       check(`${id} ${what}; the light run under the same plant passes`, !dk.ok && dk.inForce && because && lt.ok && lt.inForce, J({ dark: dk.ok, light: lt.ok, because }).slice(0, 300)); }
+    /* V24's control, in the same form: the decision panel planted back to the block layout its own sheets leave it in, in the page's
+       stylesheet; on every panel V24 measures, its outcome label then ends less than 4px above the first field's label, which fails V24
+       for that reason, and V5, which reads the panel's parts and not their layout, under the same plant passes */
+    { const css = '#D .radial-insp-record .radial-insp-panel { display: block !important; }', r = await KEYED.schemeRun(b, url, ['rvRows', 'rvInspector'], 'light', css);
+      const rows = r.d.rvRows, picks = rows.d && rows.d.picks ? Object.values(rows.d.picks) : [];
+      let because = false; try { because = picks.length === 6 && picks.every((x) => !!x && x.display === 'block' && x.outcome !== null && x.outcome < 4); } catch (e) { because = false; }
+      check('X126 the decision panel planted back to block layout in the page\'s stylesheet fails V24: on every panel it measures the outcome label ends less than 4px above the first field\'s label; V5 under the same plant passes',
+        !rows.ok && because && r.d.rvInspector.ok && r.inForce, J({ rows: rows.ok, min: rows.d && rows.d.min, inspector: r.d.rvInspector.ok, because }).slice(0, 300)); }
     /* E16's and V21's controls: the chooser's swatch planted filled whatever its role draws, in a copy of the engine, and the wash
        swatch planted with a solid background in the page's stylesheet */
     { const Q = await open(b, url); const pl = await Q.ev(`C.plant('diagrams-radial-engine.js', ${J("var tr = treatment(n), sw = html('span', 'radial-chooser-sw' + (tr === 'fill' ? '' : ' radial-sw--' + tr));")}, ${J("var tr = treatment(n), sw = html('span', 'radial-chooser-sw');")})`);
