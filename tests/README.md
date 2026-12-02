@@ -1981,13 +1981,21 @@ unassessed word; with controls for a key removed at the click ('key missing') an
 the Spectral specimen, which fails it. Under Evidence State, on the step-free-access composition
 (E29 to E34): the same refusals at mount in the system's words, an Evidence State instance; KEY_REQUIRED
 and TOKENS (evidence-state.css off, naming --evidence-supported); one control; the page plate in both
-themes carrying the six words, the heading Evidence State, the claim, scope and basis and the owner
-note, its tokens the base five and the six evidence tokens, no --state- token and no unrecorded word,
-Not yet testable's key swatch a dashed circle with no fill and its row alone a 2px dashed lavender-gray
-rail at the column's edge, beside its swatch and words, and its 21 marks kept hollow with no fill
-and a dashed edge; with controls for those marks planted with a solid edge before the click (E34a),
-for that reading on the Spectral specimen (E34b), and for an export module planted without the row's
-rail, which fails it on the rail alone and, loaded back, carries the rail again (E34c), each failing it. Under Review State, on the works-plan
+themes carrying the six words, each followed by its meaning exactly as evidence-state.md, The six roles,
+gives it (read from that file, the next row's word or the heading after it), the heading Evidence State,
+the claim, scope and basis and the owner note, its tokens the base five and the six evidence tokens, no
+--state- token and no unrecorded word, Not yet testable's key swatch a dashed circle with no fill and
+its row alone a 2px dashed lavender-gray rail at the column's edge, beside its swatch and words, and its
+21 marks kept hollow with no fill and a dashed edge. Dashed means every dash and gap of the dasharray is
+longer than nothing, read on the plate's rule for each element (polygon, rect and circle), on a ring's
+chip and on the key's swatch: `2.4px, 0px` draws a solid edge and is no dash. With controls for those
+marks planted with a solid edge before the click (E34a), for that reading on the Spectral specimen
+(E34b), for an export module planted without the row's rail, which fails it on the rail alone and,
+loaded back, carries the rail again (E34c), for the dash `2.4px, 0px` planted before the click on the
+polygon and rect marks (E34d), the circle marks (E34e) and a ring's chip (E34f), and in a copy of the
+export module on the key's swatch (E34g), each failing on that element alone, and for Weakened's meaning
+dropped from the legend model at the click, then replaced with a paraphrase, each failing on that row
+(E34h), each failing it. Under Review State, on the works-plan
 composition (E35 to E37): the export module listed with a page profile, a diagram profile or both, and an
 instance listing no inspector, each refused RECORD_WHOLE at the mount in the system's words, before
 anything is drawn and with the host as it was (E35); the same instance without the export mounting with
