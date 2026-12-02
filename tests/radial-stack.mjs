@@ -1189,17 +1189,19 @@ window.C = (function () {
     const kind = (c) => c.classList.contains('radial-legend-h') ? c.textContent : c.classList.contains('radial-legend-note') ? 'note'
       : c.classList.contains('radial-legend-decl') ? 'decl' : c.querySelector('.radial-legend-sw') ? 'word' : 'other';
     const order = kids.slice(0, 12).map(kind);
-    const words = kids.filter((c) => c.querySelector('.radial-legend-sw')).map((c) => { const sw = c.querySelector('.radial-legend-sw'), cs = getComputedStyle(sw);
+    const words = kids.filter((c) => c.querySelector('.radial-legend-sw')).map((c) => { const sw = c.querySelector('.radial-legend-sw'), cs = getComputedStyle(sw), rc = getComputedStyle(c);
       return { label: c.querySelector('.radial-legend-lbl').textContent, sub: (c.querySelector('.radial-legend-sub') || {}).textContent || null,
-               st: sw.style.getPropertyValue('--st'), draw: drawOf(sw), edge: cs.borderTopStyle + ' ' + cs.borderTopColor, bg: cs.backgroundColor }; });
+               st: sw.style.getPropertyValue('--st'), draw: drawOf(sw), edge: cs.borderTopStyle + ' ' + cs.borderTopColor, bg: cs.backgroundColor,
+               rail: [rc.borderLeftWidth, rc.borderLeftStyle, rc.borderLeftColor] }; });
     const decl = kids.filter((c) => c.classList.contains('radial-legend-decl')).map((c) => [c.querySelector('.radial-legend-sub').textContent, c.querySelector('.radial-legend-lbl').textContent]);
     const note = (q('#D .radial-legend-note') || {}).textContent || null, model = m.service('legend').model;
     const want = EV_FIELDS.map((k, i) => ({ field: k, label: EV_LABELS[i], value: S[k] })), lav = evResolve('var(--evidence-not-yet-testable)'), nyt = words[5] || {};
     return { ok: J(words.map((w) => w.label)) === J(EV_WORDS) && words.every((w, i) => w.st === evPaint(EV[i]) && w.draw === evDraw(EV[i]) && w.sub === mean[EV[i]]) &&
                  nyt.edge === 'dashed ' + lav && nyt.bg === 'rgba(0, 0, 0, 0)' &&
+                 J(nyt.rail) === J(['2px', 'dashed', lav]) && words.slice(0, 5).every((w) => w.rail[1] === 'none') &&
                  J(order) === J(['color = evidence on step-free access', 'word', 'word', 'word', 'word', 'word', 'word', 'Evidence State', 'decl', 'decl', 'decl', 'note']) &&
                  J(decl) === J(want.map((x) => [x.label, x.value])) && note === EV_NOTE && model.system === 'Evidence State' && J(model.declarations) === J(want) && model.note === EV_NOTE,
-             d: { order, words: words.map((w, i) => ({ label: w.label, st: w.st, draw: w.draw, edge: w.edge, bg: w.bg, meaning: !!w.sub && w.sub === mean[EV[i]] })),
+             d: { order, words: words.map((w, i) => ({ label: w.label, st: w.st, draw: w.draw, edge: w.edge, bg: w.bg, rail: w.rail, meaning: !!w.sub && w.sub === mean[EV[i]] })),
                   lav, decl: decl.map((x) => x[0]), note, system: model.system } }; };
   /* the default announcements, as A2 reads them: the start message names the system and its claim; a focus and a selection of a
      not-yet-testable leaf, and the inspector's default, end with its owner word, and an unrecorded leaf's carry none */
@@ -1317,6 +1319,10 @@ window.C = (function () {
     for (const w of ['COLOR = EVIDENCE ON STEP-FREE ACCESS'].concat(EV_WORDS, ['EVIDENCE STATE'], EV_FIELDS.flatMap((k, i) => [EV_LABELS[i], S[k]]), [EV_NOTE])) {
       const i = joined.indexOf(' ' + w + ' ', at); if (i < 0) { d.missing = w; break; } at = i + w.length + 1; }
     d.swatches = Array.from(doc.querySelectorAll('.radial-plate-legend rect, .radial-plate-legend circle')).map((e) => [e.localName, e.getAttribute('style') || '']).filter((x) => /--evidence-/.test(x[1]));
+    /* the key's rails: each line in the legend column, and where it stands against not yet testable's swatch */
+    const nytSw = doc.querySelector('.radial-plate-legend circle[style*="--evidence-not-yet-testable"]');
+    d.rails = Array.from(doc.querySelectorAll('.radial-plate-legend line')).map((e) => [e.getAttribute('style') || '', ...['x1', 'y1', 'x2', 'y2'].map((k) => +e.getAttribute(k))]);
+    d.nytAt = nytSw ? [+nytSw.getAttribute('cx'), +nytSw.getAttribute('cy')] : null;
     /* every hollow mark in the plate, and the rules the plate gives it */
     d.hollow = doc.querySelectorAll('.radial-world .radial-mark--hollow').length;
     d.hollowRules = svg.slice(0, Math.max(0, svg.indexOf('</style>'))).split('}').filter((x) => /radial-mark--hollow[^{]*\{/.test(x)).map((x) => { const b = x.slice(x.indexOf('{') + 1);
@@ -1332,6 +1338,8 @@ window.C = (function () {
                  J(d.tokens) === J(['--fg-1', '--fg-2', '--fg-3', '--bg-from', '--bg-to'].concat(EV.map((x) => '--evidence-' + x))) && d.missing === null &&
                  sw.length === 6 && sw.slice(0, 5).every((x, i) => x[0] === 'rect' && x[1] === 'fill: var(--evidence-' + EV[i] + ')') &&
                  nyt[0] === 'circle' && /^fill: none; stroke: var\(--evidence-not-yet-testable\);.* stroke-dasharray: [1-9]/.test(nyt[1]) &&
+                 d.rails.length === 1 && d.rails[0][0] === 'fill: none; stroke: var(--evidence-not-yet-testable); stroke-width: 2; stroke-dasharray: 4 3' && !!d.nytAt &&
+                 d.rails[0][1] === d.rails[0][3] && d.rails[0][1] < d.nytAt[0] - 5 && d.rails[0][2] < d.nytAt[1] - 5 && d.rails[0][4] > d.nytAt[1] + 5 &&
                  d.hollow === 21 && d.hollowRules.length > 0 && d.hollowRules.every((x) => x[0] === 'rgba(0, 0, 0, 0)' && !!x[1] && x[1] !== 'none' && x[2] === 'var(--st)') &&
                  d.diagram === 'no such profile' && d.key === 'key missing' &&
                  d.refuseDiagram.code === 'HOOK_MISSING' && d.refuseDiagram.msg === 'radial mount HOOK_MISSING: export.profiles.diagram is refused: an Evidence State instance exports the page plate with its key' && d.refuseDiagram.same &&
@@ -2695,7 +2703,7 @@ async function run() {
     {
       const Pe = await open(b, url);
       const E = async (name, fn) => { const r = await at(Pe, fn); check(name, r.ok, J(r.d).slice(0, 400)); return r; };
-      await E('E1 the key: the color heading, the six owner words, each with its meaning as evidence-state.md states it, on swatches of their own --evidence-* tokens, the five chromatic roles filled and Not yet testable a round dashed lavender-gray edge with nothing inside it, no unrecorded row; then the heading Evidence State, its three declarations, each label over its value, and the owner note; the legend model carries the system, the declarations and the note', 'evLegend');
+      await E('E1 the key: the color heading, the six owner words, each with its meaning as evidence-state.md states it, on swatches of their own --evidence-* tokens, the five chromatic roles filled and Not yet testable a round dashed lavender-gray edge with nothing inside it, its row alone carrying a 2px dashed lavender-gray rail, no unrecorded row; then the heading Evidence State, its three declarations, each label over its value, and the owner note; the legend model carries the system, the declarations and the note', 'evLegend');
       await E('E2 the default announcements carry the owner word: the start message ends with Color is Evidence State and the claim, and a focus, a selection and the inspector\'s default for a not-yet-testable leaf end with Not yet testable, an unrecorded leaf\'s with none', 'evSay');
       { const r = await KEYED.e3(Pe); check('E3 the chooser, by a real click where a not-yet-testable leaf meets another: each item\'s sub line is its parent · its owner word, its parent alone where it has none, beside a swatch of its own token drawn as its mark draws, Not yet testable\'s hollow', r.ok, J(r.d).slice(0, 400)); }
       await E('E4 the evidence facet offers exactly the six owner words in the owner\'s order, 16, 73, 42, 29, 23 and 21 of the 220 places, on swatches of their own tokens, Not yet testable\'s hollow, and no option for the 16 unrecorded; a filter by Not yet testable bounds the places to 21, and with Supported to 37', 'evFacets');
@@ -2704,7 +2712,7 @@ async function run() {
       await E('E7 TOKENS: where a host style sets --evidence-not-yet-testable to an empty value, the mount is refused naming that token and leaves the host as it was; without the style the same mount succeeds', 'evTokens');
       await E('E8 the swatch facet takes the owner words: an adapter\'s label on it, or a value that is no Evidence State role, is HOOK_MISSING in the system\'s words, the host left as it was', 'evFacetErrors');
       await E('E9 under Evidence State a structured field\'s tone is muted only: a role tone is SECTION in the system\'s words, and muted draws with var(--fg-3)', 'evTone');
-      await E('E10 the export, keyed: one control, PNG page; the page plate at 3840x2880 carries the base tokens and the six --evidence-* tokens and no --state- token or unrecorded word; its legend column draws the six words, Not yet testable\'s swatch a dashed circle with no fill, then EVIDENCE STATE, each declaration\'s label then value, and the owner note; its 21 not-yet-testable marks keep their class and a rule with no fill and a dashed edge; the diagram profile and a page plate with its legend off are refused at mount, the diagram plate is no profile, and a plate whose legend model carries no declarations fails as key missing', 'evExport');
+      await E('E10 the export, keyed: one control, PNG page; the page plate at 3840x2880 carries the base tokens and the six --evidence-* tokens and no --state- token or unrecorded word; its legend column draws the six words, Not yet testable\'s swatch a dashed circle with no fill and its row alone a 2px dashed lavender-gray rail at the column\'s edge beside it, then EVIDENCE STATE, each declaration\'s label then value, and the owner note; its 21 not-yet-testable marks keep their class and a rule with no fill and a dashed edge; the diagram profile and a page plate with its legend off are refused at mount, the diagram plate is no profile, and a plate whose legend model carries no declarations fails as key missing', 'evExport');
       await E('E12 the evidence facet counts each place by its evidence: an adapter that gives the unrecorded places Not yet testable, or that drops Not yet testable, is refused HOOK_MISSING, naming the first such place, both values and the system, the host left as it was; the published adapter mounts', 'evFacetRoles');
       await E('E13 each place\'s evidence is read as validated: with the data changed after the mount, a not-yet-testable place to supported and an unrecorded one to contradicted, each selected keeps the role it was drawn with in its mark, its inspector and its announcements', 'evFrozen');
       check('E11 no uncaught error on the Evidence State page', Pe.errors.length === 0, J(Pe.errors.slice(0, 3)));
@@ -3118,6 +3126,10 @@ async function run() {
       ['X84 the same word planted fails V4: the facet offers Proposed twice', 'diagrams-radial-contract.js',
        "'correction-requested': 'Correction requested', 'open': 'Open question',", "'correction-requested': 'Proposed', 'open': 'Open question',", 'rvFacets', {},
        (r) => !!r.d.opts && r.d.opts.filter((o) => o[1] === 'Proposed').length === 2]);
+    /* the key plate's rail planted out of a copy of the export */
+    plants.push(['X88 the page plate planted without the hollow row\'s rail fails E10: the plate\'s key draws no rail', 'diagrams-radial-export.js',
+       "              if (tr === 'hollow') gG.appendChild(el('line', {", "              if (false) gG.appendChild(el('line', {", 'evExport', {},
+       (r) => !!r.d.rails && r.d.rails.length === 0 && r.d.missing === null]);
     /* Evidence State's roles read as validated, planted out of a copy of the contract */
     plants.push(['X90 Evidence State planted to read a leaf\'s evidence live from the data fails E13: the hollow mark\'s inspector says Supported', 'diagrams-radial-contract.js',
        "function roleOf(x) { var v = x && x.id !== undefined ? evidences.get(x.id) : undefined; return v === undefined ? 'unrecorded' : v; }",
@@ -3156,6 +3168,12 @@ async function run() {
       check('X78 the dashed rail planted out of the stylesheet fails E5: Not yet testable\'s section carries no rail',
         pl.dropped === 1 && !r.ok && !!r.d['not-yet-testable'] && r.d['not-yet-testable'].rail[1] === 'none' && r.d['not-yet-testable'].name === 'Not yet testable',
         pl.dropped === 1 ? J(r.d['not-yet-testable'] || r.d).slice(0, 200) : 'the rule could not be dropped: ' + J(pl));
+      await Q.close(); }
+    { const Q = await open(b, url); const pl = await Q.ev(`C.dropRule('radial-legend-row--hollow')`);
+      let r = { ok: true, d: 'not run' }; if (pl.dropped === 1) { try { r = await at(Q, 'evLegend'); } catch (e) { r = { ok: false, d: 'threw: ' + String(e).slice(0, 120) }; } }
+      check('X87 the key row\'s dashed rail planted out of the stylesheet fails E1: Not yet testable\'s key row carries no rail, its word and hollow swatch kept',
+        pl.dropped === 1 && !r.ok && !!r.d.words && r.d.words.length === 6 && r.d.words[5].rail[1] === 'none' && r.d.words[5].label === 'Not yet testable' && r.d.words[5].draw === 'hollow',
+        pl.dropped === 1 ? J(r.d.words ? r.d.words[5] : r.d).slice(0, 200) : 'the rule could not be dropped: ' + J(pl));
       await Q.close(); }
     /* the export refusal, layered: the engine planted without its RECORD_WHOLE refusal of the export fails V10 for the reason the refusal
        is checked first: a valid export section is still refused, at the export module's own refusal, in the same words, but the published

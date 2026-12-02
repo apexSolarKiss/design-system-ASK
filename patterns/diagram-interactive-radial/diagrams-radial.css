@@ -186,6 +186,9 @@ body.radial-page {
 .radial-legend-lbl { color: var(--fg-1); display: block; }
 .radial-legend-sub { color: var(--fg-2); font-size: 10px; display: block; line-height: 1.28; }
 .radial-legend-sw { width: 11px; height: 11px; border-radius: 3px; flex: none; margin-top: 3px; background: var(--st); }
+/* a hollow role's key row carries the inspector's 2px dashed rail in the role's color, so the key
+   holds the role's whole contract: its color, the dashed rail, the hollow marker and its word */
+.radial-legend-row--hollow { border-left: 2px dashed var(--st); padding-left: 9px; }
 /* a swatch for no asserted role shows the marks' wash: the color at 15% inside its own line; a
    hollow role's swatch is the surface treatments' hollow marker: a round dashed edge in its color
    and nothing inside it */

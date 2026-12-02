@@ -692,7 +692,7 @@
             heading(m.headings.state);
             m.states.forEach(function (s) {
               /* a role is drawn as the marks draw it: its fill, a hollow dashed circle, or the wash */
-              var pnt = model.system.paint(s.role), tr = model.system.treatment(s.role);
+              var pnt = model.system.paint(s.role), tr = model.system.treatment(s.role), top = y;
               gG.appendChild(tr === 'hollow'
                 ? el('circle', { cx: x0 + 15, cy: num(y + 9), r: 5, style: 'fill: none; stroke: ' + pnt + '; stroke-width: 2; stroke-dasharray: 2.4 1.53' })
                 : el('rect', { x: x0 + 9, y: num(y + 3), width: 12, height: 12, rx: 3, style: tr === 'fill'
@@ -700,6 +700,10 @@
                   : 'fill: ' + pnt + '; fill-opacity: 0.15; stroke: ' + pnt + '; stroke-width: 1.5' }));
               rowText('label', s.label, 19, 14);
               if (note(s.meaning)) rowText('meaning', s.meaning, 16, 12);
+              /* a hollow role's row carries the live key's 2px dashed rail in its color, at the column's
+                 left edge, beside the whole row: the key holds the role's whole contract */
+              if (tr === 'hollow') gG.appendChild(el('line', { x1: x0 + 1, y1: num(top + 1), x2: x0 + 1, y2: num(y + 3),
+                style: 'fill: none; stroke: ' + pnt + '; stroke-width: 2; stroke-dasharray: 4 3' }));
               y += 7;
             });
             /* a keyed system's name, then each declaration under its label, across the column */

@@ -571,21 +571,28 @@ try {
   const hollowRulesE = (s) => s.slice(0, Math.max(0, s.indexOf('</style>'))).split('}').filter((x) => /radial-mark--hollow[^{]*\{/.test(x)).map((x) => { const b = x.slice(x.indexOf('{') + 1);
     return [(/(?:^|;)fill:([^;]*)/.exec(b) || [])[1], (/stroke-dasharray:([^;]*)/.exec(b) || [])[1]]; });
   const hollowMarksE = (s) => (s.match(/<[a-z]+ class="radial-mark radial-mark--hollow"/g) || []).length;
+  /* the key's rails: each line in the legend column, its style and ends; and not yet testable's swatch, a dashed circle, by its center */
+  const railsE = (s) => { const leg = s.slice(s.indexOf('radial-plate-legend'), s.indexOf('radial-plate-caption-block'));
+    return (leg.match(/<line\b[^>]*>/g) || []).map((x) => [(/style="([^"]*)"/.exec(x) || [])[1], ...['x1', 'y1', 'x2', 'y2'].map((k) => +(new RegExp(' ' + k + '="([-\\d.]+)"').exec(x) || [])[1])]); };
+  const nytAtE = (s) => { const c = /<circle\b[^>]*style="[^"]*--evidence-not-yet-testable[^"]*"[^>]*>/.exec(s.slice(s.indexOf('radial-plate-legend'))); return c ? [+/ cx="([-\d.]+)"/.exec(c[0])[1], +/ cy="([-\d.]+)"/.exec(c[0])[1]] : null; };
+  const railOk = (x) => x.rails.length === 1 && x.rails[0][0] === 'fill: none; stroke: var(--evidence-not-yet-testable); stroke-width: 2; stroke-dasharray: 4 3' && !!x.nytAt &&
+    x.rails[0][1] === x.rails[0][3] && x.rails[0][1] < x.nytAt[0] - 5 && x.rails[0][2] < x.nytAt[1] - 5 && x.rails[0][4] > x.nytAt[1] + 5;
   const readE = (r) => { const s = r.svg || ''; const d = r.png ? ihdr(save(r, r.filename)) : null;
     return { ok: r.ok, reason: r.reason, filename: r.filename, theme: r.theme, png: d && `${d.width}x${d.height}`, missing: missingE(s),
              heading: /class="radial-plate-heading"[^>]*>(?:<tspan>)?EVIDENCE STATE</.test(s), tokens: plateTokens(s), swatches: swatchesE(s),
-             hollow: hollowMarksE(s), rules: hollowRulesE(s), state: (s.match(/--state-/g) || []).length, unrecorded: (s.match(/Unrecorded|No evidence recorded/g) || []).length }; };
+             hollow: hollowMarksE(s), rules: hollowRulesE(s), state: (s.match(/--state-/g) || []).length, unrecorded: (s.match(/Unrecorded|No evidence recorded/g) || []).length,
+             rails: railsE(s), nytAt: nytAtE(s) }; };
   const keyPlateE = async (scheme) => { await theme(scheme); return readE(await run('page')); };
   const hollowOk = (x) => x.hollow === 21 && x.rules.length > 0 && x.rules.every(([f, da]) => f === 'rgba(0, 0, 0, 0)' && !!da && da !== 'none');
   const plateOkE = (x, t) => x.ok && x.theme === t && x.filename === `radial-access-page-3840x2880-${t}.png` && x.png === '3840x2880' && x.missing === null && x.heading &&
     JSON.stringify(x.tokens) === JSON.stringify(TOKE) && x.state === 0 && x.unrecorded === 0 && x.swatches.length === 6 &&
     x.swatches.slice(0, 5).every(([el, st], i) => el === 'rect' && st === 'fill: var(--evidence-' + EVR[i] + ')') &&
-    x.swatches[5][0] === 'circle' && /^fill: none; stroke: var\(--evidence-not-yet-testable\);.* stroke-dasharray: [1-9]/.test(x.swatches[5][1]) && hollowOk(x);
+    x.swatches[5][0] === 'circle' && /^fill: none; stroke: var\(--evidence-not-yet-testable\);.* stroke-dasharray: [1-9]/.test(x.swatches[5][1]) && hollowOk(x) && railOk(x);
   const epL = await keyPlateE('light'), epD = await keyPlateE('dark');
   await theme(null);
-  check('E32', 'Evidence State, the page plate, light: the six words, then the heading "Evidence State", each declaration\'s label and value and the owner note in the legend column; the base and --evidence-* tokens only; Not yet testable\'s swatch a dashed circle with no fill; its 21 marks hollow and dashed; no --state- and no unrecorded word anywhere',
+  check('E32', 'Evidence State, the page plate, light: the six words, then the heading "Evidence State", each declaration\'s label and value and the owner note in the legend column; the base and --evidence-* tokens only; Not yet testable\'s swatch a dashed circle with no fill, and its row alone a 2px dashed lavender-gray rail at the column\'s edge, beside its swatch and words; its 21 marks hollow and dashed; no --state- and no unrecorded word anywhere',
     plateOkE(epL, 'light'), Object.assign({}, epL, { rules: epL.rules.length }));
-  check('E33', 'Evidence State, the page plate, dark: the same key, declarations, note, tokens and hollow marks, no --state- and no unrecorded word', plateOkE(epD, 'dark'), Object.assign({}, epD, { rules: epD.rules.length }));
+  check('E33', 'Evidence State, the page plate, dark: the same key, its rail included, declarations, note, tokens and hollow marks, no --state- and no unrecorded word', plateOkE(epD, 'dark'), Object.assign({}, epD, { rules: epD.rules.length }));
   /* planted before the click: not yet testable's marks drawn with a solid edge; E32's reading of the plate then fails on
      its hollow marks alone; the plant removed, it passes again */
   const solid = await ev(`(async () => { const st = document.createElement('style');
@@ -600,6 +607,18 @@ try {
   const ctlE = readE(Object.assign({}, pageL, { png: null }));
   check('E34b', 'negative control: E32\'s reading fails on the specimen\'s page plate, for its reasons: no Supported, no Evidence State heading, --state- tokens, no hollow mark',
     ctlE.missing === 'Supported' && !ctlE.heading && ctlE.state > 0 && ctlE.hollow === 0 && ctlE.swatches.length === 0, { missing: ctlE.missing, heading: ctlE.heading, state: ctlE.state, hollow: ctlE.hollow });
+  /* a copy of the export module planted without the hollow row's rail, loaded into the page and mounted: E32's reading of its plate fails
+     on the rail alone, the key's words, swatches and hollow marks intact; the original module loaded back, the plate carries it again */
+  const unrailed = await ev(`(async () => { const src = await (await fetch('../patterns/diagram-interactive-radial/diagrams-radial-export.js')).text(),
+      from = "              if (tr === 'hollow') gG.appendChild(el('line', {"; if (src.split(from).length !== 2) return { anchor: false };
+    const out = { anchor: true }; try { (0, eval)(src.replace(from, "              if (false) gG.appendChild(el('line', {")); FX.mount({}, 'access');
+      const r = await FX.exp.run('page'); out.svg = r.svg; } finally { (0, eval)(src); FX.mount({}, 'access'); }
+    const back = await FX.exp.run('page'); out.back = back.svg; return out; })()`);
+  const unrailedRead = unrailed.anchor ? { rails: railsE(unrailed.svg), nytAt: nytAtE(unrailed.svg), missing: missingE(unrailed.svg), hollow: hollowMarksE(unrailed.svg), swatches: swatchesE(unrailed.svg).length } : null;
+  const backRead = unrailed.anchor ? { rails: railsE(unrailed.back), nytAt: nytAtE(unrailed.back) } : null;
+  check('E34c', 'negative control: the export module planted without the hollow row\'s rail fails E32\'s reading of its plate on the rail alone, the key\'s words, six swatches and 21 hollow marks intact; loaded back, the plate carries the rail again',
+    !!unrailedRead && !railOk(unrailedRead) && unrailedRead.rails.length === 0 && unrailedRead.missing === null && unrailedRead.hollow === 21 && unrailedRead.swatches === 6 && railOk(backRead),
+    unrailed.anchor ? { unrailed: unrailedRead, back: backRead } : 'the fault could not be planted: the module text changed');
 
   /* ---------------------------------------- E35-E37 Review State -- */
   /* The works-plan composition, the specimen under Review State: a decision mark is shown only with its whole record, which the

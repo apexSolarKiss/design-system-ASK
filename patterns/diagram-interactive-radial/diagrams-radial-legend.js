@@ -114,10 +114,15 @@
     if (m.states.length) {
       frag.appendChild(div('radial-legend-h', m.headings.state));
       m.states.forEach(function (s) {
-        /* a swatch draws its role as the marks do: its fill, its hollow dashed edge or the wash */
+        /* a swatch draws its role as the marks do: its fill, its hollow dashed edge or the wash. A
+           hollow role's row carries the 2px dashed rail in its color the inspector's section carries,
+           so the key, which every keyed instance shows, holds its whole contract: the color, the
+           dashed rail, the hollow marker and the visible word (Evidence State: not yet testable) */
         var tr = sys.treatment(s.role), sw = span('radial-legend-sw' + (tr === 'fill' ? '' : ' radial-sw--' + tr));
         sw.style.setProperty('--st', sys.paint(s.role));
-        frag.appendChild(row(sw, s.label, s.meaning));
+        var r = row(sw, s.label, s.meaning);
+        if (tr === 'hollow') { r.classList.add('radial-legend-row--hollow'); r.style.setProperty('--st', sys.paint(s.role)); }
+        frag.appendChild(r);
       });
       if (m.declarations && m.declarations.length) {
         frag.appendChild(div('radial-legend-h', m.system));
