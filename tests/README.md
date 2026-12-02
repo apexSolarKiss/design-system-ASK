@@ -1871,8 +1871,9 @@ V  Review State on the works-plan composition, on its own page: V1 the key (the 
    bounding the places to 20 and 47; V5 the inspector's decision panel for each outcome, headed by the
    node's name and identifier: the separate surface with its perimeter in the role's value,
    data-review its paint role, no presentation attribute, the outcome label first, Object, Actor,
-   Scope and any Condition with the data's values, nothing in it or around it that makes it a
-   control, the slot tinted; "No decision recorded" in --fg-3 and no panel for a leaf with none,
+   Scope and any Condition with the data's values, nothing in it, the panel itself included (a
+   button, a link, a tabindex or a role on it), or around it that makes it a control, the slot
+   tinted; "No decision recorded" in --fg-3, with no swatch dot and no panel, for a leaf with none,
    none for a group, the root or a record, and the record drawn first where the adapter's sections
    hold no state section; V6 selection changing nothing: all 220 leaves selected, a keyboard Enter,
    every inspector reference followed, a record opened and closed and each facet option toggled,
@@ -1900,13 +1901,20 @@ V  Review State on the works-plan composition, on its own page: V1 the key (the 
    Declined exactly the 114, 20, 18 and 12 places that record each, the parks composition still
    saying status and finding none by such a word; V17 the review facet counting each place by its
    recorded decision: an adapter that gives the places with none Accepted refused HOOK_MISSING,
-   naming the first such place, both values and the system, the published adapter mounting; V13 no
-   uncaught error;
+   naming the first such place, both values and the system, the published adapter mounting; V22 the
+   record panel no control by its listeners: for a leaf of each outcome, DevTools' own list
+   (DOMDebugger.getEventListeners, the whole subtree) of the listeners on the inspector's record box,
+   the panel and its head, and on everything in it holds no click, key, pointer, mouse or touch
+   listener, the same reading finding the inspector body's one click listener; V13 no uncaught
+   error;
    V15 the five gallery previews mounting at 1280x800 with no page error, and the works-plan preview
    at 390x844 by touch mounting with its inspector collapsed, its slot open, and opening on its
    record at a selection. X79 plants an
    inspector that writes the record as it draws it, failing V6; X80 one that drops the actor and X81
-   one with a button in the panel, failing V5; X82 an engine that announces a selection as an act,
+   one with a button in the panel, failing V5; X98 and X99 plant a swatch dot and a record panel for
+   a leaf with none, and X101 the panel drawn as a button, each failing V5 for that reason; X100
+   plants a key row for none in the resolver, failing V1 on its sixth row; X102 plants a click
+   listener on the panel, failing V22 on every outcome's panel; X82 an engine that announces a selection as an act,
    failing V2; X83 and X84 Correction requested worded as Proposed, failing V1 and V4; X85 plants the
    engine without its refusal of the export, under which a valid export section is still refused by
    the export module itself, in the same words, while the published adapter with no export section,

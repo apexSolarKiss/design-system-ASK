@@ -1377,7 +1377,8 @@ window.C = (function () {
     catch (e) { return { code: e.code, msg: e.message, same: host.outerHTML === before }; }
     finally { if (FX.inst.D) { FX.inst.D.destroy(); FX.inst.D = null; } } };
   /* the record panel the inspector shows, read as data: its head, its classes, its role, its outcome label, its fields, and
-     anything in it or around it that would make it a control */
+     anything in it, the panel itself included, or around it that would make it a control */
+  const CONTROL = 'a, button, input, select, textarea, summary, label, [tabindex], [contenteditable], [role], [onclick]';
   const rvPanel = () => { const box = q('#D .radial-insp-record'), p = box && box.querySelector('.review-record');
     if (!p) return null;
     const lab = p.firstElementChild, cs = getComputedStyle(p);
@@ -1387,7 +1388,7 @@ window.C = (function () {
              review: p.getAttribute('data-review'), presentation: p.getAttribute('data-record-presentation'),
              label: lab && lab.matches('.review-record-outcome.doc-label.surface-bordered-label') ? lab.textContent : null,
              fields: qa('[data-record-field]', p).map((f) => [f.getAttribute('data-record-field'), f.previousElementSibling ? f.previousElementSibling.textContent : null, f.textContent]),
-             controls: qa('a, button, input, select, textarea, summary, label, [tabindex], [contenteditable], [role], [onclick]', p).length + (p.matches('[tabindex], [role]') ? 1 : 0),
+             controls: qa(CONTROL, p).length + (p.matches(CONTROL) ? 1 : 0), self: p.matches(CONTROL),
              host: !!p.parentElement.closest('a, button, summary, label, [role="button"], [role="link"]'),
              edge: cs.borderTopColor, text: p.textContent }; };
   /* the key: the color heading, the five owner words on swatches of their own tokens, Correction requested on Proposed's, with no
@@ -1471,7 +1472,8 @@ window.C = (function () {
     m.select(cond.id); await frames(); d.condition = rvPanel(); d.conditionWant = raw(cond.id);
     m.select(rvLeaf(m, 'none').id); await frames();
     const none = q('#D .radial-insp-state--none'), noneMean = none && none.querySelector('.radial-insp-state-mean');
-    d.none = { text: none ? none.textContent : null, color: noneMean ? getComputedStyle(noneMean).color : null, panels: qa('#D .review-record').length, tint: slot.style.getPropertyValue('--st') };
+    d.none = { text: none ? none.textContent : null, color: noneMean ? getComputedStyle(noneMean).color : null, panels: qa('#D .review-record').length, tint: slot.style.getPropertyValue('--st'),
+               dots: qa('.radial-insp-dot, [class*="radial-sw"]', slot).length };
     m.select(m.layout.nodes.find((n) => n.kind === 'container').id); await frames(); d.container = [qa('#D .review-record').length, qa('#D .radial-insp-state').length];
     m.select(m.model.root.id); await frames(); d.root = [qa('#D .review-record').length, qa('#D .radial-insp-state').length];
     m.service('inspector').openRecord('OFFICE-N'); await frames(); d.record = [qa('#D .review-record').length, slot.style.getPropertyValue('--st')];
@@ -1484,10 +1486,10 @@ window.C = (function () {
       J(x.fields) === J(fieldsOf(x.want)) && x.controls === 0 && !x.host && x.edge === evResolve('var(--review-' + RV_PAINT[r] + ')');
     return { ok: RV.every((r) => okPanel(d[r], r) && J(d[r].head) === J([d[r].label0, d[r].id]) && d[r].tint === rvPaint(r)) &&
                  !!d.condition && J(d.condition.fields) === J(fieldsOf(d.conditionWant)) && d.condition.fields[3][0] === 'condition' && d.condition.controls === 0 &&
-                 d.none.text === 'No decision recorded' && d.none.color === evResolve('var(--fg-3)') && d.none.panels === 0 && d.none.tint === 'var(--fg-1)' &&
+                 d.none.text === 'No decision recorded' && d.none.color === evResolve('var(--fg-3)') && d.none.panels === 0 && d.none.dots === 0 && d.none.tint === 'var(--fg-1)' &&
                  J(d.container) === J([0, 0]) && J(d.root) === J([0, 0]) && J(d.record) === J([0, '']) &&
                  d.noSection.next === 'radial-insp-record' && !!d.noSection.panel && d.noSection.panel.label === 'Accepted',
-             d: Object.assign({}, d, Object.fromEntries(RV.map((r) => [r, d[r] ? { review: d[r].review, label: d[r].label, fields: d[r].fields.map((f) => f[0]), controls: d[r].controls, host: d[r].host, edge: d[r].edge, tint: d[r].tint, head: d[r].head } : null]))) }; };
+             d: Object.assign({}, d, Object.fromEntries(RV.map((r) => [r, d[r] ? { review: d[r].review, label: d[r].label, fields: d[r].fields.map((f) => f[0]), controls: d[r].controls, self: d[r].self, host: d[r].host, edge: d[r].edge, tint: d[r].tint, head: d[r].head } : null]))) }; };
   /* selection reads a record and changes nothing: every leaf selected through the page, a keyboard Enter on the stage, every reference
      the inspector offers followed, the records opened and closed, every review facet option toggled and the hover preview: the data the
      page gave the mount is byte-identical afterwards, and each record still shows as the data gives it; the only controls the inspector
@@ -2556,6 +2558,26 @@ Object.assign(KEYED, {
     return { ok: ['proposed', 'correction-requested', 'open', 'accepted', 'declined'].every((o) => clean(r[o])) && failsFor(r.noActor, 'C18.fields') &&
                  failsFor(r.control, 'C18.inert') && failsFor(r.labelLast, 'C18.label') && errors.length === 0, d: { r, errors } };
   },
+  /* V22: the record panel is no control. For a leaf of each outcome selected, DevTools' own list of the listeners on the inspector's
+     record box (the panel and the head that names its node) and on everything in it (DOMDebugger.getEventListeners, the whole
+     subtree) holds no click, key, pointer, mouse or touch listener. The same reading on the inspector's body finds the one click
+     listener that takes the reader's way back, references and show-all, so the reading reads */
+  async v22(P) {
+    const TYPES = ['click', 'dblclick', 'auxclick', 'contextmenu', 'mousedown', 'mouseup', 'pointerdown', 'pointerup', 'keydown', 'keyup', 'keypress', 'touchstart', 'touchend'];
+    const listeners = async (expr, depth) => { const h = await P.call('Runtime.evaluate', { expression: expr });
+      if (!h.result || !h.result.objectId) return null;
+      try { const l = await P.call('DOMDebugger.getEventListeners', { objectId: h.result.objectId, depth, pierce: true }); return l.listeners.filter((x) => TYPES.includes(x.type)).map((x) => x.type); }
+      finally { await P.call('Runtime.releaseObject', { objectId: h.result.objectId }); } };
+    await P.ev(`(() => { FX.mode('one'); if (FX.inst.D) { try { FX.inst.D.destroy(); } catch (e) {} } FX.mount('D', 'review', { modules: FX.ALL.filter((x) => x !== 'export') }); return true; })()`);
+    const out = {};
+    for (const o of ['proposed', 'correction-requested', 'open', 'accepted', 'declined']) {
+      await P.ev(`(() => { const m = FX.inst.D; m.select(m.layout.nodes.find((x) => x.kind === 'leaf' && x.state === ${J(o)}).id); return true; })()`); await P.frames();
+      out[o] = { panel: await P.ev(`!!document.querySelector('#D .radial-insp-record .review-record')`), listeners: await listeners(`document.querySelector('#D .radial-insp-record')`, -1) };
+    }
+    const body = await listeners(`document.querySelector('#D .radial-insp-body')`, 0);
+    await P.ev(`(FX.inst.D.select(null), true)`);
+    return { ok: Object.values(out).every((x) => x.panel && Array.isArray(x.listeners) && x.listeners.length === 0) && J(body) === J(['click']), d: { out, body } };
+  },
   /* V15: every published expression still mounts, as its gallery preview serves it in this repository (the pattern folder's examples
      read a consumer's vendored foundation mirror, which the repository does not carry, and each view host frames its preview), at
      1280x800 with no page error; and the works-plan preview on a compact canvas, 390x844 by touch, where the inspector starts
@@ -2769,6 +2791,7 @@ async function run() {
       await V('V12 under Review State a structured field\'s tone is muted only: a role tone is SECTION in the system\'s words, and muted draws with var(--fg-3)', 'rvTone');
       await V('V16 the works plan shows one state in decision words: the inspector names a place\'s own status the park status, and the search finds a place by its recorded decision\'s owner word, Accepted, Correction requested, Open question and Declined each exactly the 114, 20, 18 and 12 places that record it; the parks composition still says status and finds no place by such a word', 'rvSearch');
       await V('V17 the review facet counts each place by its recorded decision: an adapter that gives the places with none Accepted is refused HOOK_MISSING, naming the first such place, both values and the system, the host left as it was; the published adapter mounts', 'rvFacetRoles');
+      { const r = await KEYED.v22(Pv); check('V22 the record panel is no control: for a leaf of each outcome, DevTools\' own list of the listeners on the inspector\'s record box, the panel and its head, and on everything in it holds no click, key, pointer, mouse or touch listener; the same reading finds the inspector body\'s one click listener', r.ok, J(r.d).slice(0, 400)); }
       check('V13 no uncaught error on the Review State page', Pv.errors.length === 0, J(Pv.errors.slice(0, 3)));
       await Pv.close();
     }
@@ -3158,6 +3181,25 @@ async function run() {
       ['X84 the same word planted fails V4: the facet offers Proposed twice', 'diagrams-radial-contract.js',
        "'correction-requested': 'Correction requested', 'open': 'Open question',", "'correction-requested': 'Proposed', 'open': 'Open question',", 'rvFacets', {},
        (r) => !!r.d.opts && r.d.opts.filter((o) => o[1] === 'Proposed').length === 2]);
+    /* Review State's none and its record panel: a dot or a panel planted for a leaf with none, none planted as a key row, the panel
+       planted as a button, and a click listener planted on it */
+    plants.push(
+      ['X98 the inspector planted with a swatch dot for a leaf with none fails V5: No decision recorded stands beside a dot', 'diagrams-radial-inspector.js',
+       "          nr.appendChild(el('span', 'radial-insp-state-mean', ins.none));", "          nr.appendChild(el('span', 'radial-insp-dot radial-sw--wash'));\n          nr.appendChild(el('span', 'radial-insp-state-mean', ins.none));", 'rvInspector', {},
+       (r) => !!r.d.none && r.d.none.dots === 1 && r.d.none.panels === 0 && r.d.none.text === 'No decision recorded'],
+      ['X99 the inspector planted with a record panel for a leaf with none fails V5: a panel stands under No decision recorded', 'diagrams-radial-inspector.js',
+       "          frag.appendChild(nr);\n", "          frag.appendChild(nr);\n          if (M.system.record) { var np = el('div', 'review-record surface-separate surface-perimeter'); np.setAttribute('data-review', 'proposed'); frag.appendChild(np); }\n", 'rvInspector', {},
+       (r) => !!r.d.none && r.d.none.panels === 1 && r.d.none.dots === 0 && r.d.none.text === 'No decision recorded'],
+      ['X100 the resolver planted with a key row for none fails V1: a sixth row stands under the color heading', 'diagrams-radial-contract.js',
+       '    var rows = REVIEW_SHOWN.map(function (r) { return Object.freeze({ role: r, label: REVIEW_WORDS[r], meaning: null }); });',
+       "    var rows = REVIEW_SHOWN.concat(['none']).map(function (r) { return Object.freeze({ role: r, label: REVIEW_WORDS[r] || 'No decision recorded', meaning: null }); });", 'rvLegend', {},
+       (r) => !!r.d.words && r.d.words.length === 6 && r.d.words[5].label === 'No decision recorded'],
+      ['X101 the inspector planted to draw the record panel as a button fails V5: the panel itself is a control', 'diagrams-radial-inspector.js',
+       "      var panel = el('div', 'review-record surface-separate", "      var panel = el('button', 'review-record surface-separate", 'rvInspector', {},
+       (r) => !!r.d.accepted && r.d.accepted.self === true && r.d.accepted.controls === 1],
+      ['X102 the inspector planted with a click listener on the record panel fails V22: DevTools lists it on every outcome\'s panel', 'diagrams-radial-inspector.js',
+       '      box.appendChild(panel);\n', "      box.appendChild(panel);\n      panel.addEventListener('click', function () {});\n", KEYED.v22, {},
+       (r) => Object.values(r.d.out).every((x) => J(x.listeners) === J(['click'])) && J(r.d.body) === J(['click'])]);
     /* the key plate's rail planted out of a copy of the export */
     plants.push(['X88 the page plate planted without the hollow row\'s rail fails E10: the plate\'s key draws no rail', 'diagrams-radial-export.js',
        "              if (tr === 'hollow') gG.appendChild(el('line', {", "              if (false) gG.appendChild(el('line', {", 'evExport', {},
