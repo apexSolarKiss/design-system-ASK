@@ -1518,6 +1518,39 @@ window.C = (function () {
     const allowed = ['radial-insp-back', 'radial-insp-ref', 'radial-insp-more'];
     return { ok: after === before && off.length === 0 && stray.length === 0 && Array.from(seen).every((k) => allowed.indexOf(k) >= 0) && leaves.length === 220,
              d: { same: after === before, off: off.slice(0, 3), stray: stray.slice(0, 3), controls: Array.from(seen), leaves: leaves.length, ref: !!withRef } }; };
+  /* E17, A13: a keyed system that declares no declarations, as the pattern README says it may ("A keyed system declares zero or more
+     declarations: the start announcement, the legend and the page plate each draw its declarations only where it has them"). The
+     step-free-access composition under Evidence State, or the visitor-facilities one under Criterion Assessment, mounted through a contract
+     whose resolver gives its system an empty declaration list (data alone cannot: both systems require theirs), then read: the mount
+     succeeds; the start message ends "Color is <Title>." with no declaration clause; the live key draws its word rows (and Evidence
+     State's note) with no system heading and no declaration row; the page plate is made, its key's words there with no system heading and
+     no declaration's label; an item's inspector shows its word with no declaration under it */
+  C.zeroDecl = async (name) => { FX.mode('one'); if (FX.inst.D) { try { FX.inst.D.destroy(); } catch (e) {} FX.inst.D = null; }
+    const R = DIAGRAM_RADIAL, orig = R.contract.assemble, d = {}; let m = null;
+    R.contract.assemble = function () { const A = orig.apply(this, arguments);
+      return Object.assign({}, A, { system: Object.freeze(Object.assign({}, A.system, { declarations: Object.freeze([]) })) }); };
+    try { m = FX.mount('D', name); } catch (e) { d.mount = e.message; } finally { R.contract.assemble = orig; }
+    if (!m) return { ok: false, d };
+    await frames();
+    const ev = name === 'access', title = ev ? 'Evidence State' : 'Criterion Assessment', words = ev ? EV_WORDS : ['Favorable', 'Caution', 'Adverse'];
+    const labels = ev ? EV_LABELS : ['Criterion', 'Direction', 'Scope', 'Basis', 'Rule'], root = m.model.root.label, stage = q('#D [data-radial-slot="stage"]');
+    d.declarations = m.model.system.declarations.length;
+    listen(); stage.focus({ preventScroll: true }); d.keyboard = stage.matches(':focus-visible'); await frames(); d.start = C.said()[0] || null; stage.blur();
+    const lg = q('#D [data-radial-slot="legend"]');
+    d.headings = qa('.radial-legend-h', lg).map((x) => x.textContent); d.decl = qa('.radial-legend-decl', lg).length;
+    d.words = qa('.radial-legend-row', lg).filter((x) => x.querySelector('.radial-legend-sw')).map((x) => x.querySelector('.radial-legend-lbl').textContent);
+    d.note = (q('.radial-legend-note', lg) || {}).textContent || null;
+    const r = await m.service('export').run('page').catch((e) => ({ ok: false, reason: e.reason || String(e) }));
+    const doc = new DOMParser().parseFromString(r.svg || '<svg/>', 'image/svg+xml'), lines = Array.from(doc.querySelectorAll('.radial-plate-legend text')).map((t) => t.textContent);
+    d.plate = { ok: r.ok, reason: r.reason || null, headings: Array.from(doc.querySelectorAll('.radial-plate-legend .radial-plate-heading')).map((t) => t.textContent),
+                words: words.filter((w) => lines.indexOf(w) >= 0).length, labels: labels.filter((l) => lines.indexOf(l) >= 0) };
+    m.select(m.layout.nodes.find((n) => n.kind === 'leaf' && n.state === (ev ? 'not-yet-testable' : 'favorable')).id); await frames();
+    d.inspector = { name: (q('#D .radial-insp-state-name') || {}).textContent || null, decl: qa('#D .radial-insp-decl').length };
+    const want = root + '. Arrow keys move between nodes; Enter selects; Escape clears. ' + root + ', the center. Color is ' + title + '.';
+    return { ok: !d.mount && d.declarations === 0 && d.keyboard && d.start === want && d.headings.indexOf(title) < 0 && d.decl === 0 && J(d.words) === J(words) &&
+                 (ev ? d.note === EV_NOTE : d.note === null) && d.plate.ok && d.plate.headings.indexOf(title.toUpperCase()) < 0 && d.plate.words === words.length && d.plate.labels.length === 0 &&
+                 d.inspector.name === (ev ? 'Not yet testable' : 'Favorable') && d.inspector.decl === 0,
+             d: Object.assign(d, { want }) }; };
   /* E16, V21: a chooser point on the step-free-access or the works-plan composition that offers a leaf asserting no role (an unrecorded
      leaf, a leaf with none) beside one that does, clear of the panel, and that leaf's identifier */
   C.washChooserSetup = async (name) => { const m = fresh(name, name === 'review' ? { modules: rvMods() } : {}); await frames();
@@ -3023,6 +3056,7 @@ async function run() {
       await A('A9 under Criterion Assessment a structured field\'s tone is muted only: a role tone is SECTION in the system\'s words, and muted draws with var(--fg-3)', 'critTone');
       await A('A10 the export, keyed: one control, PNG page; the page plate at 3840x2880 carries the base tokens and the three --assessment-* tokens and no --state- token, and its legend column draws the three words, then CRITERION ASSESSMENT and each declaration\'s label then value; the diagram profile and a page plate with its legend off are refused at mount, the diagram plate is no profile, and a plate whose legend model carries no declarations fails as key missing', 'critExport');
       await A('A12 the assessment facet counts each place by its assessment: an adapter that gives the unassessed places Favorable is refused HOOK_MISSING, naming the first such place, both values and the system, the host left as it was; the published adapter mounts', 'critFacetRoles');
+      await A('A13 Criterion Assessment declaring no declarations, as the pattern README allows (its resolver giving an empty list): the mount succeeds, the start message ends "Color is Criterion Assessment." with no declaration clause, the key draws its three words with no Criterion Assessment heading and no declaration row, the page plate is made with its three words and no such heading or label, and a favorable leaf\'s inspector shows its word with no declaration', 'zeroDecl', 'facilities');
       check('A11 no uncaught error on the Criterion Assessment page', Pa.errors.length === 0, J(Pa.errors.slice(0, 3)));
       await Pa.close();
     }
@@ -3044,6 +3078,7 @@ async function run() {
       await E('E10 the export, keyed: one control, PNG page; the page plate at 3840x2880 carries the base tokens and the six --evidence-* tokens and no --state- token or unrecorded word; its legend column draws the six words, each followed by its meaning exactly as evidence-state.md gives it and then the next row, Not yet testable\'s swatch a dashed circle with no fill and its row alone a 2px dashed lavender-gray rail at the column\'s edge beside it, then EVIDENCE STATE, each declaration\'s label then value, and the owner note; its 21 not-yet-testable marks keep their class and a rule with no fill and a dashed edge for each element, polygon, rect and circle, and a ring\'s chip its own, every dash and gap there and on the key\'s swatch longer than nothing; the diagram profile and a page plate with its legend off are refused at mount, the diagram plate is no profile, and a plate whose legend model carries no declarations fails as key missing', 'evExport');
       await E('E12 the evidence facet counts each place by its evidence: an adapter that gives the unrecorded places Not yet testable, or that drops Not yet testable, is refused HOOK_MISSING, naming the first such place, both values and the system, the host left as it was; the published adapter mounts', 'evFacetRoles');
       await E('E13 each place\'s evidence is read as validated: with the data changed after the mount, a not-yet-testable place to supported and an unrecorded one to contradicted, each selected keeps the role it was drawn with in its mark, its inspector and its announcements', 'evFrozen');
+      await E('E17 Evidence State declaring no declarations, as the pattern README allows (its resolver giving an empty list): the mount succeeds, the start message ends "Color is Evidence State." with no declaration clause, the key draws its six words and the owner note with no Evidence State heading and no declaration row, the page plate is made with its six words and no such heading or label, and a not-yet-testable leaf\'s inspector shows Not yet testable with no declaration under it', 'zeroDecl', 'access');
       { const r = await KEYED.washChooser(Pe, 'access'); check('E16 the chooser, by a real click where an unrecorded leaf meets another: the unrecorded leaf\'s item shows the wash, neither filled nor hollow: its swatch the wash class on var(--fg-1), no background of its own, no dashed edge, a 1.5px inset line and a 15% layer of --fg-1; the other items filled or hollow as their roles draw', r.ok, J(r.d).slice(0, 400)); }
       check('E11 no uncaught error on the Evidence State page', Pe.errors.length === 0, J(Pe.errors.slice(0, 3)));
       await Pe.close();
@@ -3508,6 +3543,19 @@ async function run() {
       ['X108 the inspector planted to flip the panel\'s data-review on a click fails V18: the records hold, and the watched slot sees data-review change', 'diagrams-radial-inspector.js',
        PANEL_IN, PANEL_IN + "      panel.addEventListener('click', function () { panel.setAttribute('data-review', panel.getAttribute('data-review') === 'accepted' ? 'declined' : 'accepted'); });\n", KEYED.v18, {},
        (r) => !!r.d.parts2 && r.d.parts2.same === true && r.d.parts2.flips.length > 0]);
+    /* E17's and A13's controls: a declaration read where there is none, by the start message, the live key and the page plate, each in a
+       copy of its module; each fails both readings, Evidence State's and Criterion Assessment's */
+    const zeroBoth = async (Q) => { const a = await Q.ev('C.zeroDecl("access")'), f = await Q.ev('C.zeroDecl("facilities")'); return { ok: a.ok && f.ok, d: { access: a.d, facilities: f.d } }; };
+    plants.push(
+      ['X122 the engine planted to read the first declaration whatever there is fails E17 and A13: each start message ends with an undefined declaration', 'diagrams-radial-engine.js',
+       "(SYS.declarations && SYS.declarations.length ? ': ' + SYS.declarations[0].value : '')", "(SYS.declarations ? ': ' + (SYS.declarations[0] || {}).value : '')", zeroBoth, {},
+       (r) => /Color is Evidence State: undefined\.$/.test(r.d.access.start) && /Color is Criterion Assessment: undefined\.$/.test(r.d.facilities.start)],
+      ['X123 the legend planted to head an empty declaration list fails E17 and A13: each live key carries its system heading over no declaration', 'diagrams-radial-legend.js',
+       '      if (m.declarations && m.declarations.length) {', '      if (m.declarations) {', zeroBoth, {},
+       (r) => r.d.access.headings.indexOf('Evidence State') >= 0 && r.d.access.decl === 0 && r.d.facilities.headings.indexOf('Criterion Assessment') >= 0],
+      ['X124 the export planted to head an empty declaration list fails E17 and A13: each page plate carries its system heading over no declaration', 'diagrams-radial-export.js',
+       '            if (m.declarations && m.declarations.length) {', '            if (m.declarations) {', zeroBoth, {},
+       (r) => r.d.access.plate.headings.indexOf('EVIDENCE STATE') >= 0 && r.d.facilities.plate.headings.indexOf('CRITERION ASSESSMENT') >= 0 && r.d.access.plate.labels.length === 0]);
     /* the key plate's rail planted out of a copy of the export */
     plants.push(['X88 the page plate planted without the hollow row\'s rail fails E10: the plate\'s key draws no rail', 'diagrams-radial-export.js',
        "              if (tr === 'hollow') gG.appendChild(el('line', {", "              if (false) gG.appendChild(el('line', {", 'evExport', {},

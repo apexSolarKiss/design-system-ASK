@@ -1832,8 +1832,16 @@ A  Criterion Assessment on the visitor-facilities composition, on its own page: 
    plate, key and refusals; no uncaught error; A12 the assessment facet counting each place by its
    assessment: an adapter that gives the unassessed places Favorable refused HOOK_MISSING, naming the
    first such place, both values and the system, the host untouched, and the published adapter
-   mounting. X65 to X70 plant the Criterion paint read from a --state- token, an unassessed row,
-   option or word, and the diagram plate accepted, each failing the A check written for it
+   mounting; A13 Criterion Assessment declaring no declarations, as the pattern README allows (the
+   composition mounted through a contract whose resolver gives an empty list, which data alone
+   cannot): the mount succeeding, the start message ending "Color is Criterion Assessment." with no
+   declaration clause, the key's three words with no system heading and no declaration row, the
+   page plate made with its words and no such heading or label, a favorable leaf's inspector with
+   no declaration. X65 to X70 plant the Criterion paint read from a --state- token, an unassessed
+   row, option or word, and the diagram plate accepted, each failing the A check written for it;
+   X122 to X124 plant, in a copy of the engine, the legend and the export, the first declaration
+   read whatever there is, and the system heading drawn over an empty list in the key and on the
+   plate, each failing A13 and E17
 E  Evidence State on the step-free-access composition, on its own page: E1 the key (the six words,
    each with its meaning read from evidence-state.md, on their own --evidence- tokens, the five
    chromatic roles filled and Not yet testable a round dashed lavender-gray edge with nothing inside,
@@ -1868,6 +1876,10 @@ E  Evidence State on the step-free-access composition, on its own page: E1 the k
    unrecorded leaf meets another (a not-yet-testable one): the unrecorded leaf's item shows the
    wash, neither filled nor hollow (the wash class on var(--fg-1), no background of its own, no
    dashed edge, a 1.5px inset line and a 15% layer of --fg-1), the other items as their roles draw;
+   E17 Evidence State declaring no declarations, read as A13 reads Criterion Assessment: the start
+   message ending "Color is Evidence State.", the key's six words and the owner note with no system
+   heading and no declaration row, the plate made with no such heading or label, a not-yet-testable
+   leaf's inspector with no declaration;
    E15 E1 and E5 again on a page in the dark scheme, the theme in force read as dark (the document's
    --fg-1 not the value it takes with the light theme forced): the key's swatches, Not yet testable's
    dashed edge and its key row's rail, and the inspector's sections with the rail on Not yet testable's
