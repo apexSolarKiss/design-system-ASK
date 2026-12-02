@@ -10,7 +10,9 @@
    whose data declares Evidence State, and the works-plan composition, whose data declares Review
    State: there the status facet becomes the system's swatch facet, which takes the owner's words,
    and the export offers the page plate only, or, under Review State, nothing: the adapter declares
-   no export section, and its page lists no export module.
+   no export section, and its page lists no export module. Under Review State the inspector names a
+   place's own status the park status, and the search also finds a place by its recorded decision's
+   owner word, read through the declared system.
    DOWNSTREAM: write your own; nothing here is part of the owner contract. */
 (function (root) {
   'use strict';
@@ -31,6 +33,16 @@
     }
     var groups = [];
     (data.nodes || []).forEach(function (n) { if (n.parent === undefined && n.container) groups.push(n.id); });
+    var review = !!(data.semantic && data.semantic.system === 'review-state');
+    /* under Review State a place's recorded decision is the one state its color shows: its owner word,
+       read through the declared system, as the search's text, and its own status named as the park's,
+       so a reader never takes a park that is open, proposed or closed for a decision */
+    var system = null;
+    function decisionWord(x) {
+      if (!review || !x || !x.review) return null;
+      if (!system) system = root.DIAGRAM_RADIAL.contract.assemble(data).system;
+      return system.word(x.review.outcome);
+    }
 
     var inspector = {
       name: 'details',
@@ -61,7 +73,7 @@
           { type: 'fields', fields: [
             { label: 'identifier', value: t.id, mono: true },
             { label: 'group', value: g ? g.label : null },
-            { label: 'status', value: d.status },
+            { label: review ? 'park status' : 'status', value: d.status },
             { label: 'area', value: d.area_ha === undefined || d.area_ha === null ? null : d.area_ha + ' ha' },
             { label: 'opened', value: d.opened === undefined || d.opened === null ? null : String(d.opened) },
             { label: 'facilities', value: d.facilities, format: 'list' }
@@ -78,7 +90,6 @@
        Evidence State declaration: the evidence facet, its six roles in the owner's order */
     var criterion = !!(data.semantic && data.semantic.system === 'criterion-assessment');
     var evidence = !!(data.semantic && data.semantic.system === 'evidence-state');
-    var review = !!(data.semantic && data.semantic.system === 'review-state');
     var colorFacet = criterion
       ? { id: 'assessment', title: 'visitor facilities', family: 'items', value: function (x) { return x.assessment; },
           order: ['favorable', 'caution', 'adverse'], swatch: true }
@@ -108,7 +119,7 @@
       search: {
         label: 'search places, groups and records',
         placeholder: 'name or identifier',
-        text: function (e) { var d = e.node && e.node.data; return [e.key, e.label, d && d.status].filter(Boolean).join(' '); }
+        text: function (e) { var d = e.node && e.node.data; return [e.key, e.label, d && d.status, decisionWord(e.node)].filter(Boolean).join(' '); }
       }
     };
 
