@@ -119,30 +119,35 @@
     if (!Array.isArray(listed) || listed.some(function (m) { return typeof m !== 'string'; }))
       throw MountError('MOUNT', 'modules must be an array of module names');
 
-    /* the data is read before any listed module is checked, so what its system asks of the list is
-       settled first */
-    var model = R.contract.assemble(opts.data);                 /* throws: radial contract <CODE> */
-    var SYS = model.system;                                     /* the declared system: every role's paint and word */
-    /* a decision mark is shown only with its whole record a selection away. Under Review State the
-       inspector, which shows the record whole, is listed and open to every reader, read as the key's
-       openness is (below): from its slot up to the nearest element that holds the map too, nothing
-       carries hidden, inert or aria-hidden="true", and nothing is a closed <dialog> or a popover not
-       showing. The inspector's own pill, collapsed inside its open slot, opens on a selection, and
-       passes; an element that closes the map with the inspector, the host included, shows no
-       decision, and passes. The export, which would draw the marks without their object, actor and
-       scope, is refused here, before any check of its own, so neither a missing module nor any export
-       section, absent, malformed or valid, changes the reason. Where more than one applies, the
-       inspector is reported first: without it no decision may be shown at all, and the export would
-       only add a picture of them */
-    if (SYS.record) {
-      if (listed.indexOf('inspector') < 0) throw MountError('RECORD_WHOLE', an(SYS.title) + ' instance shows each decision whole in its inspector: list the inspector module');
+    /* The data is assembled here, early, so a Review State instance's whole-record refusals can come
+       before any listed module's own checks; a contract error is kept, not thrown, and is thrown where
+       the data was always read, after the module, hook, adapter and text checks, so an instance with
+       two faults reports the one it always reported */
+    var model = null, contractError = null;
+    try { model = R.contract.assemble(opts.data); }               /* throws: radial contract <CODE> */
+    catch (e) { contractError = e; }
+    /* a decision mark is shown only with its whole record a selection away. Under Review State, with
+       its data valid, the inspector, which shows the record whole, is listed and open to every reader,
+       read as the key's openness is (below): from its slot up to the nearest element that holds the
+       map too, nothing carries hidden, inert or aria-hidden="true", and nothing is a closed <dialog>
+       or a popover not showing.
+       The inspector's own pill, collapsed inside its open slot, opens on a selection, and passes; an
+       element that closes the map with the inspector, the host included, shows no decision, and
+       passes. The export, which would draw the marks without their object, actor and scope, is refused
+       here, before any check of its own, so neither a missing module nor any export section, absent,
+       malformed or valid, changes the reason. Where more than one applies, the inspector is reported
+       first: without it no decision may be shown at all, and the export would only add a picture of
+       them */
+    if (model && model.system.record) {
+      var RS = model.system;
+      if (listed.indexOf('inspector') < 0) throw MountError('RECORD_WHOLE', an(RS.title) + ' instance shows each decision whole in its inspector: list the inspector module');
       var recordSlot = host.querySelector('[data-radial-slot="inspector"]');
       for (var rw = recordSlot; rw && rw !== host && !rw.contains(stage); rw = rw.parentElement) {
         var unread = closes(rw, false);
-        if (unread) throw MountError('RECORD_WHOLE', an(SYS.title) + ' instance shows each decision whole in its inspector: its inspector must be open to every reader, and ' +
+        if (unread) throw MountError('RECORD_WHOLE', an(RS.title) + ' instance shows each decision whole in its inspector: its inspector must be open to every reader, and ' +
           (rw === recordSlot ? 'its inspector slot' : 'a wrapper of its inspector slot') + ' ' + unread);
       }
-      if (listed.indexOf('export') >= 0) throw MountError('RECORD_WHOLE', an(SYS.title) + ' instance exports no image: a decision mark without its object, actor and scope would show a decision that is not a whole record; leave the export module unlisted');
+      if (listed.indexOf('export') >= 0) throw MountError('RECORD_WHOLE', an(RS.title) + ' instance exports no image: a decision mark without its object, actor and scope would show a decision that is not a whole record; leave the export module unlisted');
     }
     listed.forEach(function (m) {
       if (listed.indexOf(m) !== listed.lastIndexOf(m)) throw MountError('MOUNT', 'module listed twice: ' + m);
@@ -191,6 +196,9 @@
     var ownSelect = plainObj(text.announce) && text.announce.select !== undefined;
     var ignored = [];
     MODULES.forEach(function (m) { if (adapter[m] !== undefined && listed.indexOf(m) < 0 && m !== 'theme') ignored.push(m); });
+
+    if (contractError) throw contractError;                      /* the data's own error, where it was always read */
+    var SYS = model.system;                                     /* the declared system: every role's paint and word */
 
     /* a keyed system is read with its key: the legend module is listed, its key is open to every
        reader, and the system's role tokens and the structural wash resolve in this host, before

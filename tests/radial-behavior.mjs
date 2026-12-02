@@ -1025,6 +1025,42 @@ async function run() {
       check('E a host with no stage slot fails as SLOT', r.slot.code === 'SLOT', J(r.slot));
       check('E a host that already carries an instance is refused', r.twice.code === 'HOST', J(r.twice));
       check('E an adapter section for an unlisted module is reported and ignored', J(r.ignored) === '["inspector"]', J(r.ignored));
+      /* the order of the mount's refusals with two faults at once: data the contract refuses, beside an unknown module, a module listed
+         twice, a listed module's hook missing, an unknown text key, or a theme owned with its module unlisted. The module, hook, adapter
+         or text fault is reported, as it was before the data could be read early, and the data's own error only where nothing else is
+         wrong; under Spectral State and under Criterion Assessment alike, each leaving the host as it was */
+      const TWO = `(() => { if (FX.inst.A) { try { FX.inst.A.destroy(); } catch (e) {} FX.inst.A = null; }
+        const snap = () => H.snapshot('A'), base = snap(), out = {};
+        const bad = { spectral: () => { const d = FX.DATA.base(); d.nodes[0].label = { t: 1 }; return d; },
+                      criterion: () => { const d = FX.G.facilities(FX.G.parks()), n = d.nodes.find((x) => x.assessment !== undefined); delete n.assessment; return d; } };
+        const legend = { legend: { headings: { state: 's', line: 'l', shape: 'h' } } };
+        const faults = { alone: [[], {}], unknownModule: [['bogus'], {}], twice: [['legend', 'legend'], legend], hook: [['legend'], {}],
+                         textKey: [[], { text: { foo: 'x' } }], theme: [[], { theme: 'own' }] };
+        for (const sys of Object.keys(bad)) for (const [k, [modules, adapter]] of Object.entries(faults)) {
+          let got; try { DIAGRAM_RADIAL.mount({ host: FX.host('A'), data: bad[sys](), adapter: JSON.parse(JSON.stringify(adapter)), modules }); got = 'mounted'; }
+          catch (e) { got = e.message; }
+          out[sys + '.' + k] = [got, snap() === base]; }
+        return out; })()`;
+      const two = await p.ev(TWO);
+      const ORDER = { unknownModule: 'radial mount MODULE_MISSING: bogus', twice: 'radial mount MOUNT: module listed twice: legend', hook: 'radial mount HOOK_MISSING: legend.headings',
+                      textKey: 'radial mount ADAPTER: unknown text key foo', theme: 'radial mount MODULE_MISSING: theme (adapter.theme is "own")' };
+      const ALONE = { spectral: /^radial contract NODE: node ".*"\.label must be a non-empty string, got an object$/, criterion: /^radial contract NODE_ASSIGNMENT: ".*": every leaf declares its assessment, one of favorable, caution, adverse, unassessed$/ };
+      for (const sys of ['spectral', 'criterion']) {
+        const off = Object.entries(ORDER).filter(([k, want]) => !(two[sys + '.' + k][0] === want && two[sys + '.' + k][1])).map(([k]) => [k, two[sys + '.' + k]]);
+        check(`E order, ${sys === 'spectral' ? 'Spectral State' : 'Criterion Assessment'}: with data the contract refuses beside an unknown module, a module listed twice, a missing hook, an unknown text key or a theme owned without its module, the mount reports that fault in its own words, as before the data was read early; the data alone reports the contract's error; the host is left as it was each time`,
+          off.length === 0 && ALONE[sys].test(two[sys + '.alone'][0]) && two[sys + '.alone'][1], J(off.length ? off : two[sys + '.alone']));
+      }
+      /* its control: an engine copy that throws the contract's error where it assembles the data, early, before the module checks, the
+         order this restores; every two-fault mount then reports the data's error instead, under both systems; the original engine
+         loaded back, the order holds again */
+      const early = await p.ev(`(async () => { const src = await (await fetch('/patterns/diagram-interactive-radial/diagrams-radial-engine.js')).text(),
+          from = '    catch (e) { contractError = e; }\\n'; if (src.split(from).length !== 2) return null;
+        let out; try { (0, eval)(src.replace(from, '    catch (e) { throw e; }\\n')); out = ${TWO}; } finally { (0, eval)(src); }
+        return { planted: out, back: ${TWO} }; })()`);
+      const contractFirst = !!early && ['spectral', 'criterion'].every((sys) => Object.keys(ORDER).every((k) => /^radial contract /.test(early.planted[sys + '.' + k][0])));
+      const restored = !!early && ['spectral', 'criterion'].every((sys) => Object.entries(ORDER).every(([k, want]) => early.back[sys + '.' + k][0] === want));
+      check('X E order control: an engine copy that throws the contract\'s error where it assembles the data fails E order for its reason: every two-fault mount, under both systems, reports the data\'s error instead of the module, hook, adapter or text fault; the original engine loaded back, the order holds again',
+        contractFirst && restored, early ? J({ planted: early.planted['spectral.unknownModule'], back: early.back['spectral.unknownModule'] }) : 'the fault could not be planted: the engine text changed');
       await p.close();
     }
 
