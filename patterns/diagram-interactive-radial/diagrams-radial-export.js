@@ -367,7 +367,9 @@
     }
     function sigKey(s) { return JSON.stringify([s.world, s.anc, s.tag, s.tokens]); }
     /* one rule per signature, from a temporary probe of it inside the live drawing, keyed by
-       signature: read once, at the click */
+       signature: read once, at the click. The probe holds a hollow mark's screen floor at 1
+       (diagrams-radial.css): the live drawing carries the reader's zoom in it, and a plate draws the
+       dashed edge at its world size, at the plate's own scale */
     function probedRules(sigs) {
       var live = api.world().svg, rules = new Map();
       var mono = el('text', { style: 'font-family: var(--font-mono)' });
@@ -378,6 +380,7 @@
         var top = el('g', s.world ? { 'class': 'radial-world' } : null), parent = top;
         top.style.setProperty('--st', SENTINEL);
         top.style.setProperty('--surface-fill-color', SENTINEL_FILL);
+        top.style.setProperty('--radial-hollow-floor', '1');
         if (s.world) { parent = el('g'); top.appendChild(parent); }
         if (s.anc) { var a = el(s.anc.tag, { 'class': s.anc.tokens.join(' ') }); parent.appendChild(a); parent = a; }
         var e = el(s.tag, s.tokens.length ? { 'class': s.tokens.join(' ') } : null);

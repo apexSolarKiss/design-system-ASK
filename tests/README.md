@@ -1990,9 +1990,20 @@ V  the step-free-access composition, Evidence State: every mark in a chromatic r
    opacity (never the wash), a dashed lavender-gray edge; every unrecorded leaf, container and the
    root at the 15% wash of --fg-1 (V1); the filled rings holed, and the page plate holding the six
    evidence tokens and no --state- or --assessment- token, its hollow marks still hollow and dashed
-   (V2); zoomed in on a not-yet-testable leaf and back at the Fit, the same dash pattern, each dash at
-   least 2 screen pixels zoomed in (V3); every --state- and --assessment- role token at a sentinel
-   moving no evidence mark (V4)
+   (V2); at 1440x900 and 1x, zoomed in on a not-yet-testable leaf the edge at its world size (the
+   marks' 1.5 width dashed 2.4 and 1.6, a ring's chip 1.4 and 0.9 on 1), scaling with the mark, and at
+   the Fit and at the minimum zoom the floor holding every such edge on screen at no less than a 2px
+   dash, a 1.33px gap and a 1px line, a ring's chip lengthening its dash and gap by the same factor on
+   its 1-unit line (V3); every --state- and --assessment- role token at a sentinel moving no evidence
+   mark (V4); a not-yet-testable leaf of each shape selected at the Fit, the minimum zoom and zoomed
+   in, its 2px frame's line at least 3.25px clear of the dashed edge as drawn, and every relation's
+   path and report().obscuredHeads the same at all three, the two directed relations into such a leaf
+   on their full curve (V5); the page plate taken at the Fit and at the minimum zoom the same SVG, its
+   hollow rule the edge at its world size, and in its pixels each of the 21 marks showing at least 4
+   dashes and 4 gaps along its own outline and the plate's ground inside, its lower quartile within 8
+   levels a channel of the ground the plate's gradient gives there, so a relation's head ending at its
+   center is outvoted and a wash or a fill is not (V6); at 390x844, where the Fit is the minimum zoom,
+   the same floor (V7)
 W  the works-plan composition, Review State: every leaf with a recorded decision at 100% of its
    --review- token, Correction requested of --review-proposed, by reference and against an independent
    value map, its chip a hole, the node holding no words; every leaf with none, container and the root
@@ -2008,7 +2019,13 @@ N  controls: with surface-treatments.css off, S's paint check fails (N1); with s
    that reason alone, supported aliased to --state-earned fails V4's reading on the 16 supported
    marks (N9), and evidence-state.css off fails V1 (N10); accepted aliased to --state-earned fails W3's
    reading on the 114 accepted marks (N11), a word planted in one decision node fails W1 on that node's
-   words alone (N12), and review-semantics.css off fails W1 on all 191 decision marks (N13)
+   words alone (N12), and review-semantics.css off fails W1 on all 191 decision marks (N13); the floor
+   removed (--radial-hollow-floor held at 1) fails V3 at the Fit and at the minimum zoom on all 21 marks,
+   each under in its dash, gap and line, while zoomed in still passes (N14); not yet testable planted
+   as the wash fails V6's pixels on all 21 marks' inside alone, and with a solid edge on their gaps
+   alone (N15); and an export copy whose style probe does not hold the floor at 1 fails V6: the plate
+   taken at the minimum zoom differs from the one at the Fit, its hollow rule the reader's floored
+   edge (N16)
 ```
 
 Each fix this guard was written for was reverted alone, in its own copy, and the suite run against it: the

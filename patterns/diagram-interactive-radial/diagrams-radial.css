@@ -97,23 +97,34 @@ body.radial-page {
 /* ---- marks ----
    A filled role's mark takes FILL PAINT through .surface-fill, which the engine sets; its chip is a
    hole, the engine's mask. A hollow role's mark and its chip take no fill, transparent so the inside
-   still takes the pointer, and a dashed edge in the role's color at the marks' 1.5 width, in world
-   units, so the dashes scale with the mark and it reads dashed at every zoom and on a plate; it is
-   never the wash. A mark with no asserted role keeps the neutral wash, steady through hover,
-   relation and selection. Emphasis never steps a fill: one neutral frame outside the mark, which
-   follows its shape, shows it — 1px on hover (a preview included), 1px at half strength on a
-   related node (full when hovered), 2px on the locked selection, which keeps it when hovered. A
-   dimmed mark under the pointer shows in full. In the record context (a record opened with no
-   origin is open) each shown node it links to through a plane the adapter names takes 1px at full
-   strength, nothing dims, and hover adds no frame: a hovered mark keeps only a frame it already has. */
+   still takes the pointer, and a dashed edge in the role's color; it is never the wash. The edge is
+   the marks' 1.5 width dashed 2.4 on and 1.6 off, in world units, so zoomed in it scales with the
+   mark as every outline does. Zoomed out it keeps a floor on screen: below the zoom at which the
+   dash would draw under 2px, the engine sets --radial-hollow-floor on the drawing, the factor
+   max(1, 2 / (2.4 * zoom)); the dash and the gap lengthen by it and the width grows with it only as
+   far as 1px, so on screen the edge is never less than a 2px dash, a 1.33px gap and a 1px line, and
+   the frame stays outside it. A ring's chip lengthens its dash and gap by the same factor and keeps
+   its 1-unit line, so it stays open. A plate's style probe holds the factor at 1: a plate draws the
+   edge at its world size, at the plate's own scale, never at the reader's zoom. A mark with no
+   asserted role keeps the neutral wash, steady through hover, relation and selection. Emphasis
+   never steps a fill: one neutral frame outside the mark, which follows its shape, shows it — 1px
+   on hover (a preview included), 1px at half strength on a related node (full when hovered), 2px
+   on the locked selection, which keeps it when hovered. A dimmed mark under the pointer shows in
+   full. In the record context (a record opened with no origin is open) each shown node it links to
+   through a plane the adapter names takes 1px at full strength, nothing dims, and hover adds no
+   frame: a hovered mark keeps only a frame it already has. */
 .radial-node { transition: opacity var(--dur-2) var(--ease-out); }
 .radial-node .radial-mark { stroke-width: 1.5; }
 .radial-node .radial-mark:not(.surface-fill) { fill: var(--st); fill-opacity: 0.15; stroke: var(--st); }
 .radial-node .radial-chip { fill: var(--st); }
 .radial-node .radial-chip--hole { fill: none; }
-.radial-node .radial-mark.radial-mark--hollow:not(.surface-fill) { fill: transparent; fill-opacity: 1; stroke: var(--st);
-                                                                    stroke-dasharray: 2.4 1.6; }
-.radial-node .radial-chip.radial-chip--hollow { fill: transparent; stroke: var(--st); stroke-width: 1; stroke-dasharray: 1.4 0.9; }
+.radial-node .radial-mark.radial-mark--hollow:not(.surface-fill) {
+  fill: transparent; fill-opacity: 1; stroke: var(--st);
+  stroke-width: calc(1.5px * max(1, 0.8 * var(--radial-hollow-floor, 1)));
+  stroke-dasharray: calc(2.4px * var(--radial-hollow-floor, 1)) calc(1.6px * var(--radial-hollow-floor, 1)); }
+.radial-node .radial-chip.radial-chip--hollow {
+  fill: transparent; stroke: var(--st); stroke-width: 1;
+  stroke-dasharray: calc(1.4px * var(--radial-hollow-floor, 1)) calc(0.9px * var(--radial-hollow-floor, 1)); }
 .radial-node.is-dim { opacity: 0.14; }                     /* faded, never removed */
 .radial-frame { display: none; fill: none; stroke: var(--fg-1); stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
 .radial-node:hover .radial-frame { display: inline; stroke-width: 1px; stroke-opacity: 1; }

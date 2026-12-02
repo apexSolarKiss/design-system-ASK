@@ -43,9 +43,12 @@
    shows it or changes; with --assessment-favorable held at another, exactly the favorable marks follow.
    Evidence State, on the step-free-access composition: a mark in a chromatic role is filled at 100% of its
    var(--evidence-<role>), by that reference; a not-yet-testable mark, and a ring's chip, is hollow: no fill paint, a
-   transparent inside at full opacity, never the wash, and a dashed lavender-gray edge, at the Fit, zoomed in and in
-   the page plate; an unrecorded leaf, a container and the root keep the 15% wash of var(--fg-1); with every Spectral
-   State and Criterion Assessment role token held at a sentinel, no evidence mark moves.
+   transparent inside at full opacity, never the wash, and a dashed lavender-gray edge; an unrecorded leaf, a container
+   and the root keep the 15% wash of var(--fg-1); with every Spectral State and Criterion Assessment role token held at a
+   sentinel, no evidence mark moves. The hollow edge at 1x: zoomed in at its world size, scaling with the mark; at the
+   Fit and at the minimum zoom, at 1440x900 and at 390x844, held by the floor at no less than a 2px dash, a 1.33px gap and
+   a 1px line on screen; a selected frame clear of it at each zoom and the relations drawn as before; the page plate the
+   same bytes at any zoom, its hollow marks dashed and open to the plate's ground in its pixels.
    Review State, on the works-plan composition: a leaf with a recorded decision is filled at 100% of its outcome's
    var(--review-<role>), Correction requested of var(--review-proposed), by that reference, a wordless shape; a leaf with
    none, a container and the root keep the 15% wash of var(--fg-1); the inspector's decision panel for a decision of
@@ -58,8 +61,11 @@
    the sentinel check to fail, plant caution as an alias of favorable and require the favorable check to fail,
    and turn criterion-assessment.css off and require the paint check to fail; on the step-free-access composition they
    plant not yet testable filled, washed and solid-stroked, supported as an alias of earned, and evidence-state.css off,
-   and require the paint check to fail for each reason; on the works-plan composition they plant accepted as an alias of
-   earned, a word in a decision node, and review-semantics.css off, and require the paint check to fail for each reason. */
+   and require the paint check to fail for each reason; they hold the floor at 1 and require the floor check to fail at
+   the Fit and the minimum zoom; they plant not yet testable washed and solid-stroked in the plate and require its pixel
+   check to fail for each reason, and an export copy whose probe takes the reader's zoom and require the plate to vary
+   with it; on the works-plan composition they plant accepted as an alias of earned, a word in a decision node, and
+   review-semantics.css off, and require the paint check to fail for each reason. */
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -108,7 +114,7 @@ function serve(root) {
   });
   return new Promise((r) => srv.listen(0, '127.0.0.1', () => r({ srv, base: `http://127.0.0.1:${srv.address().port}` })));
 }
-async function page(b, url, scheme) {
+async function page(b, url, scheme, size = { width: 1440, height: 900, mobile: false }) {
   const tgt = await (await fetch(`http://127.0.0.1:${b.port}/json/new?about:blank`, { method: 'PUT' })).json();
   const ws = new WebSocket(tgt.webSocketDebuggerUrl); await new Promise((r) => ws.addEventListener('open', r));
   let id = 0; const pending = new Map(), errors = []; let loaded; const onLoad = new Promise((r) => { loaded = r; });
@@ -119,7 +125,7 @@ async function page(b, url, scheme) {
   });
   const call = (method, params = {}) => new Promise((res, rej) => { const i = ++id; pending.set(i, { res, rej }); ws.send(JSON.stringify({ id: i, method, params })); });
   await call('Page.enable'); await call('Runtime.enable');
-  await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+  await call('Emulation.setDeviceMetricsOverride', { width: size.width, height: size.height, deviceScaleFactor: 1, mobile: size.mobile });
   await call('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }, { name: 'prefers-reduced-motion', value: 'reduce' }] });
   await call('Page.navigate', { url });
   await Promise.race([onLoad, new Promise((r) => setTimeout(r, 15000))]);
@@ -470,11 +476,90 @@ const EVIDENCE_PLATE = `(async function(){var r=await window.RADIAL_MAP.service(
   return {refs:ids.length,resolved:ids.filter(function(id){return s.indexOf('id="'+id+'"')>=0;}).length,frames:(s.match(/radial-frame/g)||[]).length,fillRef:/var\\(--surface-fill-color\\)/.test(s),
     stateTokens:(s.match(/--state-/g)||[]).length,assessmentTokens:(s.match(/--assessment-/g)||[]).length,evidenceTokens:(s.match(/--evidence-(supported|partially-supported|weakened|contradicted|unresolved|not-yet-testable):/g)||[]).length,
     hollow:(s.match(/<[a-z]+ class="radial-mark radial-mark--hollow"/g)||[]).length,rules:rules};})()`;
-/* not yet testable at the Fit and zoomed in on one of its leaves: every such mark keeps its transparent inside and its dash
-   pattern, which scales with the mark, so zoomed in each dash is drawn at least 2 screen pixels long */
-const EVIDENCE_DASH = `(function(){var M=window.RADIAL_MAP,k=M.view().k,out={k:k,n:0,bad:[],dash:null};M.layout.nodes.forEach(function(n,i){if(n.state!=='not-yet-testable')return;
-  var g=document.getElementById(M.id+'-n'+i);if(!g)return;var c=getComputedStyle(g.querySelector('.radial-mark'));out.n++;out.dash=c.strokeDasharray;
-  if(c.fill!=='rgba(0, 0, 0, 0)'||c.strokeDasharray==='none')out.bad.push([n.id,c.fill,c.strokeDasharray]);});out.screen=out.dash&&out.dash!=='none'?parseFloat(out.dash)*k:0;return out;})()`;
+/* not yet testable's edge as drawn: each such mark's computed dash, gap and line in world units, and the same times the mark's
+   own screen scale, at 1x device pixels; a ring's chip in world units; the drawing's floor factor as set */
+const HOLLOW_EDGE = `(function(){var M=window.RADIAL_MAP,k=M.view().k,out={k:k,floor:document.querySelector('.radial-svg').style.getPropertyValue('--radial-hollow-floor'),n:0,marks:[],chips:[],bad:[]};
+  M.layout.nodes.forEach(function(n,i){if(n.state!=='not-yet-testable')return;var g=document.getElementById(M.id+'-n'+i);if(!g)return;out.n++;
+    var m=g.querySelector('.radial-mark'),c=getComputedStyle(m),s=m.getScreenCTM().a,da=c.strokeDasharray.split(/[\\s,]+/).map(parseFloat),w=parseFloat(c.strokeWidth);
+    if(c.fill!=='rgba(0, 0, 0, 0)'||c.fillOpacity!=='1'||c.strokeDasharray==='none')out.bad.push([n.id,c.fill,c.fillOpacity,c.strokeDasharray]);
+    out.marks.push([n.id,c.strokeDasharray,c.strokeWidth,da[0]*s,da[1]*s,w*s]);
+    var ch=g.querySelector('.radial-chip');if(ch){var cc=getComputedStyle(ch);out.chips.push([n.id,cc.strokeDasharray,cc.strokeWidth]);}});
+  return out;})()`;
+/* the floor: on screen no dash under 2px, no gap under 1.33px and no line under 1px, on every such mark (to the 0.001px the
+   computed style is read to). A ring's chip lengthens its 1.4 and 0.9 by the mark's own factor and keeps its 1-unit line */
+const FLOOR_EPS = 1e-3;
+const nums = (s) => s.split(/[\s,]+/).map(parseFloat);
+const chipKeeps = (h) => h.chips.length === 5 && h.chips.every(([id, da, w]) => { const m = h.marks.find((x) => x[0] === id), f = nums(m[1])[0] / 2.4, c = nums(da);
+  return w === '1px' && Math.abs(c[0] - 1.4 * f) < FLOOR_EPS && Math.abs(c[1] - 0.9 * f) < FLOOR_EPS; });
+const floorFails = (h) => h.marks.filter(([, , , d, g, w]) => !(d >= 2 - FLOOR_EPS && g >= 4 / 3 - FLOOR_EPS && w >= 1 - FLOOR_EPS)).map((x) => x[0]);
+const floorOk = (h) => h.n === 21 && h.bad.length === 0 && floorFails(h).length === 0 && chipKeeps(h);
+/* zoomed in, past the floor: the edge at its world size, the marks' 1.5 width dashed 2.4 and 1.6, a ring's chip 1.4 and 0.9 on
+   1, so it scales with the mark */
+const worldEdge = (h) => h.n === 21 && h.bad.length === 0 && h.k >= 2 / 2.4 && h.marks.every(([, da, w]) => da === '2.4px, 1.6px' && w === '1.5px') &&
+  h.chips.length === 5 && h.chips.every(([, da, w]) => da === '1.4px, 0.9px' && w === '1px');
+/* what a check reports of a reading: the zoom, the factor, and the least dash, gap and line on screen */
+const edgeRead = (h) => ({ k: +h.k.toFixed(4), floor: h.floor || null, n: h.n, bad: h.bad.length, dashPx: +Math.min(...h.marks.map((x) => x[3])).toFixed(3),
+  gapPx: +Math.min(...h.marks.map((x) => x[4])).toFixed(3), linePx: +Math.min(...h.marks.map((x) => x[5])).toFixed(3), chip: h.chips[0] ? h.chips[0].slice(1) : null });
+/* zoomed out until the zoom stops falling: the engine's floor of the camera */
+const ZOOM_MIN = `(async function(){var M=window.RADIAL_MAP,last=-1;for(var i=0;i<40&&M.view().k!==last;i++){last=M.view().k;M.zoom(0.5);await new Promise(function(r){setTimeout(r,150);});}
+  await new Promise(function(r){setTimeout(r,300);});return M.view().k;})()`;
+const FIT = `(async function(){window.RADIAL_MAP.fit('explicit');await new Promise(function(r){setTimeout(r,600);});return window.RADIAL_MAP.view().k;})()`;
+/* one not-yet-testable leaf of each shape: a circle, a ring, a rounded square, a diamond and a triangle */
+const HOLLOW_SHAPES = `(function(){var M=window.RADIAL_MAP,seen={},out=[];M.layout.nodes.forEach(function(n,i){if(n.state!=='not-yet-testable')return;var g=document.getElementById(M.id+'-n'+i),m=g.querySelector('.radial-mark'),
+  sh=m.localName+(m.localName==='polygon'?m.getAttribute('points').trim().split(/[\\s,]+/).length/2:'')+(g.querySelector('.radial-chip')?'ring':'');if(!seen[sh]){seen[sh]=1;out.push(n.id);}});return out;})()`;
+/* each of those leaves selected: its frame's line, from its computed width, stands clear of the hollow edge as drawn, from the
+   mark's computed width: the frame's offset beyond the painted edge (OFFSET) less half its own line */
+const HOLLOW_FRAME = (ids) => `(async function(){${GID}${OFFSET}var M=window.RADIAL_MAP,out=[];for(var id of ${JSON.stringify(ids)}){M.select(id);await new Promise(function(r){setTimeout(r,120);});
+  var g=gid(id),f=g.querySelector('.radial-frame'),o=offset(g.querySelector('.radial-mark'),f),fw=parseFloat(getComputedStyle(f).strokeWidth);
+  out.push({id:id,shape:o.shape,k:o.k,beyond:o.beyond,frameLine:fw,clearPx:+(o.beyond-fw/2).toFixed(2),spread:o.spread});}M.select(null);await new Promise(function(r){setTimeout(r,120);});return out;})()`;
+const frameClear = (rows) => rows.length === 5 && rows.every((r) => r.frameLine === 2 && r.clearPx >= 3.25 - 0.05);
+/* the relations: every drawn path, and report().obscuredHeads, as read now; each directed relation into a not-yet-testable leaf
+   keeps its full curve, ending at the leaf's center */
+const HOLLOW_HEADS = `(function(){var M=window.RADIAL_MAP,ix={};M.layout.nodes.forEach(function(n,i){ix[n.id]=i;});
+  var rel=M.model.relations.filter(function(e){var pl=M.model.planes.get(e.plane);return pl&&pl.drawn!=='never'&&ix[e.from]!==undefined&&ix[e.to]!==undefined;}),paths=document.querySelectorAll('path.radial-edge');
+  var out={paths:paths.length,relations:rel.length,into:0,shortened:[],drawn:'',obscured:JSON.stringify(M.report().obscuredHeads||[])};if(paths.length!==rel.length)return out;
+  [].forEach.call(paths,function(p,k){out.drawn+=p.getAttribute('d')+(p.getAttribute('marker-end')||'')+'|';var e=rel[k],T=M.layout.nodes[ix[e.to]];if(!p.getAttribute('marker-end')||T.state!=='not-yet-testable')return;out.into++;
+    var d=p.getAttribute('d').trim().split(/[\\sMQ]+/).filter(Boolean).map(Number);if(Math.hypot(d[d.length-2]-T.x,d[d.length-1]-T.y)>1e-6)out.shortened.push(e.from+'>'+e.to);});return out;})()`;
+/* the page plate as pixels, at each not-yet-testable mark: along the mark's own outline, at half-pixel steps, each pixel's share
+   of the way from the plate's ground (its gradient, computed from --bg-from and --bg-to) to lavender-gray, counted into runs of
+   dash (0.55 or more) and gap (0.3 or less); and inside it, at least 1.5 units from its edge and, in a ring, clear of its chip,
+   the lower quartile of each pixel's largest channel difference from the ground: a relation line and its head, which end at
+   a hollow mark's center, are outvoted, where a wash or a fill raises every pixel inside.
+   With it the plate's bytes and the rule it gives a hollow mark */
+const PLATE_PIXELS = `(async function(){var M=window.RADIAL_MAP;
+  function rgb(v){var s=document.createElement('span');document.body.appendChild(s);s.style.color=v;var c=getComputedStyle(s).color;s.remove();return c.match(/[\\d.]+/g).slice(0,3).map(Number);}
+  var r=await M.service('export').run('page'),svg=r.svg,vb=/viewBox="0 0 ([\\d.]+) ([\\d.]+)"/.exec(svg),sc=r.width/(+vb[1]);
+  var tr=/<g class="radial-world" transform="translate\\(([-\\d.e]+) ([-\\d.e]+)\\) scale\\(([-\\d.e]+)\\)"/.exec(svg);if(!tr)return null;var tx=+tr[1],ty=+tr[2],k=+tr[3];
+  var bmp=await createImageBitmap(r.blob),cv=document.createElement('canvas');cv.width=bmp.width;cv.height=bmp.height;var cx=cv.getContext('2d');cx.drawImage(bmp,0,0);
+  var D=cx.getImageData(0,0,cv.width,cv.height).data,W=cv.width,H=cv.height;cv.width=0;cv.height=0;
+  var A=rgb('var(--bg-from)'),B=rgb('var(--bg-to)'),Lv=rgb('var(--evidence-not-yet-testable)');
+  function at(x,y){var i=(Math.floor(y)*W+Math.floor(x))*4;return [D[i],D[i+1],D[i+2]];}
+  function ground(x,y){var t=(x/W+1-y/H)/2;return [0,1,2].map(function(c){return A[c]+(B[c]-A[c])*t;});}
+  function share(x,y){var p=at(x,y),g=ground(x,y),n=0,d=0;for(var c=0;c<3;c++){n+=(p[c]-g[c])*(Lv[c]-g[c]);d+=(Lv[c]-g[c])*(Lv[c]-g[c]);}return n/d;}
+  function off(x,y){var p=at(x,y),g=ground(x,y);return Math.max(Math.abs(p[0]-g[0]),Math.abs(p[1]-g[1]),Math.abs(p[2]-g[2]));}
+  function P(w){return [(tx+w[0]*k)*sc,(ty+w[1]*k)*sc];}
+  var rule=(svg.slice(0,svg.indexOf('</style>')).split('}').filter(function(x){return /radial-mark--hollow[^{]*\\{/.test(x);})[0]||''),out={unit:+(k*sc).toFixed(4),svg:svg,rule:[(/stroke-dasharray:([^;]*)/.exec(rule)||[])[1],(/stroke-width:([^;]*)/.exec(rule)||[])[1]],marks:[]};
+  M.layout.nodes.forEach(function(n,i){if(n.state!=='not-yet-testable')return;var g=document.getElementById(M.id+'-n'+i),m=g.querySelector('.radial-mark'),edge=[],step=0.5/(k*sc);
+    function along(a,b){var len=Math.hypot(b[0]-a[0],b[1]-a[1]),N=Math.max(1,Math.ceil(len/step));for(var j=0;j<N;j++)edge.push([a[0]+(b[0]-a[0])*j/N,a[1]+(b[1]-a[1])*j/N]);}
+    if(m.localName==='circle'){var R=+m.getAttribute('r'),N=Math.ceil(2*Math.PI*R/step);for(var j=0;j<N;j++){var a=2*Math.PI*j/N;edge.push([n.x+R*Math.cos(a),n.y+R*Math.sin(a)]);}}
+    else if(m.localName==='polygon'){var v=m.getAttribute('points').trim().split(/[\\s,]+/).map(Number);for(var e=0;e<v.length;e+=2)along([v[e],v[e+1]],[v[(e+2)%v.length],v[(e+3)%v.length]]);}
+    else{var x0=+m.getAttribute('x'),y0=+m.getAttribute('y'),w=+m.getAttribute('width'),h=+m.getAttribute('height'),q=+m.getAttribute('rx');
+      along([x0+q,y0],[x0+w-q,y0]);along([x0+w,y0+q],[x0+w,y0+h-q]);along([x0+w-q,y0+h],[x0+q,y0+h]);along([x0,y0+h-q],[x0,y0+q]);}
+    var dash=0,gap=0,st=null;edge.forEach(function(w){var p=P(w),t=share(p[0],p[1]),c=t>=0.55?'dash':t<=0.3?'gap':st;if(c&&c!==st){if(c==='dash')dash++;else gap++;st=c;}});
+    var ring=!!g.querySelector('.radial-chip'),xs=edge.map(function(w){return w[0];}),ys=edge.map(function(w){return w[1];}),inside=[];
+    for(var y=Math.min.apply(null,ys);y<=Math.max.apply(null,ys);y+=0.5)for(var x=Math.min.apply(null,xs);x<=Math.max.apply(null,xs);x+=0.5){
+      if(!m.isPointInFill(new DOMPoint(x,y))||(ring&&Math.hypot(x-n.x,y-n.y)<3))continue;
+      if(edge.some(function(w){return Math.hypot(w[0]-x,w[1]-y)<1.5;}))continue;var p=P([x,y]);inside.push(off(p[0],p[1]));}
+    inside.sort(function(a,b){return a-b;});
+    out.marks.push([n.id,m.localName+(ring?' ring':''),dash,gap,inside.length,inside.length?inside[inside.length>>2]:null]);});
+  return out;})()`;
+const plateHollow = (x) => !!x && x.marks.length === 21 && x.marks.every(([, , d, g, n, med]) => d >= 4 && g >= 4 && n >= 8 && med <= 8);
+const plateRead = (x) => x && ({ unit: x.unit, rule: x.rule, marks: x.marks.length, leastDashes: Math.min(...x.marks.map((m) => m[2])), leastGaps: Math.min(...x.marks.map((m) => m[3])),
+  worstInside: +Math.max(...x.marks.map((m) => m[5])).toFixed(2), fails: x.marks.filter(([, , d, g, n, med]) => !(d >= 4 && g >= 4 && n >= 8 && med <= 8)).slice(0, 3) });
+/* the published mount of the step-free-access composition, again: after a module copy is planted */
+const REMOUNT_ACCESS = `(function(){var S=window.RADIAL_ACCESS,N=window.RADIAL_NEUTRAL;window.RADIAL_MAP.destroy();
+  window.RADIAL_MAP=window.DIAGRAM_RADIAL.mount({host:document.querySelector('[data-radial]'),data:S.data,adapter:N.adapterFor(S.data,S.adapter),modules:N.modules});
+  return new Promise(function(r){setTimeout(r,600);});})()`;
 
 /* the works-plan composition, under Review State. A leaf with a recorded decision at 100% of its outcome's value, by reference:
    its --st and its fill paint's color are var(--review-<paint role>), Correction requested var(--review-proposed), never a --state-*,
@@ -753,14 +838,69 @@ try {
     check(`${S}V2`, `access radial, ${scheme}: its filled rings are holed at their chips' geometry; the page plate draws no frame, keeps the fill paint by reference, resolves every mask it references, holds the six --evidence-* tokens and no --state- or --assessment- token, and keeps the 21 not-yet-testable marks hollow and dashed`,
       eh.holes > 0 && eh.bad.length === 0 && eplate.refs === eh.holes && eplate.resolved === eplate.refs && eplate.frames === 0 && eplate.fillRef &&
       eplate.stateTokens === 0 && eplate.assessmentTokens === 0 && eplate.evidenceTokens === 6 && plateHollowOk(eplate), { holes: eh.holes, bad: eh.bad.slice(0, 3), plate: Object.assign({}, eplate, { rules: eplate.rules.length }) });
-    /* zoomed in on a not-yet-testable leaf, and back at the Fit: still hollow and dashed */
+    /* not yet testable's edge on screen at 1440x900, 1x: zoomed in at its world size, scaling with the mark; at the Fit and at
+       the minimum zoom held by the floor */
     const nyt = await p.evaluate(`window.RADIAL_MAP.layout.nodes.find(function(n){return n.state==='not-yet-testable';}).id`);
-    const kIn = await p.evaluate(ZOOM_ON(nyt, 100)), dIn = await p.evaluate(EVIDENCE_DASH);
-    await p.evaluate(`(async function(){window.RADIAL_MAP.fit('explicit');await new Promise(function(r){setTimeout(r,600);});})()`);
-    const dFit = await p.evaluate(EVIDENCE_DASH);
-    check(`${S}V3`, `access radial, ${scheme}: zoomed in on a not-yet-testable leaf and back at the Fit, all 21 such marks keep their transparent inside and the same dash pattern, which scales with the mark: zoomed in each dash is at least 2 screen pixels long`,
-      dIn.n === 21 && dFit.n === 21 && dIn.bad.length === 0 && dFit.bad.length === 0 && dIn.dash === dFit.dash && kIn > dFit.k && dIn.screen >= 2,
-      { kIn, inZoom: dIn, fit: dFit });
+    await p.evaluate(ZOOM_ON(nyt, 100)); const eIn = await p.evaluate(HOLLOW_EDGE);
+    await p.evaluate(FIT); const eFit = await p.evaluate(HOLLOW_EDGE);
+    await p.evaluate(ZOOM_MIN); const eMin = await p.evaluate(HOLLOW_EDGE);
+    check(`${S}V3`, `access radial, ${scheme}, 1440x900: zoomed in on a not-yet-testable leaf all 21 such marks keep their transparent inside and the edge at its world size, the marks' 1.5 width dashed 2.4 and 1.6 (a ring's chip 1.4 and 0.9 on 1), so it scales with the mark; at the Fit and at the minimum zoom the floor holds every such edge on screen at no less than a 2px dash, a 1.33px gap and a 1px line, a ring's chip lengthening its dash and gap by the same factor on its 1-unit line`,
+      worldEdge(eIn) && eIn.marks.every((x) => x[3] >= 2) && floorOk(eFit) && floorOk(eMin) && eMin.k < eFit.k && eFit.k < 2 / 2.4,
+      { zoomedIn: edgeRead(eIn), fit: edgeRead(eFit), minimum: edgeRead(eMin), fitFails: floorFails(eFit).length, minFails: floorFails(eMin).length });
+    /* the frame and the relations, at the Fit, the minimum zoom and zoomed in: a not-yet-testable leaf of each shape selected, its
+       2px frame clears the floored edge; every relation is drawn as it was, a relation into such a leaf on its full curve */
+    const shapes = await p.evaluate(HOLLOW_SHAPES), fr = {}, hd = {};
+    for (const [w, go] of [['fit', FIT], ['minimum', ZOOM_MIN], ['zoomedIn', ZOOM_ON(nyt, 100)]]) { await p.evaluate(go); fr[w] = await p.evaluate(HOLLOW_FRAME(shapes)); hd[w] = await p.evaluate(HOLLOW_HEADS); }
+    check(`${S}V5`, `access radial, ${scheme}: a not-yet-testable leaf of each shape (circle, ring, rounded square, diamond, triangle) selected at the Fit, the minimum zoom and zoomed in, its 2px frame's line stands at least 3.25px clear of the dashed edge as drawn; every relation's path and report().obscuredHeads read the same at all three, the two directed relations into such a leaf on their full curve, ending at its center`,
+      ['fit', 'minimum', 'zoomedIn'].every((w) => frameClear(fr[w]) && hd[w].paths === hd[w].relations && hd[w].into === 2 && hd[w].shortened.length === 0 &&
+        hd[w].drawn === hd.fit.drawn && hd[w].obscured === hd.fit.obscured),
+      { frames: Object.fromEntries(Object.entries(fr).map(([w, rows]) => [w, rows.map((r) => [r.shape, r.k, r.clearPx])])), into: hd.fit.into, shortened: hd.fit.shortened });
+    /* the page plate's pixels, taken at the Fit and at the minimum zoom: the same bytes, its hollow rule the edge at its world size,
+       and every not-yet-testable mark in it dashed along its own outline and open to the plate's ground inside */
+    await p.evaluate(FIT); const pxFit = await p.evaluate(PLATE_PIXELS);
+    await p.evaluate(ZOOM_MIN); const pxMin = await p.evaluate(PLATE_PIXELS);
+    check(`${S}V6`, `access radial, ${scheme}: the page plate taken at the Fit and at the minimum zoom is the same SVG, its hollow rule the edge at its world size (2.4px, 1.6px on 1.5px); in its pixels each of the 21 not-yet-testable marks shows at least 4 dashes and 4 gaps along its own outline and, inside, the plate's ground (its lower quartile within 8 levels a channel), not the wash and not a fill`,
+      !!pxFit && !!pxMin && pxFit.svg === pxMin.svg && pxFit.rule[0] === '2.4px, 1.6px' && pxFit.rule[1] === '1.5px' && plateHollow(pxFit),
+      { sameSvg: !!pxFit && !!pxMin && pxFit.svg === pxMin.svg, plate: plateRead(pxFit) });
+    /* the floor's control: the factor held at 1 against the engine's, the edge draws at its world size at every zoom, under the
+       floor at the Fit and the minimum zoom, as before the floor; zoomed in it is unchanged */
+    await p.evaluate(OVERRIDE('.radial-svg{--radial-hollow-floor:1 !important}'));
+    await p.evaluate(FIT); const nFit = await p.evaluate(HOLLOW_EDGE);
+    await p.evaluate(ZOOM_MIN); const nMin = await p.evaluate(HOLLOW_EDGE);
+    await p.evaluate(ZOOM_ON(nyt, 100)); const nIn = await p.evaluate(HOLLOW_EDGE);
+    await p.evaluate(NO_OVERRIDE);
+    const under = (h) => h.marks.filter(([, , , d, g, w]) => d < 2 && g < 4 / 3 && w < 1).length;
+    check(`${S}N14`, `control, ${scheme}: with the floor removed (the factor held at 1), V3 fails at the Fit and at the minimum zoom on all 21 marks, each under the floor in its dash, its gap and its line; zoomed in V3's reading still passes`,
+      !floorOk(nFit) && !floorOk(nMin) && floorFails(nFit).length === 21 && floorFails(nMin).length === 21 && under(nFit) === 21 && under(nMin) === 21 && worldEdge(nIn),
+      { fit: edgeRead(nFit), minimum: edgeRead(nMin), zoomedIn: edgeRead(nIn) });
+    /* the plate's controls: not yet testable planted as the wash, then with a solid edge, fails V6's pixels for its reason */
+    await p.evaluate(FIT);
+    await p.evaluate(OVERRIDE(`.radial-node .radial-mark.radial-mark--hollow:not(.surface-fill){fill:var(--st) !important;fill-opacity:0.15 !important}`));
+    const pxWash = await p.evaluate(PLATE_PIXELS); await p.evaluate(NO_OVERRIDE);
+    await p.evaluate(OVERRIDE(`.radial-node .radial-mark.radial-mark--hollow:not(.surface-fill){stroke-dasharray:none !important}`));
+    const pxSolid = await p.evaluate(PLATE_PIXELS); await p.evaluate(NO_OVERRIDE);
+    check(`${S}N15`, `control, ${scheme}: with not yet testable planted as the wash, V6's pixels fail on all 21 marks' inside, and nothing else; with a solid edge, on all 21 marks' gaps, and nothing else`,
+      !plateHollow(pxWash) && pxWash.marks.every(([, , d, g, n, med]) => d >= 4 && g >= 4 && n >= 8 && med > 8) &&
+      !plateHollow(pxSolid) && pxSolid.marks.every(([, , d, g, n, med]) => g < 4 && n >= 8 && med <= 8),
+      { wash: plateRead(pxWash), solid: plateRead(pxSolid) });
+    /* the probe's control: an export copy whose style probe does not hold the factor at 1 takes the reader's zoom into the plate */
+    const probed = await p.evaluate(`(async function(){var src=await (await fetch('/patterns/diagram-interactive-radial/diagrams-radial-export.js')).text(),
+      from="        top.style.setProperty('--radial-hollow-floor', '1');\\n";if(src.split(from).length!==2)return false;(0,eval)(src.replace(from,''));return true;})()`);
+    let pxLeak = null;
+    if (probed) { await p.evaluate(REMOUNT_ACCESS); await p.evaluate(FIT); const a = await p.evaluate(PLATE_PIXELS); await p.evaluate(ZOOM_MIN); const z = await p.evaluate(PLATE_PIXELS);
+      pxLeak = { same: a.svg === z.svg, fit: a.rule, minimum: z.rule }; }
+    check(`${S}N16`, `control, ${scheme}: an export copy whose style probe does not hold the floor at 1 fails V6 for its reason: the plate taken at the minimum zoom differs from the one at the Fit, its hollow rule the reader's floored edge`,
+      probed && !pxLeak.same && pxLeak.fit[0] !== '2.4px, 1.6px' && pxLeak.minimum[0] !== pxLeak.fit[0] && parseFloat(pxLeak.minimum[0]) > parseFloat(pxLeak.fit[0]),
+      probed ? pxLeak : 'the fault could not be planted: the module text changed');
+    errors.push(...p.errors); await p.close();
+    /* a phone, 390x844 at 1x, where the Fit is the minimum zoom: the floor holds there too */
+    p = await page(b, RE, scheme, { width: 390, height: 844, mobile: true });
+    await p.evaluate(FIT); const phFit = await p.evaluate(HOLLOW_EDGE);
+    await p.evaluate(ZOOM_MIN); const phMin = await p.evaluate(HOLLOW_EDGE);
+    check(`${S}V7`, `access radial, ${scheme}, 390x844: at the Fit and at the minimum zoom every not-yet-testable edge is held on screen at no less than a 2px dash, a 1.33px gap and a 1px line, a ring's chip lengthening its dash and gap by the same factor on its 1-unit line`,
+      floorOk(phFit) && floorOk(phMin) && phMin.k <= phFit.k, { fit: edgeRead(phFit), minimum: edgeRead(phMin) });
+    errors.push(...p.errors); await p.close();
+    p = await page(b, RE, scheme);
     /* aliasing: every Spectral State and Criterion Assessment role token held at a sentinel moves no evidence mark */
     await p.evaluate(OVERRIDE(STATE_SENTINEL + ':root{--assessment-favorable:rgb(1,2,3) !important;--assessment-caution:rgb(1,2,3) !important;--assessment-adverse:rgb(1,2,3) !important}'));
     const eheld = await p.evaluate(EVIDENCE_PAINT);

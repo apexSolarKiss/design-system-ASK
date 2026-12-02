@@ -372,11 +372,31 @@
        reach, the frame's furthest point from the node's center (the focus ring stands clear of it).
        d is FRAME_PX screen pixels beyond the mark's painted edge (its 1.5 outline, which scales with
        the zoom) at the current zoom: apply() resizes every frame when the zoom changes, so the frame
-       neither merges into a mark zoomed out nor drifts onto a neighbor zoomed in. A polygon's sides
-       move out by d and meet at their miters (the marks are convex); the line's own corners are
-       round (diagrams-radial.css), so at a vertex the stroke reaches half its width past the miter
-       point, as everywhere else along it, which is what the focus ring's clearance assumes. */
+       neither merges into a mark zoomed out nor drifts onto a neighbor zoomed in. A hollow mark's
+       edge keeps a floor on screen (below): where the floor widens it, it is a 1px line whose
+       painted edge stands 0.5px beyond the boundary, so the frame stays at least 4.25px beyond it
+       and the frame's line, 2px at most, clears the dashed edge by at least 3.25px. A polygon's
+       sides move out by d and meet at their miters (the marks are convex); the line's own corners
+       are round (diagrams-radial.css), so at a vertex the stroke reaches half its width past the
+       miter point, as everywhere else along it, which is what the focus ring's clearance assumes. */
     var FRAME_PX = 4.75, MARK_HALF_STROKE = 0.75, framedAt = 1;
+    /* A hollow mark's dashed edge is drawn in world units and scales with the zoom, as every outline
+       does; zoomed out it would thin into a faint, nearly continuous line that reads apart from the
+       wash by its hue alone. So it keeps a floor on screen: below the zoom at which its 2.4-unit dash
+       would draw under 2px, the drawing carries --radial-hollow-floor, the factor that holds the dash
+       at 2px, and the stylesheet lengthens the dash and the gap by it and widens the edge only as far
+       as 1px (diagrams-radial.css). Above that zoom the factor is 1 and the edge scales as before. It
+       is set only where a mark is drawn hollow, so any other instance's drawing is as it was, and on
+       the drawing, outside the world a plate copies; the plate's style probe holds it at 1, so no
+       plate carries the reader's zoom. The arrow clearance (filledMarks) reads none of it. */
+    var HOLLOW_DASH = 2.4, HOLLOW_DASH_PX = 2, hollowAt = 1;
+    var hollowDrawn = L.nodes.some(function (n) { return treatment(n) === 'hollow'; });
+    function floorHollow(k) {
+      var f = Math.max(1, HOLLOW_DASH_PX / (HOLLOW_DASH * k));
+      if (!hollowDrawn || f === hollowAt) return;
+      hollowAt = f;
+      svg.style.setProperty('--radial-hollow-floor', String(f));
+    }
     function frameOffset(k) { return FRAME_PX / k + MARK_HALF_STROKE; }
     function frameGeom(m, d, cx, cy) {
       var t = m.localName;
@@ -603,7 +623,7 @@
     function apply() {
       if (destroyed) return;
       gRoot.setAttribute('transform', 'translate(' + view.x + ',' + view.y + ') scale(' + view.k + ')');
-      if (view.k !== framedAt) { framedAt = view.k; nodeEls.forEach(function (x) { sizeFrame(x, frameOffset(view.k)); }); }
+      if (view.k !== framedAt) { framedAt = view.k; nodeEls.forEach(function (x) { sizeFrame(x, frameOffset(view.k)); }); floorHollow(view.k); }
       placeLabels();
       drawFocus();
       var pct = readout('zoom'), tr = readout('tier');
