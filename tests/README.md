@@ -1849,7 +1849,13 @@ E  Evidence State on the step-free-access composition, on its own page: E1 the k
    naming the first such place, both values and the system, the host untouched, and the published
    adapter mounting; E13 each place's evidence read as validated: the data changed after the mount,
    a not-yet-testable place to supported and an unrecorded one to contradicted, each selected keeps
-   its drawn role in its mark, its inspector and its announcements; E11 no uncaught error. X71 to
+   its drawn role in its mark, its inspector and its announcements; E11 no uncaught error; E14 the
+   keyboard and the chooser on the step-free-access preview by real input: trusted Tab presses reach
+   the stage, trusted ArrowDown and ArrowRight presses walk to a not-yet-testable leaf, its focus
+   announced with its position and Not yet testable, and a trusted Enter selects it, announced
+   "<label> selected, Not yet testable" and then the inspector's "<label>, Not yet testable"; a
+   trusted click where marks overlap opens the chooser, and a trusted click on an item past the
+   first selects that leaf, announced the same way. X71 to
    X76 plant not yet testable filled, washed, dropped from the key or relabeled Untested in the
    contract module, failing E1 (and, relabeled, E4 and E2); X77 plants its swatch's edge solid and
    X78 drops its inspector rail from the page, failing E1 and E5; X87 drops its key row's rail from
@@ -1914,6 +1920,9 @@ V  Review State on the works-plan composition, on its own page: V1 the key (the 
    the panel and its head, and on everything in it holds no click, key, pointer, mouse or touch
    listener, the same reading finding the inspector body's one click listener; V13 no uncaught
    error;
+   V19 the same keyboard and chooser walk on the works-plan preview, to a Correction requested leaf,
+   each selection announced "<label>, recorded decision: <Word>" by the engine and the inspector,
+   never with selected;
    V15 the five gallery previews mounting at 1280x800 with no page error, and the works-plan preview
    at 390x844 by touch mounting with its inspector collapsed, its slot open, and opening on its
    record at a selection. X79 plants an
@@ -1924,7 +1933,11 @@ V  Review State on the works-plan composition, on its own page: V1 the key (the 
    listener on the panel, failing V22 on every outcome's panel; X103 to X108 plant, in a copy of the
    inspector, the record written by a hover, by a real click's selection, by a chooser pick and by a
    click in its panel, the panel's words rewritten by a click and its data-review flipped by one,
-   each failing V18 at that step for that reason; X82 an engine that announces a selection as an act,
+   each failing V18 at that step for that reason; X109 to X112 plant, on the preview with the map
+   mounted again (C.remount mounts the visitor-facilities, step-free-access and works-plan previews as
+   their pages do), the engine not selecting on Enter (failing E14), the chooser selecting its first
+   item whatever is pressed (failing V19), not yet testable relabeled Untested (failing E14 on every
+   announcement) and a selection announced as an act (failing V19); X82 an engine that announces a selection as an act,
    failing V2; X83 and X84 Correction requested worded as Proposed, failing V1 and V4; X85 plants the
    engine without its refusal of the export, under which a valid export section is still refused by
    the export module itself, in the same words, while the published adapter with no export section,

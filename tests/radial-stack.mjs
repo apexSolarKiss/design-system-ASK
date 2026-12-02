@@ -1710,11 +1710,13 @@ window.C = (function () {
   /* a planted stylesheet fault, given as its rules */
   C.addStyle = (css) => { const s = document.createElement('style'); s.setAttribute('data-test-plant', ''); s.textContent = css; document.head.appendChild(s); return { planted: true }; };
   /* ---- X: a planted fault in a copy of a module, then the check written for it ---- */
-  /* a preview page's map mounted again, after a plant: the CFW reference or the neutral composition */
-  C.remount = () => { const host = q('[data-radial]'), R = window.RADIAL_REFERENCE, S = window.RADIAL_SPECIMEN, N = window.RADIAL_NEUTRAL;
+  /* a preview page's map mounted again, after a plant: the CFW reference, or a synthetic composition as its page mounts it (the
+     works plan without the export module) */
+  C.remount = () => { const host = q('[data-radial]'), R = window.RADIAL_REFERENCE, N = window.RADIAL_NEUTRAL;
+    const S = window.RADIAL_SPECIMEN || window.RADIAL_FACILITIES || window.RADIAL_ACCESS || window.RADIAL_REVIEW;
     RADIAL_MAP.destroy();
     window.RADIAL_MAP = R ? DIAGRAM_RADIAL.mount({ host, data: R.data, adapter: R.adapter, modules: R.modules })
-      : DIAGRAM_RADIAL.mount({ host, data: S.data, adapter: N.adapterFor(S.data, S.adapter), modules: N.modules });
+      : DIAGRAM_RADIAL.mount({ host, data: S.data, adapter: N.adapterFor(S.data, S.adapter), modules: S === window.RADIAL_REVIEW ? N.modules.filter((m) => m !== 'export') : N.modules });
     return true; };
   C.plant = async (file, from, to) => {
     let src = await (await fetch('/patterns/diagram-interactive-radial/' + file)).text();
@@ -2628,6 +2630,64 @@ Object.assign(KEYED, {
     const brief = (x) => x && { same: x.same, objects: x.objects, flips: x.flips, locked: x.locked, preview: x.preview, asGiven: x.asGiven, review: x.review };
     return { ok, d: { single: s.single.id, pick, items: items.length, parts: parts.map((x) => x.what), hover: brief(st.hover), click: brief(st.click), parts2: Object.assign(brief(st.parts) || {}, { textKept: !!st.parts && st.parts.text === st.click.text }), chooser: brief(st.chooser) } };
   },
+  /* E14, V19: the keyboard and the chooser on a keyed composition's gallery preview, by real input. Real Tab presses reach the stage;
+     real ArrowDown and ArrowRight presses walk the hierarchy to a leaf of the given role (Evidence State: not yet testable; Review
+     State: correction requested), each focus announced with its position and, on the leaf, its word; a real Enter selects it. A real
+     click where marks overlap opens the chooser, and a real click on an item past the first, that role's leaf where one is offered
+     there, else another leaf with a word, selects it. The selection is the leaf each time, and each selection is announced in the system's words: Evidence State's
+     "<label> selected, <Word>" and then the inspector's "<label>, <Word>"; Review State's "<label>, recorded decision: <Word>" both
+     times, never as an act. A plant, where given, goes into a copy of a module and the map is mounted again */
+  async kc(b, base, sys, plant) {
+    const page = '/patterns/_preview/diagram-interactive-radial.' + (sys === 'evidence' ? 'access' : 'review') + '.html', role = sys === 'evidence' ? 'not-yet-testable' : 'correction-requested';
+    const P = await open(b, base + page, { width: 1280, height: 800 });
+    try {
+      if (plant) { const pl = await P.ev(`C.plant(${J(plant.file)}, ${J(plant.from)}, ${J(plant.to)})`); if (!pl.planted) return { ok: true, planted: false, d: 'not planted' };
+        await P.ev('C.remount()'); await P.ev('new Promise((r) => setTimeout(r, 300))'); await P.frames(); }
+      const WORDS = sys === 'evidence'
+        ? { 'supported': 'Supported', 'partially-supported': 'Partially supported', 'weakened': 'Weakened', 'contradicted': 'Contradicted', 'unresolved': 'Unresolved', 'not-yet-testable': 'Not yet testable' }
+        : { 'proposed': 'Proposed', 'correction-requested': 'Correction requested', 'open': 'Open question', 'accepted': 'Accepted', 'declined': 'Declined' };
+      const said = (n, w) => w ? (sys === 'evidence' ? [n + ' selected, ' + w, n + ', ' + w] : [n + ', recorded decision: ' + w, n + ', recorded decision: ' + w]) : [n + ' selected', n];
+      const map = await P.ev(`(() => { const M = RADIAL_MAP, live = document.querySelector('[data-radial-slot="live"]'); window.__said = [];
+        new MutationObserver((rs) => rs.forEach((r) => window.__said.push(r.type === 'characterData' ? r.target.data : Array.prototype.map.call(r.addedNodes, (n) => n.textContent).join('')))).observe(live, { childList: true, characterData: true, subtree: true });
+        const by = new Map(M.layout.nodes.map((n) => [n.id, n])), leaf = M.layout.nodes.find((n) => n.kind === 'leaf' && n.state === ${J(role)}), path = [];
+        for (let c = leaf; c; c = by.get(c.parent)) path.unshift(c.id);
+        return { path, root: M.model.root.id, nodes: Object.fromEntries(M.layout.nodes.map((n) => [n.id, [n.label, n.state, n.parent]])) }; })()`);
+      const focus = () => P.ev('RADIAL_MAP.state().selection.focus'), take = () => P.ev('window.__said.splice(0)');
+      let tabs = 0; while (tabs < 16 && !(await P.ev(`document.activeElement === document.querySelector('[data-radial-slot="stage"]')`))) { await P.key('Tab'); tabs++; }
+      const start = await take(), walk = [];
+      for (let i = 1; i < map.path.length; i++) { await P.key('ArrowDown');
+        for (let j = 0; j < 40 && (await focus()) !== map.path[i]; j++) await P.key('ArrowRight');
+        walk.push([await focus(), (await take()).pop()]); }
+      const target = map.path[map.path.length - 1], [label, , parent] = map.nodes[target], at = walk[walk.length - 1] || [];
+      const focusSaid = at[1] || '', focusOk = at[0] === target && new RegExp('^' + label.replace(/[.*+?^$()|[\]\\{}]/g, '\\$&') + ', \\d+ of \\d+ in ' + map.nodes[parent][0].replace(/[.*+?^$()|[\]\\{}]/g, '\\$&') +
+        (sys === 'evidence' ? ', ' : ', recorded decision: ') + WORDS[role] + '$').test(focusSaid);
+      await P.key('Enter'); await P.ev('new Promise((r) => setTimeout(r, 120))');
+      const enter = { locked: await P.ev('RADIAL_MAP.state().selection.locked'), said: await take() };
+      await P.key('Escape'); await P.ev('document.activeElement.blur(), RADIAL_MAP.select(null), new Promise((r) => setTimeout(r, 120))'); await take();
+      /* the chooser: a point where that role's leaf meets another, the leaf never the first item */
+      const at2 = await P.ev(`(() => { const M = RADIAL_MAP, stage = document.querySelector('[data-radial-slot="stage"]'), sr = stage.getBoundingClientRect(), pr = document.querySelector('[data-radial-slot="inspector"]').getBoundingClientRect();
+        const by = new Map(M.layout.nodes.map((n) => [n.id, n])), words = ${J(Object.keys(WORDS))};
+        /* that role's leaf where one is offered past the first item, else any leaf with a word there */
+        for (const want of [(id) => by.get(id).state === ${J(role)}, (id) => words.indexOf(by.get(id).state) >= 0])
+        for (const n of M.layout.nodes) { if (n.kind !== 'leaf' || words.indexOf(n.state) < 0) continue; const p = M.project(n.id);
+          for (const [dx, dy] of [[0, 0], [3, 0], [-3, 0], [0, 3], [0, -3], [2, 2], [-2, -2]]) { const x = Math.round(p.x + dx + sr.left), y = Math.round(p.y + dy + sr.top);
+            if (x - sr.left < 40 || y - sr.top < 40 || x > pr.left - 240 || y - sr.top > sr.height - 220) continue;
+            const e = document.elementFromPoint(x, y); if (!e || !stage.contains(e)) continue;
+            const t = M.tap(x - sr.left, y - sr.top, 4); if (t.action !== 'choose') continue;
+            const k = t.shown.findIndex((id, i) => i > 0 && want(id)); if (k > 0) return { x, y, shown: t.shown, k }; } }
+        return null; })()`);
+      let pick = null;
+      if (at2) { await P.call('Input.dispatchMouseEvent', { type: 'mouseMoved', x: at2.x, y: at2.y, button: 'none' }); await clickAt(P, at2.x, at2.y); await take();
+        const items = await P.ev(`Array.from(document.querySelectorAll('.radial-chooser-item')).map((b) => { const r = b.getBoundingClientRect(); return [b.querySelector('.radial-chooser-lbl').textContent, Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)]; })`);
+        const it = items[at2.k];
+        if (it) { await clickAt(P, it[1], it[2]); await P.ev('new Promise((r) => setTimeout(r, 120))'); pick = { id: at2.shown[at2.k], item: it[0], locked: await P.ev('RADIAL_MAP.state().selection.locked'), said: await take() }; } }
+      const want = said(label, WORDS[role]), pw = pick && said(map.nodes[pick.id][0], WORDS[map.nodes[pick.id][1]]);
+      const ok = tabs > 0 && tabs < 16 && /Color is (Evidence|Review) State: /.test(start.join(' ')) && walk.length === map.path.length - 1 && walk.every(([f], i) => f === map.path[i + 1]) && focusOk &&
+        enter.locked === target && J(enter.said) === J(want) && !!pick && pick.locked === pick.id && !!WORDS[map.nodes[pick.id][1]] && pick.item === map.nodes[pick.id][0] && J(pick.said) === J(pw) &&
+        !enter.said.concat(pick.said).some((x) => sys === 'review' && / selected/.test(x)) && P.errors.length === 0;
+      return { ok, planted: !!plant, d: { tabs, start: start.slice(-1), path: map.path, walk: walk.map((x) => x[0]), focusSaid, focusOk, enter, want, chooser: at2 && { shown: at2.shown, k: at2.k }, pick, pw, errors: P.errors.slice(0, 2) } };
+    } finally { await P.close(); }
+  },
   /* V22: the record panel is no control. For a leaf of each outcome selected, DevTools' own list of the listeners on the inspector's
      record box (the panel and the head that names its node) and on everything in it (DOMDebugger.getEventListeners, the whole
      subtree) holds no click, key, pointer, mouse or touch listener. The same reading on the inspector's body finds the one click
@@ -2867,6 +2927,8 @@ async function run() {
       await Pv.close();
     }
     { const r = await KEYED.v7(b, base); check('V7 C18 on the inspector\'s decision panel, on the works-plan shell as published: with a leaf of each outcome selected, tools/role-conformance.js over the inspector passes, one decision record governed and no finding; planted on the page, the panel without its actor fails C18.fields, with a button in it C18.inert, and with its outcome label moved last C18.label', r.ok, J(r.d).slice(0, 500)); }
+    { const r = await KEYED.kc(b, base, 'evidence'); check('E14 the keyboard and the chooser on the step-free-access preview, by real input: Tab reaches the stage, ArrowDown and ArrowRight walk to a not-yet-testable leaf, its focus announced with its position and Not yet testable, and Enter selects it, announced "<label> selected, Not yet testable" then "<label>, Not yet testable"; a real click where marks overlap opens the chooser and a real click on an item past the first, a not-yet-testable leaf, selects it, announced the same way', r.ok, J(r.d).slice(0, 500)); }
+    { const r = await KEYED.kc(b, base, 'review'); check('V19 the keyboard and the chooser on the works-plan preview, by real input: Tab reaches the stage, ArrowDown and ArrowRight walk to a Correction requested leaf, its focus announced with its position and recorded decision: Correction requested, and Enter selects it, announced "<label>, recorded decision: Correction requested" by the engine and the inspector, never selected; a real click where marks overlap opens the chooser and a real click on an item past the first selects it, announced with its recorded decision the same way', r.ok, J(r.d).slice(0, 500)); }
     { const r = await KEYED.v15(b, base); check('V15 every published expression still mounts: its five gallery previews at 1280x800 with no page error; on a compact canvas, 390x844 by touch, the works-plan preview mounts with the inspector collapsed, its slot carrying no hidden, inert or aria-hidden, and a decided leaf selected by the API opens the sheet on its record', r.ok, J(r.d).slice(0, 500)); }
 
     /* compact */
@@ -3407,6 +3469,21 @@ async function run() {
         r.d.control.code === 'mounted' && r.d.col.api.expanded === true && r.d.col.key.expanded === true,
         pl.planted ? J(by).slice(0, 300) : 'the fault could not be planted: the module text changed');
       await Q.close(); }
+    /* E14's and V19's controls, each on its preview with a planted module copy mounted again: Enter planted not to select, the chooser
+       planted to select its first item, not yet testable relabeled Untested, and a selection announced as an act */
+    { const x = await KEYED.kc(b, base, 'evidence', { file: 'diagrams-radial-engine.js', from: "        else { select(cur, 'keyboard'); focusId = cur; reveal(cur); drawFocus(); }", to: '        else { focusId = cur; reveal(cur); drawFocus(); }' });
+      check('X109 the engine planted not to select on Enter fails E14: the walk reaches the not-yet-testable leaf, and Enter selects nothing and says nothing',
+        x.planted && !x.ok && x.d.focusOk && x.d.enter.locked === null && x.d.enter.said.length === 0, J(x.d.enter || x.d).slice(0, 300)); }
+    { const x = await KEYED.kc(b, base, 'review', { file: 'diagrams-radial-engine.js', from: "          select(k, 'chooser'); focusId = k; drawFocus();", to: "          select(shown[0], 'chooser'); focusId = shown[0]; drawFocus();" });
+      check('X110 the chooser planted to select its first item whatever is pressed fails V19: a real click on an item past the first selects another leaf',
+        x.planted && !x.ok && !!x.d.pick && x.d.pick.locked !== x.d.pick.id && x.d.pick.locked === x.d.chooser.shown[0], J(x.d.pick || x.d).slice(0, 300)); }
+    { const x = await KEYED.kc(b, base, 'evidence', { file: 'diagrams-radial-contract.js', from: "'unresolved': 'Unresolved', 'not-yet-testable': 'Not yet testable' };", to: "'unresolved': 'Unresolved', 'not-yet-testable': 'Untested' };" });
+      check('X111 not yet testable planted as Untested fails E14: the focus, the Enter and the chooser pick are each announced as Untested',
+        x.planted && !x.ok && !x.d.focusOk && / Untested$/.test(x.d.focusSaid) && x.d.enter.said[0] === x.d.want[0].replace('Not yet testable', 'Untested') && x.d.enter.locked === x.d.path[x.d.path.length - 1] &&
+        !!x.d.pick && / Untested$/.test(x.d.pick.said[0] || ''), J({ focus: x.d.focusSaid, enter: x.d.enter, pick: x.d.pick }).slice(0, 300)); }
+    { const x = await KEYED.kc(b, base, 'review', { file: 'diagrams-radial-engine.js', from: 'if (nid) announce(SYS.record && !ownSelect && word(nid) ?', to: 'if (nid) announce(false ?' });
+      check('X112 the engine planted to announce a selection as an act fails V19: the Enter and the chooser pick are each announced selected, with the decision',
+        x.planted && !x.ok && / selected, recorded decision: Correction requested$/.test(x.d.enter.said[0] || '') && / selected, recorded decision: /.test((x.d.pick && x.d.pick.said[0]) || ''), J(x.d.enter || x.d).slice(0, 300)); }
     /* the controls run on the public expressions: the sheet planted to stay open over the drawer, and the
        select handler planted without the deferred check */
     { const x = await KEYED.u34(b, base, EXPR['the Vellmark parks composition'], { file: 'diagrams-radial-inspector.js', from: "inspecting() && !api.othersOpen('inspector')", to: 'inspecting()' });
