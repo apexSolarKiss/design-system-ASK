@@ -1965,8 +1965,8 @@ V  Review State on the works-plan composition, on its own page: V1 the key (the 
    outcome and an accepted leaf with a condition, the outcome label and each field's label and value
    measured on the page, the outcome label ending at least 4px above the first field's label, each
    value at least 4px above the next field's label, each label at or above its value, every part
-   inside the panel's box and the outcome label as wide as its words, narrower than the panel's
-   content box, the smallest gaps reported (the panel's own sheets leave its layout to the
+   inside the panel's box and the outcome label as wide as its words (their range with its padding
+   and border, within 1px) and narrower than the panel's content box, the smallest gaps reported (the panel's own sheets leave its layout to the
    consumer, and the pattern's sheet sets it a column); V13 no uncaught error;
    V19 the same keyboard and chooser walk on the works-plan preview, to a Correction requested leaf,
    each selection announced "<label>, recorded decision: <Word>" by the engine and the inspector,

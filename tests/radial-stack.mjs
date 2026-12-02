@@ -1518,7 +1518,8 @@ window.C = (function () {
   /* V24: the decision panel's rows stand apart. For a leaf of each outcome, and an accepted leaf with a condition, selected: the outcome
      label, then each field's label and value in order, measured on the page. The outcome label ends at least 4px above the first
      field's label, each value at least 4px above the next field's label, and each label at or above its value; every part lies inside
-     the panel's box, and the outcome label is as wide as its words, narrower than the panel's content box. The panel's own sheets do
+     the panel's box, and the outcome label is as wide as its words (their range with its padding and border, within 1px) and
+     narrower than the panel's content box. The panel's own sheets do
      not lay it out (review-semantics.md leaves that to its consumer); the pattern's sheet sets it a column, without which the outcome
      label meets the first field's label. The smallest of each gap over the six panels leads the detail */
   C.rvRows = async () => { const m = rvFresh(); await frames(); const d = {};
@@ -1529,7 +1530,10 @@ window.C = (function () {
       m.select(n.id); await frames();
       const p = q('#D .radial-insp-record .review-record'), out = p && p.querySelector('.review-record-outcome');
       if (!p || !out) { d[k] = { id: n.id, panel: !!p, outcomeLabel: !!out }; continue; }
-      const w = raw(n.id), pr = R(p), cs = getComputedStyle(p), or = R(out);
+      const w = raw(n.id), pr = R(p), cs = getComputedStyle(p), or = R(out), ocs = getComputedStyle(out), rg = document.createRange();
+      rg.selectNodeContents(out);
+      /* the width its words need: their range, then the label's own padding and border */
+      const words = rg.getBoundingClientRect().width + ['borderLeftWidth', 'borderRightWidth', 'paddingLeft', 'paddingRight'].reduce((s, x) => s + parseFloat(ocs[x]), 0);
       const content = pr.width - ['borderLeftWidth', 'borderRightWidth', 'paddingLeft', 'paddingRight'].reduce((s, x) => s + parseFloat(cs[x]), 0);
       const rows = qa('.radial-insp-field', p).map((f) => { const l = f.querySelector('.radial-insp-lbl'), v = f.querySelector('[data-record-field]');
         return { field: v ? v.getAttribute('data-record-field') : null, lbl: l ? R(l) : null, val: v ? R(v) : null }; });
@@ -1541,10 +1545,10 @@ window.C = (function () {
         values: whole ? rows.slice(1).map((r, i) => px(r.lbl.top - rows[i].val.bottom)) : null,
         labels: whole ? rows.map((r) => px(r.val.top - r.lbl.bottom)) : null,
         inside: parts.every((b) => b.left >= pr.left && b.right <= pr.right && b.top >= pr.top && b.bottom <= pr.bottom),
-        hug: [px(or.width), px(content)] }; }
+        hug: [px(or.width), px(words), px(content)] }; }
     const all = Object.values(d), min = (f) => { const v = all.flatMap((x) => x && x[f] !== null && x[f] !== undefined ? [].concat(x[f]) : []); return v.length ? Math.min.apply(null, v) : null; };
     const okRows = (x) => !!x && x.display !== undefined && J(x.fields) === J(x.want) && x.outcome !== null && x.outcome >= 4 &&
-      x.values.every((g) => g >= 4) && x.labels.every((g) => g >= 0) && x.inside && x.hug[0] < x.hug[1];
+      x.values.every((g) => g >= 4) && x.labels.every((g) => g >= 0) && x.inside && Math.abs(x.hug[0] - x.hug[1]) <= 1 && x.hug[0] < x.hug[2];
     return { ok: all.length === 6 && all.every(okRows) && d['accepted+condition'].fields[3] === 'condition',
              d: { min: { outcome: min('outcome'), value: min('values'), label: min('labels') }, picks: d } }; };
   /* selection reads a record and changes nothing, through the page's own calls: every leaf selected by the API, an Enter dispatched on
