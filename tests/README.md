@@ -1855,7 +1855,10 @@ E  Evidence State on the step-free-access composition, on its own page: E1 the k
    announced with its position and Not yet testable, and a trusted Enter selects it, announced
    "<label> selected, Not yet testable" and then the inspector's "<label>, Not yet testable"; a
    trusted click where marks overlap opens the chooser, and a trusted click on an item past the
-   first selects that leaf, announced the same way. X71 to
+   first selects that leaf, announced the same way; E16 the chooser, by a real click where an
+   unrecorded leaf meets another (a not-yet-testable one): the unrecorded leaf's item shows the
+   wash, neither filled nor hollow (the wash class on var(--fg-1), no background of its own, no
+   dashed edge, a 1.5px inset line and a 15% layer of --fg-1), the other items as their roles draw. X71 to
    X76 plant not yet testable filled, washed, dropped from the key or relabeled Untested in the
    contract module, failing E1 (and, relabeled, E4 and E2); X77 plants its swatch's edge solid and
    X78 drops its inspector rail from the page, failing E1 and E5; X87 drops its key row's rail from
@@ -1922,7 +1925,8 @@ V  Review State on the works-plan composition, on its own page: V1 the key (the 
    error;
    V19 the same keyboard and chooser walk on the works-plan preview, to a Correction requested leaf,
    each selection announced "<label>, recorded decision: <Word>" by the engine and the inspector,
-   never with selected;
+   never with selected; V21 the chooser, by a real click where a leaf with none meets a decided one:
+   the leaf with none's item shows the wash as in E16, the other filled;
    V15 the five gallery previews mounting at 1280x800 with no page error, and the works-plan preview
    at 390x844 by touch mounting with its inspector collapsed, its slot open, and opening on its
    record at a selection. X79 plants an
@@ -1937,7 +1941,10 @@ V  Review State on the works-plan composition, on its own page: V1 the key (the 
    mounted again (C.remount mounts the visitor-facilities, step-free-access and works-plan previews as
    their pages do), the engine not selecting on Enter (failing E14), the chooser selecting its first
    item whatever is pressed (failing V19), not yet testable relabeled Untested (failing E14 on every
-   announcement) and a selection announced as an act (failing V19); X82 an engine that announces a selection as an act,
+   announcement) and a selection announced as an act (failing V19); X113 plants the chooser drawing
+   every swatch filled, in a copy of the engine, failing E16 (the unrecorded item filled with
+   --fg-1), and X114 the wash swatch given a solid background in the page's stylesheet, failing V21
+   (the item keeps the wash class but is drawn filled); X82 an engine that announces a selection as an act,
    failing V2; X83 and X84 Correction requested worded as Proposed, failing V1 and V4; X85 plants the
    engine without its refusal of the export, under which a valid export section is still refused by
    the export module itself, in the same words, while the published adapter with no export section,

@@ -1518,6 +1518,28 @@ window.C = (function () {
     const allowed = ['radial-insp-back', 'radial-insp-ref', 'radial-insp-more'];
     return { ok: after === before && off.length === 0 && stray.length === 0 && Array.from(seen).every((k) => allowed.indexOf(k) >= 0) && leaves.length === 220,
              d: { same: after === before, off: off.slice(0, 3), stray: stray.slice(0, 3), controls: Array.from(seen), leaves: leaves.length, ref: !!withRef } }; };
+  /* E16, V21: a chooser point on the step-free-access or the works-plan composition that offers a leaf asserting no role (an unrecorded
+     leaf, a leaf with none) beside one that does, clear of the panel, and that leaf's identifier */
+  C.washChooserSetup = async (name) => { const m = fresh(name, name === 'review' ? { modules: rvMods() } : {}); await frames();
+    const none = name === 'review' ? 'none' : 'unrecorded', node = (id) => m.layout.nodes.find((n) => n.id === id);
+    const stage = q('#D [data-radial-slot="stage"]'), sr = stage.getBoundingClientRect(), panel = q('#D [data-radial-slot="inspector"]').getBoundingClientRect();
+    /* beside a leaf that asserts a role where one is found, else among leaves that assert none */
+    for (const mixed of [true, false])
+    for (const n of m.layout.nodes) { if (n.kind !== 'leaf' || n.state !== none) continue; const p = m.project(n.id);
+      for (let i = 0; i < 289; i++) { const dx = i % 17 - 8, dy = Math.floor(i / 17) - 8;
+        const x = Math.round(p.x + dx + sr.left), y = Math.round(p.y + dy + sr.top);
+        if (x - sr.left < 40 || y - sr.top < 40 || x > panel.left - 220 || y - sr.top > sr.height - 200) continue;
+        const e = document.elementFromPoint(x, y); if (!e || !stage.contains(e)) continue;
+        const t = m.tap(x - sr.left, y - sr.top, 4), leafy = t.shown && t.shown.every((id) => node(id).kind === 'leaf');
+        if (t.action === 'choose' && leafy && t.shown.some((id) => node(id).state === none) && (!mixed || t.shown.some((id) => node(id).state !== none)))
+          return { ok: true, mixed, at: { x, y }, shown: t.shown, none: t.shown.filter((id) => node(id).state === none), states: t.shown.map((id) => node(id).state) }; } }
+    const counts = {}; m.layout.nodes.forEach((n) => { if (n.kind === 'leaf') counts[n.state] = (counts[n.state] || 0) + 1; });
+    return { ok: false, counts }; };
+  /* each chooser item's swatch as it draws: its class, its --st, its background, its edge, its inset line and its 15% wash layer */
+  C.washChooserProbe = () => { const fg = evResolve('var(--fg-1)');
+    return qa('#D .radial-chooser-item').map((b) => { const sw = b.querySelector('.radial-chooser-sw'), cs = getComputedStyle(sw), pre = getComputedStyle(sw, '::before');
+      return { lbl: b.querySelector('.radial-chooser-lbl').textContent, draw: drawOf(sw), st: sw.style.getPropertyValue('--st'), bg: cs.backgroundColor, edge: cs.borderTopStyle,
+               inset: cs.boxShadow, wash: pre.content !== 'none' ? [pre.backgroundColor, pre.opacity] : null, fg }; }); };
   /* V18: a Review State instance on data the page keeps, with every record's JSON and object before anything is done to it, and the
      inspector slot watched for any change to a data-review value; a point over one decided leaf's mark alone, where a click selects it,
      and a point where a click offers a chooser of decided leaves only, each clear of the panel */
@@ -2688,6 +2710,21 @@ Object.assign(KEYED, {
       return { ok, planted: !!plant, d: { tabs, start: start.slice(-1), path: map.path, walk: walk.map((x) => x[0]), focusSaid, focusOk, enter, want, chooser: at2 && { shown: at2.shown, k: at2.k }, pick, pw, errors: P.errors.slice(0, 2) } };
     } finally { await P.close(); }
   },
+  /* E16, V21: the chooser, by a real click where a leaf asserting no role (Evidence State's unrecorded, Review State's none) meets a leaf
+     that asserts one: that leaf's item shows the wash, the marks' 15% of var(--fg-1) inside its own line, neither filled nor hollow: its
+     swatch class the wash, its --st var(--fg-1), no background of its own, no dashed edge, a 1.5px inset line and a 15% layer of
+     --fg-1; every other item filled or hollow as its role draws */
+  async washChooser(P, name) {
+    const s = await P.ev(`C.washChooserSetup(${J(name)})`); if (!s.ok) return { ok: false, d: s };
+    await clickAt(P, s.at.x, s.at.y); const got = await P.ev('C.washChooserProbe()');
+    await P.key('Escape');
+    const washed = got.filter((x, i) => s.states[i] === (name === 'review' ? 'none' : 'unrecorded')), others = got.filter((x, i) => s.states[i] !== (name === 'review' ? 'none' : 'unrecorded'));
+    const isWash = (x) => x.draw === 'wash' && x.st === 'var(--fg-1)' && x.bg === 'rgba(0, 0, 0, 0)' && x.edge === 'none' && /inset/.test(x.inset) && / 1\.5px /.test(' ' + x.inset + ' ') &&
+      !!x.wash && x.wash[0] === x.fg && x.wash[1] === '0.15';
+    return { ok: got.length === s.shown.length && washed.length === s.none.length && washed.length > 0 && washed.every(isWash) &&
+                 others.every((x) => x.draw === 'fill' && x.bg !== 'rgba(0, 0, 0, 0)' || x.draw === 'hollow' && x.edge === 'dashed'),
+             d: { at: s.at, mixed: s.mixed, states: s.states, washed, others: others.map((x) => [x.lbl, x.draw, x.bg, x.edge]) } };
+  },
   /* V22: the record panel is no control. For a leaf of each outcome selected, DevTools' own list of the listeners on the inspector's
      record box (the panel and the head that names its node) and on everything in it (DOMDebugger.getEventListeners, the whole
      subtree) holds no click, key, pointer, mouse or touch listener. The same reading on the inspector's body finds the one click
@@ -2898,6 +2935,7 @@ async function run() {
       await E('E10 the export, keyed: one control, PNG page; the page plate at 3840x2880 carries the base tokens and the six --evidence-* tokens and no --state- token or unrecorded word; its legend column draws the six words, each followed by its meaning exactly as evidence-state.md gives it and then the next row, Not yet testable\'s swatch a dashed circle with no fill and its row alone a 2px dashed lavender-gray rail at the column\'s edge beside it, then EVIDENCE STATE, each declaration\'s label then value, and the owner note; its 21 not-yet-testable marks keep their class and a rule with no fill and a dashed edge for each element, polygon, rect and circle, and a ring\'s chip its own, every dash and gap there and on the key\'s swatch longer than nothing; the diagram profile and a page plate with its legend off are refused at mount, the diagram plate is no profile, and a plate whose legend model carries no declarations fails as key missing', 'evExport');
       await E('E12 the evidence facet counts each place by its evidence: an adapter that gives the unrecorded places Not yet testable, or that drops Not yet testable, is refused HOOK_MISSING, naming the first such place, both values and the system, the host left as it was; the published adapter mounts', 'evFacetRoles');
       await E('E13 each place\'s evidence is read as validated: with the data changed after the mount, a not-yet-testable place to supported and an unrecorded one to contradicted, each selected keeps the role it was drawn with in its mark, its inspector and its announcements', 'evFrozen');
+      { const r = await KEYED.washChooser(Pe, 'access'); check('E16 the chooser, by a real click where an unrecorded leaf meets another: the unrecorded leaf\'s item shows the wash, neither filled nor hollow: its swatch the wash class on var(--fg-1), no background of its own, no dashed edge, a 1.5px inset line and a 15% layer of --fg-1; the other items filled or hollow as their roles draw', r.ok, J(r.d).slice(0, 400)); }
       check('E11 no uncaught error on the Evidence State page', Pe.errors.length === 0, J(Pe.errors.slice(0, 3)));
       await Pe.close();
     }
@@ -2922,6 +2960,7 @@ async function run() {
       await V('V12 under Review State a structured field\'s tone is muted only: a role tone is SECTION in the system\'s words, and muted draws with var(--fg-3)', 'rvTone');
       await V('V16 the works plan shows one state in decision words: the inspector names a place\'s own status the park status, and the search finds a place by its recorded decision\'s owner word, Accepted, Correction requested, Open question and Declined each exactly the 114, 20, 18 and 12 places that record it; the parks composition still says status and finds no place by such a word', 'rvSearch');
       await V('V17 the review facet counts each place by its recorded decision: an adapter that gives the places with none Accepted is refused HOOK_MISSING, naming the first such place, both values and the system, the host left as it was; the published adapter mounts', 'rvFacetRoles');
+      { const r = await KEYED.washChooser(Pv, 'review'); check('V21 the chooser, by a real click where a leaf with none meets another: the leaf with none\'s item shows the wash, neither filled nor hollow: its swatch the wash class on var(--fg-1), no background of its own, no dashed edge, a 1.5px inset line and a 15% layer of --fg-1; the other items filled as their outcomes draw', r.ok, J(r.d).slice(0, 400)); }
       { const r = await KEYED.v22(Pv); check('V22 the record panel is no control: for a leaf of each outcome, DevTools\' own list of the listeners on the inspector\'s record box, the panel and its head, and on everything in it holds no click, key, pointer, mouse or touch listener; the same reading finds the inspector body\'s one click listener', r.ok, J(r.d).slice(0, 400)); }
       check('V13 no uncaught error on the Review State page', Pv.errors.length === 0, J(Pv.errors.slice(0, 3)));
       await Pv.close();
@@ -3468,6 +3507,18 @@ async function run() {
         /^radial mount RECORD_WHOLE: a Review State instance exports no image: /.test(r.d.refused.find(([k]) => k === 'withExport')[1].msg) &&
         r.d.control.code === 'mounted' && r.d.col.api.expanded === true && r.d.col.key.expanded === true,
         pl.planted ? J(by).slice(0, 300) : 'the fault could not be planted: the module text changed');
+      await Q.close(); }
+    /* E16's and V21's controls: the chooser's swatch planted filled whatever its role draws, in a copy of the engine, and the wash
+       swatch planted with a solid background in the page's stylesheet */
+    { const Q = await open(b, url); const pl = await Q.ev(`C.plant('diagrams-radial-engine.js', ${J("var tr = treatment(n), sw = html('span', 'radial-chooser-sw' + (tr === 'fill' ? '' : ' radial-sw--' + tr));")}, ${J("var tr = treatment(n), sw = html('span', 'radial-chooser-sw');")})`);
+      let r = { ok: true, d: 'not run' }; if (pl.planted) { try { r = await KEYED.washChooser(Q, 'access'); } catch (e) { r = { ok: true, d: 'threw: ' + String(e).slice(0, 120) }; } }
+      check('X113 the chooser planted to draw every swatch filled fails E16: the unrecorded leaf\'s item is filled with --fg-1, not washed',
+        pl.planted && !r.ok && !!r.d.washed && r.d.washed.length > 0 && r.d.washed.every((x) => x.draw === 'fill' && x.bg === x.fg), J(r.d.washed || r.d).slice(0, 300));
+      await Q.close(); }
+    { const Q = await open(b, url); const pl = await Q.ev(`C.addStyle('.radial-chooser-sw.radial-sw--wash { background: var(--st) !important; }')`);
+      let r = { ok: true, d: 'not run' }; if (pl.planted) { try { r = await KEYED.washChooser(Q, 'review'); } catch (e) { r = { ok: true, d: 'threw: ' + String(e).slice(0, 120) }; } }
+      check('X114 the wash swatch planted with a solid background fails V21: the item for the leaf with none keeps the wash class, but is drawn filled',
+        pl.planted && !r.ok && !!r.d.washed && r.d.washed.length > 0 && r.d.washed.every((x) => x.draw === 'wash' && x.bg === x.fg), J(r.d.washed || r.d).slice(0, 300));
       await Q.close(); }
     /* E14's and V19's controls, each on its preview with a planted module copy mounted again: Enter planted not to select, the chooser
        planted to select its first item, not yet testable relabeled Untested, and a selection announced as an act */
