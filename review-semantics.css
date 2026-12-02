@@ -79,8 +79,9 @@
    role's value through FILL PAINT, with no text and so no ink; the diagram
    may key Correction requested apart from Proposed, with a key row and a
    word of its own in Proposed's paint. Every way the diagram reaches a node
-   only reads its record: hovering it previews the record in the inspector,
-   and selecting it, by a pointer, the keyboard or the chooser, a search
+   only reads its record: hovering it previews the record in the inspector
+   wherever the inspector is open (hover never opens a folded sheet), and
+   selecting it, by a pointer, the keyboard or the chooser, a search
    result, an arrival at its address, a reference in the inspector or the
    page's own call, opens the record there. None of them accepts, declines,
    proposes, signs or otherwise changes the decision, and the diagram offers
@@ -224,7 +225,8 @@
                      role's value through FILL PAINT, with no text and so no
                      ink; the diagram may key Correction requested apart
                      from Proposed, in Proposed's paint. Hover previews its
-                     record in the diagram's inspector, and selection, by
+                     record in the diagram's inspector wherever the inspector
+                     is open, never opening a folded sheet, and selection, by
                      any input, opens it there, whole, as a panel headed by
                      the node's label and identifier: a .review-record with
                      data-review its role (proposed for a correction
