@@ -1032,7 +1032,9 @@ G  the base hierarchy's equal-share geometry against a stored reference; the fan
    its boundary
 N  renaming every identifier, label, kind and plane leaves the geometry unchanged
 V  the label tiers, held names, a second target independent of the first, crowding, the
-   Fit's population over a sweep of small canvases, and template slots read as own properties
+   Fit's population over a sweep of small canvases, and template slots read as own properties;
+   V8 at the identifiers tier, a leaf whose identifier equals its name draws no identifier line,
+   one whose identifier differs keeps it, and no other leaf's name or line moves
 I  opaque identifiers through the label layer: object-property names and delimiter-bearing
    identifiers change no collision relationship (I1-I3, I6) and no decision of the short-canvas
    population rule, which compares pair identities, not their number (I4, I5)
@@ -1147,7 +1149,8 @@ X  negative controls: the invariant checks and the geometry comparison each fail
    system, the key listing only the outcomes its data records, none given a key row where only two
    occur), each failing the check written for it; the last two also fail W13 in the legend model;
    X10 runs F1 on a copy of the facets module with the repeat's own message taken out, which
-   fails F1, the role twice refused as "not its role"
+   fails F1, the role twice refused as "not its role"; X11 runs V8 on a copy of the labels module
+   that draws every identifier, which fails V8, the identifier equal to its name drawn again
 ```
 
 **The retired role's control is the contract before Spectral State v2.0.** Run against that
@@ -1551,7 +1554,7 @@ C  the responsive chrome, on the third host and once on the specimen shell: one 
    a phone turned, both themes, destroy and remount, chrome configuration errors; no flip or
    refit loop where the Fit straddles a tier, a selection never changing the arrangement, Escape
    forgetting a set-aside panel, no unreadable legend strip on a short wide canvas, focus never
-   passing through another control, refits carrying their cause; C20 opens all five shells;
+   passing through another control, refits carrying their cause; C20 opens all seven shells;
    C27 to C30 the visitor-facilities shell's keyed legend: offered, and opened by a real press, at
    1024x768, 390x844, 393x666, 844x390 and 568x320, its three words and five declarations each
    scrolled whole into the panel and the canvas and drawn on top; withdrawn with every other
@@ -1591,7 +1594,12 @@ C  the responsive chrome, on the third host and once on the specimen shell: one 
    with no rail; an unrecorded leaf No evidence recorded. C45 the same strip under Criterion
    Assessment (the facilities shell, a favorable leaf) and Spectral State (the synthetic shell, an
    earned leaf): the owner draws none, as before. X14, an inspector copy that draws the state section
-   itself under Review State alone, fails C44: no leaf shows its evidence
+   itself under Review State alone, fails C44: no leaf shows its evidence. C46 on the synthetic shell
+   and the RM-EXP-016 nesting shell, 35 real mouse drags, each from a point of a 7 x 5 grid over the
+   canvas at the Fit, 160px right and 60px down, each pan the drawing and select no text in its
+   names, and a drag over the caption, shown at that size, selects text that lies in the caption.
+   X15, each page with the drawing's refusal of selection removed from its copy of the stylesheet,
+   fails C46: some drags select text, and that text lies in the drawing
 E  order, under Spectral State and under Criterion Assessment: data the contract refuses beside an
    unknown module, a module listed twice, a listed module's hook missing, an unknown text key or a
    theme owned with its module unlisted reports that fault, in its own words, the message the engine
@@ -1974,7 +1982,7 @@ V  Review State on the works-plan composition, on its own page: V1 the key (the 
    the leaf with none's item shows the wash as in E16, the other filled; V20 V5 again in the dark
    scheme, the theme in force read as dark (fill-paint-engines.mjs W2 holds the panel's perimeter in
    both schemes);
-   V15 the five gallery previews mounting at 1280x800 with no page error, and the works-plan preview
+   V15 the seven gallery previews mounting at 1280x800 with no page error, and the works-plan preview
    at 390x844 by touch mounting with its inspector collapsed, its slot open, and opening on its
    record at a selection. X79 plants an
    inspector that writes the record as it draws it, failing V6; X80 one that drops the actor and X81

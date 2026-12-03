@@ -2954,7 +2954,7 @@ Object.assign(KEYED, {
      collapsed: the mount holds, the slot carries no hidden, inert or aria-hidden, and a decided leaf selected by the API opens the
      sheet on its record */
   async v15(b, base) {
-    const pages = ['', '.neutral', '.facilities', '.access', '.review'].map((n) => '/patterns/_preview/diagram-interactive-radial' + n + '.html');
+    const pages = ['', '.neutral', '.facilities', '.access', '.review', '.rm-exp-016-nesting', '.rm-exp-016-coverage'].map((n) => '/patterns/_preview/diagram-interactive-radial' + n + '.html');
     const wide = [], compact = [];
     for (const p of pages) {
       const P = await open(b, base + p, { width: 1280, height: 800 });
@@ -2972,7 +2972,7 @@ Object.assign(KEYED, {
         return { mounted: true, start: [s0.arrangement, s0.expanded], shut, after: [s1.arrangement, s1.expanded], panel: !!panel && !panel.closest('[hidden]') }; })()`);
       compact.push([p, r, P.errors.length]); await P.close();
     }
-    return { ok: wide.length === 5 && wide.every(([, m, e]) => m === true && e === 0) && compact.length === 1 &&
+    return { ok: wide.length === 7 && wide.every(([, m, e]) => m === true && e === 0) && compact.length === 1 &&
                  compact.every(([, r, e]) => r.mounted && J(r.start) === J(['compact', false]) && r.shut.length === 0 && J(r.after) === J(['compact', true]) && r.panel && e === 0),
              d: { wide: wide.filter(([, m, e]) => !(m === true && e === 0)), compact } };
   }
@@ -3180,7 +3180,7 @@ async function run() {
     { const r = await KEYED.kc(b, base, 'review'); check('V19 the keyboard and the chooser on the works-plan preview, by real input: Tab reaches the stage, ArrowDown and ArrowRight walk to a Correction requested leaf, its focus announced with its position and recorded decision: Correction requested, and Enter selects it, announced "<label>, recorded decision: Correction requested" by the engine and the inspector, never selected; a real click where marks overlap opens the chooser and a real click on an item past the first selects it, announced with its recorded decision the same way', r.ok, J(r.d).slice(0, 500)); }
     { const r = await KEYED.findReset(b, base, 'evidence'); check('Q17 search and reset on the step-free-access preview, by real input: a real press opens the drawer with focus in the search, typing a not-yet-testable place\'s name finds it, and a real press on its result selects it, its inspector saying Not yet testable; with the Not yet testable filter chosen by a real press (21 of 220), a real press on the drawer\'s reset clears every option and the membership, the census back to 220 of 220 places, the readout empty, and says filters reset, 220; on a phone (390x844, compact), by touch, the drawer\'s reset does the same', r.ok, J(r.d).slice(0, 500)); }
     { const r = await KEYED.findReset(b, base, 'review'); check('Q18 search and reset on the works-plan preview, by real input: typing each decision word, Proposed, Correction requested, Open question, Accepted and Declined, lists only places that record it, as many as do up to the search\'s limit (27, 20, 18, 40 of 114, 12), never a place whose park status alone says it; a real press on an Accepted result selects that place, its record saying Accepted and its own status under park status, with no plain status; the filtered reset by a real press (20 of 220 under Correction requested) and the phone\'s drawer reset by touch as in Q17', r.ok, J(r.d).slice(0, 500)); }
-    { const r = await KEYED.v15(b, base); check('V15 every published expression still mounts: its five gallery previews at 1280x800 with no page error; on a compact canvas, 390x844 by touch, the works-plan preview mounts with the inspector collapsed, its slot carrying no hidden, inert or aria-hidden, and a decided leaf selected by the API opens the sheet on its record', r.ok, J(r.d).slice(0, 500)); }
+    { const r = await KEYED.v15(b, base); check('V15 every published expression still mounts: its seven gallery previews at 1280x800 with no page error; on a compact canvas, 390x844 by touch, the works-plan preview mounts with the inspector collapsed, its slot carrying no hidden, inert or aria-hidden, and a decided leaf selected by the API opens the sheet on its record', r.ok, J(r.d).slice(0, 500)); }
 
     /* compact */
     P = await open(b, url, { width: 390, height: 844, touch: true });

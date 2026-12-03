@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RM-EXP-016 // observed nesting, radial map</title>
+<meta name="description" content="The RightMinds Maxwell RM-EXP-016 nesting population drawn through the design-system-ASK interactive radial pattern.">
+<meta name="generator" content="conforms to apexSolarKiss/design-system-ASK Tier 1 + Tier 2 by reference; consumes Spectral State by reference">
+<!-- design-system-ASK foundations — local mirror (no CDN), in this order:
+     colors_and_type, surface-panel, surface-treatments, spectral-state.
+     DOWNSTREAM: adjust the mirror paths if yours live elsewhere. -->
+<link rel="stylesheet" href="./_dsa-tokens/colors_and_type.css">
+<link rel="stylesheet" href="./_dsa-surface/surface-panel.css">
+<link rel="stylesheet" href="./_dsa-surface/surface-treatments.css">
+<link rel="stylesheet" href="./_dsa-tokens/spectral-state.css">
+<link rel="stylesheet" href="./_dsa-surface/surface-action.css">
+<link rel="stylesheet" href="./_dsa-surface/surface-text-link.css">
+<link rel="stylesheet" href="./_dsa-surface/surface-input.css">
+<link rel="stylesheet" href="diagrams-radial.css">
+<style>
+  /* example-owned: under 768px the pattern hides the bar's subtitle, and the compact arrangement
+     folds the caption behind "about"; a short credit stays visible on arrival, and the full
+     attribution stays behind "about" and on the export */
+  .radial-bar .title-block .s-phone { display: none; font-family: var(--font-mono); font-size: 10px; color: var(--fg-2); }
+  @media (max-width: 767px) { .radial-bar .title-block .s-phone { display: block; } }
+</style>
+</head>
+<body class="radial-page">
+
+<a class="radial-skip" href="#radial-stage">skip to the map</a>
+<div class="radial-shell" data-radial>
+  <header class="radial-bar">
+    <div class="mark" data-radial-slot="mark-light">ASK<span class="sep">/</span>design-system-ASK</div>
+    <div class="mark" data-radial-slot="mark-dark">ASK<span class="sep">/</span>design-system-ASK</div>
+    <div class="title-block" data-radial-slot="title">
+      <div class="t">RM-EXP-016 // observed nesting</div>
+      <div class="s">data: <a href="https://rightminds.ai">RightMinds</a> Maxwell, RM-EXP-016, CC BY 4.0</div>
+      <div class="s-phone">data: <a href="https://rightminds.ai">RightMinds</a> Maxwell, RM-EXP-016, CC BY 4.0</div>
+    </div>
+    <div class="spacer"></div>
+    <div data-radial-slot="actions"></div>
+  </header>
+
+  <main class="radial-canvas" data-radial-slot="canvas">
+    <div class="radial-stage" id="radial-stage" data-radial-slot="stage"></div>
+
+    <div class="radial-tick tl"></div>
+    <div class="radial-tick tr"></div>
+    <div class="radial-tick bl"></div>
+    <div class="radial-tick br"></div>
+
+    <div class="radial-hud radial-glass" data-radial-slot="hud" data-diagram-fit-edge="bottom">
+      <button type="button" data-radial-control="zoom-out">−</button>
+      <span class="readout" data-radial-readout="zoom">100%</span>
+      <button type="button" data-radial-control="zoom-in">+</button>
+      <button type="button" data-radial-control="fit">⤢</button>
+      <span class="readout readout--tier" data-radial-readout="tier"></span>
+      <span class="readout readout--selection" data-radial-readout="selection"></span>
+      <span class="readout readout--filter" data-radial-readout="filter" role="status"></span>
+    </div>
+
+    <div class="radial-inspector radial-glass" data-radial-slot="inspector"></div>
+
+    <div class="radial-panel radial-glass" data-radial-slot="legend" data-diagram-fit-edge="right">
+      <div class="radial-panel-h">legend</div>
+    </div>
+
+    <div class="radial-panel radial-glass" data-radial-slot="caption" data-diagram-fit-edge="bottom">
+      <b>RM-EXP-016</b> // every artifact the bundle records as wrapping or nested inside another URL (1,123), by RightMinds’ host class, then host // lines are observed nestings, wrapper to nested // RightMinds’ registry readings are listed in the inspector, never drawn // color asserts nothing // select a mark to inspect it // Escape steps back one layer per press: the chooser or an open panel, then search text, the selection and any filters // a click or tap on empty canvas clears the selection only; reset filters, under find, clears the filters // data: <a href="https://rightminds.ai">RightMinds</a> Maxwell, RM-EXP-016, © 2026 Fission LLC dba RightMinds, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> // modified: projection by design-system-ASK, with URLs, hostnames and bundle identifiers replaced by stable codes; RightMinds has not endorsed this projection
+    </div>
+
+    <div class="radial-sr-only" data-radial-slot="live" aria-live="polite"></div>
+  </main>
+</div>
+
+<!-- the RM-EXP-016 example data and its adapter -->
+<script src="reference/rm-exp-016/rm-exp-016.public.data.js"></script>
+<script src="reference/rm-exp-016/rm-exp-016.adapter.js"></script>
+<script src="./_dsa-tokens/fonts-embedded.js"></script>
+<!-- design-system-ASK owner files: re-vendor byte-identical, never hand-edit; this order -->
+<script src="diagrams-radial-contract.js"></script>
+<script src="diagrams-radial-layout.js"></script>
+<script src="diagrams-radial-labels.js"></script>
+<script src="diagrams-pointer.js"></script>
+<script src="diagrams-fit.js"></script>
+<script src="diagrams-radial-engine.js"></script>
+<script src="diagrams-radial-legend.js"></script>
+<script src="diagrams-radial-chrome.js"></script>
+<script src="diagrams-radial-inspector.js"></script>
+<script src="diagrams-radial-facets.js"></script>
+<script src="diagrams-radial-export.js"></script>
+<script src="diagrams-radial-theme.js"></script>
+<script>
+(function () {
+  var host = document.querySelector('[data-radial]'), D = window.RM_EXP_016, A = window.RM_EXP_016_ADAPTER;
+  window.RADIAL_MAP = window.DIAGRAM_RADIAL.mount({ host: host, data: D.data, adapter: A.adapterFor(D.data, { labels: D.provenance.labels }), modules: A.modules });
+})();
+</script>
+
+</body>
+</html>

@@ -12,8 +12,9 @@
    modules, its stylesheet, and the shared pointer member. Example content is excluded BY
    DECLARED PATH, because a specimen is meant to carry its own subject's words: the synthetic
    source and its full-stack adapter, the shells that mount them, the specimen generator and the
-   README. The reference specimen's files (reference/) are classified separately, each by role:
-   captured research data, its adapter.
+   README. The files under reference/ are classified separately, each by role: the reference
+   specimen's captured research data and its adapter, and the RM-EXP-016 example data and its
+   adapter.
 
    COVERAGE. Every file in the pattern directory, and every file under reference/, is a target,
    excluded or classified by declared path; a file that is none of these is a finding, so a new
@@ -65,6 +66,8 @@ const EXCLUDED = [
   P + 'diagram-interactive-radial.access.source.js',    // its data and adapter, generated: example content
   P + 'diagram-interactive-radial.review.html',         // the works-plan composition's shell: example content
   P + 'diagram-interactive-radial.review.source.js',    // its data and adapter, generated: example content
+  P + 'diagram-interactive-radial.rm-exp-016-nesting.html',  // the RM-EXP-016 observed-nesting shell: example content
+  P + 'diagram-interactive-radial.rm-exp-016-coverage.html', // the RM-EXP-016 coverage shell: example content
   P + 'README.md',                              // the contract's prose, which names its example
   P + 'diagrams-fit.js',                        // the shared Fit helper, byte-identical to its owner copy
   P + 'diagrams-pointer.js',                    // a generated mirror of the scanned canonical
@@ -72,11 +75,15 @@ const EXCLUDED = [
 ];
 
 /* the owner's lexicon: every word its machinery strings may use */
-/* the reference specimen: captured research content and its adapter, classified by role */
+/* the reference specimen's captured research content and the RM-EXP-016 example data, each file
+   with its adapter, classified by role */
 const REFERENCE_DIR = P + 'reference';
 const REFERENCE = {
   [P + 'reference/cfw/atlas-data.public.js']: 'captured research data (unchanged input)',
   [P + 'reference/cfw/cfw-reference.adapter.js']: 'the reference adapter: projection, words, fields, facets',
+  [P + 'reference/rm-exp-016/rm-exp-016.public.data.js']: 'third-party example data, its public coded form (unchanged input)',
+  [P + 'reference/rm-exp-016/rm-exp-016.coverage.public.data.js']: 'the same example data with its coverage reading (unchanged input)',
+  [P + 'reference/rm-exp-016/rm-exp-016.adapter.js']: 'the RM-EXP-016 adapter: projection, words, fields, facets',
 };
 
 const LEXICON = new Set(`

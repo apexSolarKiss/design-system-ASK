@@ -33,4 +33,35 @@ No license to the underlying source material is granted. The rest of the
 pattern, its synthetic network.sparse-5-2-3 specimen and the rest of this
 repository remain licensed under the Apache License 2.0, except the Inter and
 JetBrains Mono font software, including the subsets the pattern's font
-carrier embeds, which remains under the SIL Open Font License 1.1.
+carrier embeds, which remains under the SIL Open Font License 1.1, and except
+the RightMinds Maxwell example data of the next exception, which is licensed
+under CC BY 4.0.
+
+Exception // RightMinds Maxwell RM-EXP-016 example data
+
+The two RM-EXP-016 expressions of the interactive radial pattern, observed
+nesting and role classification coverage, draw data from RightMinds Maxwell,
+RM-EXP-016:
+
+  © 2026 Fission LLC dba RightMinds. Licensed under the Creative Commons
+  Attribution 4.0 International License (CC BY 4.0),
+  https://creativecommons.org/licenses/by/4.0/
+  Attribution: "RightMinds Maxwell, RM-EXP-016".
+  RightMinds: https://rightminds.ai
+
+Modified: design-system-ASK projected the data onto a radial containment and
+replaced its URLs, hostnames and record identifiers with stable codes. The
+coverage expression assesses each artifact by a rule design-system-ASK states
+over RightMinds' role-summary counts. RightMinds has not endorsed this
+projection. The URLs and hostnames, which come from the collusion.wiki dataset
+and are not covered by RightMinds' license, are not included.
+
+That data is licensed under CC BY 4.0, not under the Apache License 2.0 grant
+above, in these files and wherever it appears:
+
+  - patterns/diagram-interactive-radial/reference/rm-exp-016/rm-exp-016.public.data.js
+  - patterns/diagram-interactive-radial/reference/rm-exp-016/rm-exp-016.coverage.public.data.js
+  - every rendering or export of either expression.
+
+The adapter, the pages and the rest of the pattern remain licensed under the
+Apache License 2.0.
