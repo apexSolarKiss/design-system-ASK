@@ -74,10 +74,12 @@
         inspector's evidence section the owner's: with the adapter's state section stripped, a
         not-yet-testable leaf on the step-free-access shell still shows its word, meaning, claim, scope
         and basis and its dashed rail, while under Criterion Assessment and Spectral State the owner
-        draws none, as before
+        draws none, as before; and a mouse drag across the drawing, on the synthetic and the
+        RM-EXP-016 nesting shells, pans it and selects none of its names, while the caption's prose
+        still selects
      X  controls: the isolation, teardown, reach, relation, chrome-collision, press-focus,
-        keyed-legend, restored-legend, open-key and owned-evidence-section checks each fail for their
-        intended reason
+        keyed-legend, restored-legend, open-key, owned-evidence-section and drawing-selection checks
+        each fail for their intended reason
 
    MEASUREMENTS (reported, not judged): per shape at 1280x800, the Fit, the names it defers, the
    pairs of marks whose shapes overlap, how the click resolution resolves at each mark's center,
@@ -1386,11 +1388,14 @@ async function run() {
       }
 
       /* C20: the shells themselves, opened directly as generated: the reference specimen, the synthetic
-         composition, the facilities composition, the step-free-access composition and the works-plan
-         composition, each with the complete module stack it lists (the works plan's has no export) */
+         composition, the facilities composition, the step-free-access composition, the works-plan
+         composition and the two RM-EXP-016 expressions, each with the complete module stack it lists
+         (the works plan's has no export) */
       for (const [label, file] of [['the reference shell', 'diagram-interactive-radial.html'], ['the synthetic shell', 'diagram-interactive-radial.neutral.html'],
                                    ['the facilities shell', 'diagram-interactive-radial.facilities.html'], ['the step-free-access shell', 'diagram-interactive-radial.access.html'],
-                                   ['the works-plan shell', 'diagram-interactive-radial.review.html']]) {
+                                   ['the works-plan shell', 'diagram-interactive-radial.review.html'],
+                                   ['the RM-EXP-016 observed-nesting shell', 'diagram-interactive-radial.rm-exp-016-nesting.html'],
+                                   ['the RM-EXP-016 coverage shell', 'diagram-interactive-radial.rm-exp-016-coverage.html']]) {
         const sh = await open(b, `${base}/patterns/_preview/${file}`, { width: 1600, height: 1000, ready: false });
         await sh.ev(`document.fonts.ready.then(() => new Promise((r) => setTimeout(r, 200)))`);
         const shellAt = async (w, h) => { await sh.size(w, h); await sh.frames(); await sh.ev('new Promise((r) => setTimeout(r, 120))');
@@ -1399,6 +1404,51 @@ async function run() {
         check(`C20 ${label} lists the chrome: wide, compact with its panels closed as the window narrows, wide again; no error`,
           sh1.arrangement === 'wide' && sh2.arrangement === 'compact' && sh2.open === null && sh3.arrangement === 'compact' && sh4.arrangement === 'wide' &&
           [sh1, sh2, sh3, sh4].every((z) => z.clear) && sh.errors.length === 0, J([sh1, sh2, sh3, sh4, sh.errors]));
+        await sh.close();
+      }
+
+      /* C46: a mouse drag across the drawing pans it and starts no native text selection in its names.
+         Thirty-five drags, each from a point of a 7 x 5 grid over the canvas at the Fit (Fit clicked by
+         script first), 160px right and 60px down. Whether a drag would select depends on where it starts:
+         before the drawing refused selection, some starts on each shell selected names and most did not
+         (X15 holds that, and that the text selected lies in the drawing). On the synthetic shell and the
+         RM-EXP-016 nesting shell. The caption, shown at this size, beside the drawing and not inside it:
+         a drag over it selects text, and that text lies in the caption */
+      const DRAGSEL = `window.DRAGSEL = {
+        sel() { return String(window.getSelection()).length; },
+        where() { const s = window.getSelection(); if (!s.rangeCount || !String(s).length) return 'none';
+          const at = (n) => { const e = n && (n.nodeType === 1 ? n : n.parentElement); if (!e) return 'other';
+            return e.closest('.radial-svg') ? 'drawing' : e.closest('[data-radial-slot="caption"]') ? 'caption' : 'other'; };
+          const a = at(s.anchorNode), f = at(s.focusNode); return a === f ? a : a + '|' + f; },
+        clear() { window.getSelection().removeAllRanges(); return 0; },
+        view() { const v = RADIAL_MAP.view(); return [v.k, v.x, v.y]; },
+        fit() { document.querySelector('[data-radial-control="fit"]').click(); return 0; },
+        caption() { const c = document.querySelector('[data-radial-slot="caption"]'), r = c.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom, !c.closest('[hidden]') && r.width > 0 && r.height > 0]; } }; true`;
+      const dragSel = async (sh) => {
+        await sh.ev(DRAGSEL);
+        const out = { drags: 0, selecting: [], unpanned: [] };
+        for (let gy = 0; gy < 5; gy++) for (let gx = 0; gx < 7; gx++) {
+          const x0 = 200 + gx * 110, y0 = 140 + gy * 100;
+          await sh.ev('DRAGSEL.fit()'); await sh.frames(); await sh.ev('new Promise((r) => setTimeout(r, 100))');
+          await sh.ev('DRAGSEL.clear()'); const v0 = await sh.ev('DRAGSEL.view()');
+          await sh.drag(x0, y0, x0 + 160, y0 + 60, 16);
+          const n = await sh.ev('DRAGSEL.sel()'); out.drags++;
+          if (n > 0) out.selecting.push([x0, y0, n, await sh.ev('DRAGSEL.where()')]);
+          if (J(v0) === J(await sh.ev('DRAGSEL.view()'))) out.unpanned.push([x0, y0]);
+        }
+        const c = await sh.ev('DRAGSEL.caption()');
+        await sh.ev('DRAGSEL.clear()'); await sh.drag(c[0] + 12, c[1] + 10, c[2] - 12, c[3] - 8, 20);
+        out.prose = await sh.ev('DRAGSEL.sel()'); out.proseWhere = await sh.ev('DRAGSEL.where()'); out.captionShown = c[4];
+        out.userSelect = await sh.ev(`getComputedStyle(document.querySelector('.radial-svg')).userSelect`);
+        return out;
+      };
+      const SEL_CASES = [['the synthetic shell', 'diagram-interactive-radial.neutral.html'], ['the RM-EXP-016 nesting shell', 'diagram-interactive-radial.rm-exp-016-nesting.html']];
+      for (const [label, file] of SEL_CASES) {
+        const sh = await open(b, `${base}/patterns/_preview/${file}`, { width: 1280, height: 800, ready: false });
+        await sh.ev(`document.fonts.ready.then(() => new Promise((r) => setTimeout(r, 200)))`);
+        const r = await dragSel(sh);
+        check(`C46 ${label}: 35 mouse drags across the drawing each pan it and select no text; the caption's prose still selects; no error`,
+          r.userSelect === 'none' && r.drags === 35 && r.selecting.length === 0 && r.unpanned.length === 0 && r.captionShown === true && r.prose > 0 && r.proseWhere === 'caption' && sh.errors.length === 0, J([r, sh.errors]));
         await sh.close();
       }
 
@@ -1785,6 +1835,19 @@ async function run() {
         check('X14 control: an inspector copy that draws the state section itself under Review State alone fails C44 for its intended reason: with the adapter\'s state section stripped, no leaf shows its evidence, not yet testable no word, meaning, declaration or rail, unrecorded no line',
           planted && !evStateOwned(x) && x.dropped > 0 && ['not-yet-testable', 'supported', 'unrecorded'].every((role) => gone(x.roles[role])),
           planted ? J(x).slice(0, 400) : 'the fault could not be planted: the module text changed');
+        await kx.close();
+      }
+      /* X15: the drawing's refusal of text selection removed from the page's copy of the stylesheet */
+      for (const [label, file] of SEL_CASES) {
+        const kx = await open(b, `${base}/patterns/_preview/${file}`, { width: 1280, height: 800, ready: false });
+        await kx.ev(`document.fonts.ready.then(() => new Promise((r) => setTimeout(r, 200)))`);
+        const planted = await kx.ev(`(() => { let n = 0; for (const s of document.styleSheets) { let rules; try { rules = s.cssRules; } catch (e) { continue; }
+          for (const r of rules) if (r.selectorText === '.radial-svg' && r.style.userSelect === 'none') { r.style.removeProperty('user-select'); r.style.removeProperty('-webkit-user-select'); n++; } }
+          return n === 1 && getComputedStyle(document.querySelector('.radial-svg')).userSelect !== 'none'; })()`);
+        const x = planted ? await dragSel(kx) : null;
+        check(`X15 control: ${label}, with the drawing's refusal of selection removed, fails C46 for its intended reason: a drag across the drawing selects text in its names`,
+          planted && x.selecting.length > 0 && x.selecting.some((s) => s[3] === 'drawing'),
+          planted ? J(x) : 'the fault could not be planted: the stylesheet rule changed');
         await kx.close();
       }
     }

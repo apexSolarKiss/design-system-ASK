@@ -112,15 +112,22 @@
      spare card height sits above the whole block and never between a label and
      its links or between peer previews. Inside it: the card's preview, a
      labeled group of peer previews, or a semantic foundation's visual key,
-     then the README or contract in its own row. The step before that row
-     (--space-5) is larger than any step inside the preview group (8px:
-     --space-2 under the label, the rows' own gap between peers), so the README
-     or contract reads as the whole entry's documentation rather than as part
-     of the last preview; the block's top padding (--space-1) keeps the Previews
-     label nearer its links than the description above it. */
+     then the README or contract in its own row. A group whose previews draw
+     more than one example divides them into sets, each under a label naming
+     its example, with the preview's own reading on each link (the radial
+     card's three). The step before that row (--space-5, 24px) is larger than
+     any step inside the preview group (--space-2, 8px, under the label and the
+     rows' own gap between peers; --space-3, 12px, between sets; --space-1,
+     4px, under a set's label), so the README or contract reads as the whole
+     entry's documentation rather than as part of the last preview; the
+     block's top padding (--space-1) keeps the Previews label nearer its links
+     than the description above it. */
   .card .resources { align-self: stretch; margin-top: auto; padding-top: var(--space-1); display: flex; flex-direction: column; gap: var(--space-5); }
   .card .previews { display: flex; flex-direction: column; gap: var(--space-2); }
   .card .previews-label { color: var(--fg-3); font-size: var(--fs-caption); }
+  .card .preview-sets { display: flex; flex-direction: column; gap: var(--space-3); }
+  .card .preview-set { display: flex; flex-direction: column; gap: var(--space-1); }
+  .card .preview-set-label { color: var(--fg-2); font-size: var(--fs-caption); }
   .group-label { grid-column: 1 / -1; font-size: var(--fs-caption); letter-spacing: var(--tracking-caption); text-transform: uppercase;
                  color: var(--fg-3); margin: 8px 0 -6px; }
   /* Closing note — payload, not the shell footer. The shell's own footer sits
@@ -277,19 +284,34 @@
     <div class="card surface-panel">
       <div class="cls">Surface // interactive diagram</div>
       <h2 class="surface-panel-title">diagram-interactive-radial</h2>
-      <p class="surface-panel-support">A live radial map of a containment hierarchy. Consciousness + free will is a captured research
-         reference; Vellmark parks is a synthetic example, its visitor facilities draw the same places under
-         Criterion Assessment, its step-free access under Evidence State, and its works plan under Review State.
-         All five run the same pattern.</p>
+      <p class="surface-panel-support">A radial map of containment + relationships. Explore different datasets + semantic readings
+         through the same pattern.</p>
       <div class="resources">
         <div class="previews" role="group" aria-labelledby="previews-radial">
           <div class="previews-label" id="previews-radial">Previews</div>
-          <div class="actions">
-            <a class="surface-action" href="view/diagram-interactive-radial.html">Consciousness + free will</a>
-            <a class="surface-action" href="view/diagram-interactive-radial.neutral.html">Vellmark parks</a>
-            <a class="surface-action" href="view/diagram-interactive-radial.facilities.html">Vellmark parks // visitor facilities</a>
-            <a class="surface-action" href="view/diagram-interactive-radial.access.html">Vellmark parks // step-free access</a>
-            <a class="surface-action" href="view/diagram-interactive-radial.review.html">Vellmark parks // works plan</a>
+          <div class="preview-sets">
+            <div class="preview-set" role="group" aria-labelledby="previews-radial-cfw">
+              <div class="preview-set-label" id="previews-radial-cfw">Consciousness + free will</div>
+              <div class="actions">
+                <a class="surface-action" href="view/diagram-interactive-radial.html">Research snapshot</a>
+              </div>
+            </div>
+            <div class="preview-set" role="group" aria-labelledby="previews-radial-parks">
+              <div class="preview-set-label" id="previews-radial-parks">Vellmark parks</div>
+              <div class="actions">
+                <a class="surface-action" href="view/diagram-interactive-radial.neutral.html">Park status</a>
+                <a class="surface-action" href="view/diagram-interactive-radial.facilities.html">Visitor facilities</a>
+                <a class="surface-action" href="view/diagram-interactive-radial.access.html">Step-free access</a>
+                <a class="surface-action" href="view/diagram-interactive-radial.review.html">Works plan</a>
+              </div>
+            </div>
+            <div class="preview-set" role="group" aria-labelledby="previews-radial-rm">
+              <div class="preview-set-label" id="previews-radial-rm">RM-EXP-016</div>
+              <div class="actions">
+                <a class="surface-action" href="view/diagram-interactive-radial.rm-exp-016-nesting.html">Observed nesting</a>
+                <a class="surface-action" href="view/diagram-interactive-radial.rm-exp-016-coverage.html">Classification coverage</a>
+              </div>
+            </div>
           </div>
         </div>
         <div class="actions">

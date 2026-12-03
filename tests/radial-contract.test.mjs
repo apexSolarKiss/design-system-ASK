@@ -16,7 +16,8 @@
       structure exactly, computed numbers within a stated tolerance); the fan rule at its boundary
    N  behavioral neutrality: renaming everything leaves the geometry unchanged
    V  the label solver: tiers, minLeaves, held names, a second target independent of the first,
-      crowding, the Fit's population over a sweep of small canvases, template slots
+      crowding, the Fit's population over a sweep of small canvases, template slots, and a leaf's
+      identifier line drawn only where the identifier differs from its name
    I  opaque identifiers through the label layer: the clearance bookkeeping and the short-canvas
       population rule decide the same whatever the identifiers are
    M  the semantic system's resolver: Spectral State's strings for every role, an explicit
@@ -40,7 +41,8 @@
       the labels module with the old bookkeeping put back, X7, mutated copies of the contract
       module with one plausible regression of the semantic system each, X8, the same for
       Evidence State: not yet testable filled, washed, dropped from the key or relabeled among them,
-      and X10, the facets module with the repeat's own message taken out */
+      X10, the facets module with the repeat's own message taken out, and X11, the labels module
+      drawing an identifier equal to the name */
 import vm from 'node:vm';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -416,6 +418,35 @@ const BASE_EQUAL = { allocation: 'equal', itemMax: 74 };
   check('V5 count lines under a filter take countFiltered ({count} the members, {total} the whole) by depth, else the owner\'s "{count} / {total}"',
     JSON.stringify(lines) === JSON.stringify(['12 things', '5', '4 / 12 things', '2 / 5']) && R.labels.countText(def, c2, 3) === '3 / 5' &&
     code(() => R.labels.configure({ countFiltered: [] })) === 'COUNT', JSON.stringify(lines));
+}
+
+/* V8: at the identifiers tier, a leaf whose identifier equals its name draws no identifier line, which
+   would only repeat the name; a leaf whose identifier differs keeps its line; no other leaf's name or
+   identifier line moves. idLines(RL) runs it against one labels module: the real module passes, and
+   X11, a copy that draws every identifier, fails it. The layout is taken here, before X4 alters the
+   specimen's kinds */
+const ID_LAYOUT = layout(assemble(G.base(D)));
+function idLines(RL) {
+  const cfg = RL.labels.configure({});
+  const L = ID_LAYOUT;
+  const width = (s, role) => s.length * ({ root: 12, top: 8.5, container: 7, leaf: 5.5, count: 5.4, id: 4.8 }[role]);
+  const tier = RL.labels.tierFor(cfg.tiers, 2.4);
+  const leaf = L.nodes.find((n) => n.kind === 'leaf' && n.id !== n.label);
+  const v = { k: 2.4, x: 640 - leaf.x * 2.4, y: 400 - leaf.y * 2.4 };
+  const solve = (nodes) => RL.labels.solve({ nodes, view: v, W: 1280, H: 800, visible: () => true, shownCount: (n) => n.count || 0,
+    measure: width, bands: {}, countText: (n) => RL.labels.countText(cfg, n), tier, held: null });
+  const same = L.nodes.map((n) => (n === leaf ? Object.assign(Object.create(Object.getPrototypeOf(n)), n, { label: n.id }) : n));
+  const s0 = solve(L.nodes), s1 = solve(same);
+  const at = (s, id) => s.find((e) => e.id === id);
+  const others = s0.filter((e) => e.role === 'leaf' && e.id !== leaf.id);
+  const moved = others.filter((e) => JSON.stringify([e.name, e.idLine || null]) !== JSON.stringify([at(s1, e.id).name, at(s1, e.id).idLine || null])).length;
+  const withLine = others.filter((e) => e.idLine && e.idLine.text === e.node.id).length;
+  const ok = tier.ids === true && !!at(s0, leaf.id).idLine && !at(s1, leaf.id).idLine && at(s1, leaf.id).name.text === leaf.id && moved === 0 && withLine > 0;
+  return { ok, detail: `tier ${tier.name} (ids ${tier.ids}) · the leaf, id differing: line ${!!at(s0, leaf.id).idLine} · id equal to its name: line ${!!at(s1, leaf.id).idLine} · other leaves with a line ${withLine}, moved ${moved}` };
+}
+{
+  const r = idLines(R);
+  check('V8 at the identifiers tier a leaf whose identifier equals its name draws no identifier line; one whose identifier differs keeps it; no other leaf moves', r.ok, r.detail);
 }
 
 /* ------------------------------------------------------------------ I -- */
@@ -1521,6 +1552,16 @@ function facetRoles(RF) {
     check('X10 the repeat\'s message taken out fails F1: the role twice is refused as "not its role"',
       !m.ok && m.got.twice === facetSays('a', '"favorable", "favorable"', 'favorable'), JSON.stringify(m.got.twice));
   }
+}
+
+/* X11: V8 against a copy of the labels module that draws every identifier, as before the repair; the
+   replacement must match the source, so the control cannot go stale silently */
+{
+  const src = fs.readFileSync(path.join(DIR, 'diagrams-radial-labels.js'), 'utf8');
+  const from = 'if (tier.ids && n.id !== n.label) e.idLine = {';
+  const text = src.split(from).length === 2 ? src.split(from).join('if (tier.ids) e.idLine = {') : null;
+  if (text === null) check('X11 an identifier equal to its name drawn again: the mutation applies', false, 'the replacement no longer matches the labels source');
+  else { const r = idLines(load(text)); check('X11 a labels copy that draws an identifier equal to its name fails V8 for its intended reason', !r.ok && /id equal to its name: line true/.test(r.detail), r.detail); }
 }
 
 console.log(`\nRESULT ${failed === 0 ? 'ALL PASS' : failed + ' FAILED'} · ${passed} passed`);
