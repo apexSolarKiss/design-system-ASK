@@ -105,6 +105,14 @@ current no-wrap page remains byte-identical. **Inputs that exceed a role cap sti
 by design** — wrapping them is the entire point of the contract — so "render-neutral" is a
 statement about the no-wrap path, never about the change as a whole.
 
+**`maxWidth` (2.1.0) can only narrow a cap.** An engine may pass `maxWidth` with a string when the
+room its box leaves is smaller than the role cap; the helper then breaks at the lower of the two and
+reports the cap it used. The `diagram-static-H` stack, which sizes its boxes to a chosen drawing width,
+is the one caller today. A call without `maxWidth` is the 2.0.0 call, so no existing layout moves, and
+a `maxWidth` that is not a positive finite number throws instead of falling back to the role cap. An
+engine that relies on it checks the returned cap, so a mirror older than 2.1.0 fails closed there
+rather than overflowing the box.
+
 ## What the helper does not own — and the trap that follows
 
 The helper returns **added** height (`addedHeight` is 0 when a run does not wrap). The consuming engine
@@ -124,7 +132,7 @@ it simply renders outside its own box. A containment assertion is the only check
 
 ```text
 line breaking    delimiter matching, longest-first, and force-break
-measurement      wrapped width and height for a given role cap
+measurement      wrapped width and height for a given role cap, or a narrower maxWidth
 role metrics     per-role cap, line height, and the has-note predicate
 tspan emission   the emitted text structure for a wrapped label or note
 ```
