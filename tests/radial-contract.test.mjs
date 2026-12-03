@@ -25,9 +25,22 @@
    C  the Criterion Assessment contract: every refusal with its code and its exact message, the
       visitor-facilities composition accepted with its counts, its geometry the specimen's, and the
       admission tables frozen
+   M4 Evidence State's resolver: its seven roles, six rows with the owner's words and meanings (read
+      against evidence-state.md), its tokens, paint and treatment (five filled, not yet testable
+      hollow, unrecorded washed), its key note and its inspector section; M5 the treatment of
+      Spectral State, Criterion Assessment and Evidence State, Spectral State and Criterion
+      Assessment filling exactly what they assert (Review State's is M6's)
+   E  the Evidence State contract: every refusal with its code and its exact message, each role
+      accepted, the test's own composition over the specimen accepted with its geometry, the role
+      table frozen, and the legend model it gives the key, with or without declarations
+   F1 a strict swatch facet's role check, from the facets module loaded with a stub document: each
+      leaf its role once passes; its role twice is refused as a repeat; another role, or nothing for
+      an asserted role, is refused naming the role
    X  negative controls: each check fails for its intended reason, including X6, mutated copies of
-      the labels module with the old bookkeeping put back, and X7, mutated copies of the contract
-      module with one plausible regression of the semantic system each */
+      the labels module with the old bookkeeping put back, X7, mutated copies of the contract
+      module with one plausible regression of the semantic system each, X8, the same for
+      Evidence State: not yet testable filled, washed, dropped from the key or relabeled among them,
+      and X10, the facets module with the repeat's own message taken out */
 import vm from 'node:vm';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -631,11 +644,11 @@ function criterion(RC, P = FIX) {
   refuses('C1.null', 'C1 semantic: null is SEMANTIC_SYSTEM, not "the default"', tiny({ semantic: null }), 'SEMANTIC_SYSTEM', 'semantic must be a plain object when present, got null');
   refuses('C1.array', 'C1 semantic given as an array is SEMANTIC_SYSTEM', tiny({ semantic: [] }), 'SEMANTIC_SYSTEM', 'semantic must be a plain object when present, got an array');
   refuses('C1.missing', 'C1 a semantic declaration without its system is SEMANTIC_SYSTEM', tiny({ semantic: {} }), 'SEMANTIC_SYSTEM',
-    'semantic.system must be one of spectral-state, criterion-assessment, got undefined');
-  refuses('C1.unknown', 'C1 a system outside the two is SEMANTIC_SYSTEM, with no fallback to Spectral State', tiny({ semantic: { system: 'criterion' } }), 'SEMANTIC_SYSTEM',
-    'semantic.system must be one of spectral-state, criterion-assessment, got "criterion"');
+    'semantic.system must be one of spectral-state, criterion-assessment, evidence-state, review-state, got undefined');
+  refuses('C1.unknown', 'C1 a system outside the admitted ones is SEMANTIC_SYSTEM, with no fallback to Spectral State', tiny({ semantic: { system: 'criterion' } }), 'SEMANTIC_SYSTEM',
+    'semantic.system must be one of spectral-state, criterion-assessment, evidence-state, review-state, got "criterion"');
   refuses('C1.number', 'C1 a system given as a number is SEMANTIC_SYSTEM', tiny({ semantic: { system: 2 } }), 'SEMANTIC_SYSTEM',
-    'semantic.system must be one of spectral-state, criterion-assessment, got 2');
+    'semantic.system must be one of spectral-state, criterion-assessment, evidence-state, review-state, got 2');
   refuses('C2.extra', 'C2 an extra key on the Criterion Assessment declaration is UNKNOWN_FIELD', crit({}, { ...CRIT, weight: 'w' }), 'UNKNOWN_FIELD', 'semantic: weight');
   refuses('C2.spectral', 'C2 a declaration key on { system: "spectral-state" } is UNKNOWN_FIELD', tiny({ semantic: { system: 'spectral-state', criterion: 'c' } }), 'UNKNOWN_FIELD', 'semantic: criterion');
   refuses('C2.states', 'C2 top-level states under Criterion Assessment are UNKNOWN_FIELD', crit({ states: [{ role: 'earned', label: 'e', meaning: 'e' }] }), 'UNKNOWN_FIELD', 'contract: states');
@@ -706,6 +719,508 @@ function criterion(RC, P = FIX) {
 }
 {
   for (const r of criterion(R)) check(r.name, r.ok, r.detail);
+}
+
+/* ------------------------------------------------------------------ E -- */
+/* Evidence State: its resolver (M4), the treatment of every role under all three systems (M5), its
+   contract's refusals and acceptance (E1-E8), and the legend model it gives the key (E9, E10). The
+   owner's six words are written here; the six meanings are written here too and read against
+   evidence-state.md, so a paraphrase in either place fails. */
+const EV = ['supported', 'partially-supported', 'weakened', 'contradicted', 'unresolved', 'not-yet-testable'];
+const EV_ALL = [...EV, 'unrecorded'];
+/* strings that say nothing, spaces and punctuation alone, each as a refusal shows it; and strings that say something, one letter or
+   number in any script, among spaces and punctuation: the predicate Review Semantics' C18 applies to a record's words */
+const SAYS_NOTHING = [['   ', '"   "'], ['\u2014', '"\u2014"'], ['...', '"..."'], [' - / ', '" - / "'], ['\t\n', '"\\t\\n"']];
+const SAYS_SOMETHING = ['\u2014a', ' 7 ', '\u00e9', '\u65e5', '(x)'];
+const EV_FILLED = ['supported', 'partially-supported', 'weakened', 'contradicted', 'unresolved'];
+const EV_WORDS = { 'supported': 'Supported', 'partially-supported': 'Partially supported', 'weakened': 'Weakened',
+                   'contradicted': 'Contradicted', 'unresolved': 'Unresolved', 'not-yet-testable': 'Not yet testable' };
+const EV_MEANINGS = {
+  'supported': 'available evidence supports the claim.',
+  'partially-supported': 'available evidence supports only a bounded part or a qualified extent of the claim.',
+  'weakened': 'material adverse evidence undermines the claim, without sufficient grounds to reject it.',
+  'contradicted': 'current evidence provides sufficient grounds to reject the claim as stated, within its declared scope and conditions; the assignment may change with new evidence.',
+  'unresolved': 'no sufficiently grounded positive or adverse disposition is warranted.',
+  'not-yet-testable': 'a meaningful test is unavailable at the current stage; ordinary missing or uncollected evidence is not enough.'
+};
+const EV_NOTE = 'A gray mark records no evidence. Not yet testable is drawn hollow and dashed, never filled.';
+const EV_DECLARED = [['claim', 'Claim'], ['scope', 'Scope'], ['basis', 'Basis']];
+const EVSEM = { system: 'evidence-state', claim: 'the place meets its posted visitor standard',
+                scope: 'every place in the fictional Vellmark park system; groups are not assessed',
+                basis: 'synthetic inspection notes, assigned for the exercise' };
+const EV_PROBES = [...PROBES, ...EV_ALL, 'Supported', 'not yet testable', 'Not yet testable'];
+/* the test's own Evidence State composition: the visitor-facilities specimen with every leaf's
+   assessment replaced by an evidence role in turn, so every role and unrecorded occur on many leaves;
+   synthetic, written for these checks, and not the published specimen */
+function evidenceOf(fac) {
+  const c = clone(fac);
+  c.semantic = { ...EVSEM };
+  leavesOf(c).forEach((n, i) => { delete n.assessment; n.evidence = EV_ALL[i % EV_ALL.length]; });
+  return c;
+}
+const EVFIX = evidenceOf(FIX.facilities);
+const evid = (extra, sem = EVSEM) => Object.assign({ root: { id: 'R', label: 'root' }, semantic: sem, nodes: [{ id: 'n', label: 'n', evidence: 'supported' }] }, extra);
+/* the six meanings as evidence-state.md states them, each after its role in The six roles */
+const OWNER_MD = fs.readFileSync(path.join(ROOT, 'evidence-state.md'), 'utf8');
+function evidenceResolver(RC, P = EVFIX) {
+  const out = [], add = (key, name, ok, detail) => out.push({ key, name, ok: !!ok, detail });
+  const asm = (d) => { try { return RC.contract.assemble(d); } catch (e) { return { error: e.message }; } };
+  const A = asm(P), S = A.system || {};
+  const data = !A.error && S.name === 'evidence-state' && S.title === 'Evidence State' && S.keyed === true && S.none === 'unrecorded' &&
+    JSON.stringify(S.roles) === JSON.stringify(EV_ALL) &&
+    same(S.declarations, EV_DECLARED.map(([field, label]) => ({ field, label, value: EVSEM[field] }))) &&
+    JSON.stringify(S.tokenNames) === JSON.stringify(EV.map((r) => '--evidence-' + r));
+  add('M4.data', 'M4 Evidence State\'s resolver: keyed, its seven roles with unrecorded last, none unrecorded, its three declarations Claim, Scope and Basis, and the six --evidence-* tokens',
+    data, A.error || `roles ${JSON.stringify(S.roles)} · declarations ${(S.declarations || []).map((x) => x.label).join(' · ')} · tokens ${(S.tokenNames || []).length}`);
+  const rows = S.rows || [];
+  add('M4.rows', 'M4 its key has six rows, the owner\'s roles in the owner\'s order, not yet testable its own row, unrecorded none',
+    rows.length === 6 && JSON.stringify(rows.map((r) => r.role)) === JSON.stringify(EV), JSON.stringify(rows.map((r) => r.role)));
+  add('M4.words', 'M4 each row and word() carries the owner\'s word, "Not yet testable" included, and unrecorded and anything else no word',
+    rows.length === 6 && rows.every((r) => r.label === EV_WORDS[r.role]) &&
+    EV_PROBES.every((r) => call(S.word, r) === (EV.includes(r) ? EV_WORDS[r] : null)),
+    rows.map((r) => r.label).join(' · '));
+  const lines = EV.map((r) => [r, OWNER_MD.includes('- **`' + r + '`** // ' + EV_MEANINGS[r])]);
+  add('M4.meanings', 'M4 each row carries its role\'s meaning, verbatim as evidence-state.md states it under The six roles',
+    rows.length === 6 && rows.every((r) => r.meaning === EV_MEANINGS[r.role]) && lines.every(([, ok]) => ok),
+    lines.filter(([, ok]) => !ok).map(([r]) => r + ' not in evidence-state.md').join(' · ') || rows.filter((r) => r.meaning !== EV_MEANINGS[r.role]).map((r) => r.role + ' off').join(' · ') || 'six of six');
+  const offPaint = EV_PROBES.map((r) => [r, call(S.paint, r), EV.includes(r) ? 'var(--evidence-' + r + ')' : 'var(--fg-1)']).filter(([, v, w]) => v !== w);
+  add('M4.paint', 'M4 each of the six roles paints var(--evidence-<role>), not yet testable included, and unrecorded, null and anything else the structural wash var(--fg-1), never a --state-* token',
+    offPaint.length === 0, offPaint.length ? 'off ' + JSON.stringify(offPaint) : EV.length + ' roles · wash ' + call(S.paint, 'unrecorded'));
+  const offTreat = EV_PROBES.map((r) => [r, call(S.treatment, r), EV_FILLED.includes(r) ? 'fill' : r === 'not-yet-testable' ? 'hollow' : 'wash']).filter(([, v, w]) => v !== w);
+  add('M4.treatment', 'M4 the five chromatic roles are filled, not yet testable is hollow, never filled and never washed, and unrecorded and anything else washed',
+    offTreat.length === 0, offTreat.length ? 'off ' + JSON.stringify(offTreat) : 'fill ×5 · hollow: not-yet-testable · wash');
+  const offAsserts = EV_PROBES.filter((r) => call(S.asserts, r) !== EV.includes(r));
+  add('M4.asserts', 'M4 asserts() is true of the six roles, which take a key row and a word, and false of unrecorded and anything else',
+    offAsserts.length === 0, offAsserts.length ? 'off ' + JSON.stringify(offAsserts) : 'six');
+  const kids = new Set(P.nodes.map((n) => n.parent).filter(Boolean));
+  const leaves = P.nodes.filter((n) => !kids.has(n.id) && n.container !== true), groups = P.nodes.filter((n) => kids.has(n.id) || n.container === true);
+  const offLeaf = leaves.filter((n) => call(S.roleOf, n) !== n.evidence ||
+    !same(call(S.stateOf, n), EV.includes(n.evidence) ? { role: n.evidence, label: EV_WORDS[n.evidence], meaning: EV_MEANINGS[n.evidence] } : null));
+  const offGroup = groups.filter((n) => call(S.stateOf, n) !== null || call(S.roleOf, n) !== 'unrecorded');
+  add('M4.nodes', 'M4 each leaf\'s role is its evidence and its state its row, an unrecorded leaf\'s none; a group asserts none and is unrecorded',
+    !A.error && leaves.length > 0 && offLeaf.length === 0 && offGroup.length === 0 && call(S.stateOf, null) === null,
+    A.error || `${leaves.length} leaves, ${groups.length} groups` + (offLeaf.length ? ` · leaves off ${offLeaf.length}` : '') + (offGroup.length ? ` · groups off ${offGroup.length}` : ''));
+  add('M4.key', 'M4 its key\'s owner note, and its inspector shows the declarations and "No evidence recorded" for a leaf with none',
+    S.note === EV_NOTE && same(S.inspect, { declarations: true, none: 'No evidence recorded' }), `${JSON.stringify(S.note)} · ${JSON.stringify(S.inspect)}`);
+  /* M5: the treatment of Spectral State, Criterion Assessment and Evidence State is one of three words,
+     and Spectral State and Criterion Assessment fill exactly the roles they assert, with no note and
+     nothing more in the inspector; Review State's treatment is M6's */
+  const systems = [['Spectral State', asm(FIX.specimen).system], ['an explicit spectral-state', asm(Object.assign(clone(FIX.specimen), { semantic: { system: 'spectral-state' } })).system],
+                   ['Criterion Assessment', asm(FIX.facilities).system], ['Evidence State', S]];
+  const m5 = systems.map(([name, X]) => {
+    if (!X) return { name, ok: false, why: 'no system' };
+    const words = EV_PROBES.map((r) => call(X.treatment, r));
+    const three = words.every((w) => w === 'fill' || w === 'hollow' || w === 'wash');
+    const keyedOld = X.name !== 'evidence-state';
+    const asWas = !keyedOld || EV_PROBES.every((r) => call(X.treatment, r) === (call(X.asserts, r) ? 'fill' : 'wash'));
+    const plain = !keyedOld || (X.note === null && same(X.inspect, { declarations: false, none: null }));
+    return { name, ok: three && asWas && plain, why: !three ? 'a fourth word ' + JSON.stringify(words.filter((w) => !['fill', 'hollow', 'wash'].includes(w))) : !asWas ? 'treatment is not fill-where-asserted' : !plain ? 'a note or an inspector section' : '' };
+  });
+  add('M5', 'M5 treatment() answers fill, hollow or wash for every probe under Spectral State, Criterion Assessment and Evidence State; Spectral State, explicit or absent, and Criterion Assessment fill exactly what they assert and wash the rest, with no key note and no inspector section beyond the row',
+    m5.every((x) => x.ok), m5.map((x) => x.name + (x.ok ? '' : ': ' + x.why)).join(' · '));
+  return out;
+}
+function evidenceContract(RC, P = EVFIX) {
+  const out = [], add = (key, name, ok, detail) => out.push({ key, name, ok: !!ok, detail });
+  const result = (data) => { try { RC.contract.assemble(data); return { ok: true }; } catch (e) { return { ok: false, code: e.code, message: e.message }; } };
+  const refuses = (key, name, data, code, msg) => {
+    const o = result(data), want = `radial contract ${code}: ${msg}`;
+    add(key, name, !o.ok && o.code === code && o.message === want, o.ok ? `accepted; expected ${code}` : o.message.slice(0, 170));
+  };
+  /* E1: the system's name, and nothing like it */
+  add('E1.name', 'E1 { system: "evidence-state" } with its three declarations is admitted', result(evid({})).ok, result(evid({})).message || 'accepted');
+  refuses('E1.near', 'E1 a near name is SEMANTIC_SYSTEM, with no fallback to another system', tiny({ semantic: { system: 'evidence' } }), 'SEMANTIC_SYSTEM',
+    'semantic.system must be one of spectral-state, criterion-assessment, evidence-state, review-state, got "evidence"');
+  /* E2: the key sets an Evidence State instance takes */
+  refuses('E2.extra', 'E2 an extra key on the Evidence State declaration is UNKNOWN_FIELD', evid({}, { ...EVSEM, weight: 'w' }), 'UNKNOWN_FIELD', 'semantic: weight');
+  refuses('E2.criterion', 'E2 a Criterion Assessment declaration on Evidence State is UNKNOWN_FIELD', evid({}, { ...EVSEM, criterion: 'c' }), 'UNKNOWN_FIELD', 'semantic: criterion');
+  refuses('E2.states', 'E2 top-level states under Evidence State are UNKNOWN_FIELD', evid({ states: [{ role: 'earned', label: 'e', meaning: 'e' }] }), 'UNKNOWN_FIELD', 'contract: states');
+  refuses('E2.nodeState', 'E2 a node state under Evidence State is UNKNOWN_FIELD', evid({ nodes: [{ id: 'n', label: 'n', state: 'earned' }] }), 'UNKNOWN_FIELD', 'nodes[0]: state');
+  refuses('E2.assessment', 'E2 an assessment under Evidence State is UNKNOWN_FIELD', evid({ nodes: [{ id: 'n', label: 'n', assessment: 'favorable' }] }), 'UNKNOWN_FIELD', 'nodes[0]: assessment');
+  refuses('E2.recordState', 'E2 a record state under Evidence State is UNKNOWN_FIELD', evid({ records: [{ id: 'r', label: 'r', state: 'earned' }] }), 'UNKNOWN_FIELD', 'records[0]: state');
+  refuses('E2.root', 'E2 root.evidence is UNKNOWN_FIELD: the framing root takes none', evid({ root: { id: 'R', label: 'root', evidence: 'supported' } }), 'UNKNOWN_FIELD', 'root: evidence');
+  refuses('E2.underCriterion', 'E2 evidence under Criterion Assessment is UNKNOWN_FIELD', crit({ nodes: [{ id: 'n', label: 'n', evidence: 'supported' }] }), 'UNKNOWN_FIELD', 'nodes[0]: evidence');
+  refuses('E2.underSpectral', 'E2 evidence under Spectral State is UNKNOWN_FIELD', tiny({ nodes: [{ id: 'n', label: 'n', evidence: 'supported' }] }), 'UNKNOWN_FIELD', 'nodes[0]: evidence');
+  /* E3: each declaration missing, empty, a number and an object, the others present */
+  for (const [k] of EV_DECLARED) {
+    const got = [[without(EVSEM, k), 'undefined'], [{ ...EVSEM, [k]: '' }, '""'], [{ ...EVSEM, [k]: 7 }, '7'], [{ ...EVSEM, [k]: { text: 'x' } }, 'an object']].map(([sem, shown]) => {
+      const o = result(evid({}, sem)), want = `radial contract SEMANTIC_DECLARATION: semantic.${k} must be a non-empty string, got ${shown}`;
+      return { ok: !o.ok && o.code === 'SEMANTIC_DECLARATION' && o.message === want, got: o.ok ? 'accepted' : o.message };
+    });
+    add('E3.' + k, `E3 semantic.${k} missing, empty, a number or an object is SEMANTIC_DECLARATION, naming the field`, got.every((g) => g.ok),
+      got.filter((g) => !g.ok).map((g) => g.got).join(' · ') || 'missing · empty · 7 · an object');
+  }
+  /* E3n: a declaration must say something: spaces or punctuation alone are SEMANTIC_DECLARATION, as Review Semantics' C18 reads a
+     record's words; one letter or number, in any script, is accepted */
+  for (const [k] of EV_DECLARED) {
+    const off = SAYS_NOTHING.map(([v, shown]) => {
+      const o = result(evid({}, { ...EVSEM, [k]: v })), want = `radial contract SEMANTIC_DECLARATION: semantic.${k} must be a string with a letter or a number in it, got ${shown}`;
+      return o.ok ? shown + ' accepted' : o.code === 'SEMANTIC_DECLARATION' && o.message === want ? null : o.message;
+    }).concat(SAYS_SOMETHING.map((v) => { const o = result(evid({}, { ...EVSEM, [k]: v })); return o.ok ? null : JSON.stringify(v) + ' refused: ' + o.message; })).filter(Boolean);
+    add('E3n.' + k, `E3n semantic.${k} of spaces or punctuation alone is SEMANTIC_DECLARATION: it names nothing; with one letter or number, in any script, it is accepted`,
+      off.length === 0, off.slice(0, 2).join(' · ') || SAYS_NOTHING.length + ' refused · ' + SAYS_SOMETHING.length + ' accepted');
+  }
+  /* E4: every leaf declares one of the seven */
+  const ONE = 'one of ' + EV_ALL.join(', ');
+  refuses('E4.missing', 'E4 a leaf without evidence is NODE_ASSIGNMENT: nothing is inferred, not even unrecorded', evid({ nodes: [{ id: 'n', label: 'n' }] }), 'NODE_ASSIGNMENT',
+    `"n": every leaf declares its evidence, ${ONE}`);
+  refuses('E4.second', 'E4 every leaf is checked: the second leaf without evidence is named', evid({ nodes: [{ id: 'a', label: 'a', evidence: 'weakened' }, { id: 'b', label: 'b' }] }), 'NODE_ASSIGNMENT',
+    `"b": every leaf declares its evidence, ${ONE}`);
+  for (const [key, v, shown] of [['word', 'proven', '"proven"'], ['spectral', 'earned', '"earned"'], ['criterion', 'favorable', '"favorable"'], ['label', 'Not yet testable', '"Not yet testable"'],
+                                 ['spaced', 'not yet testable', '"not yet testable"'], ['retired', 'external', '"external"'], ['number', 1, '1'], ['null', null, 'null']])
+    refuses('E4.' + key, `E4 evidence ${shown} is NODE_ASSIGNMENT: only the seven roles, by their names`, evid({ nodes: [{ id: 'n', label: 'n', evidence: v }] }), 'NODE_ASSIGNMENT',
+      `"n": evidence ${shown} is not ${ONE}`);
+  /* E5: a container and an undrawn record take none */
+  refuses('E5.container', 'E5 evidence on a declared container is ASSIGNMENT_SCOPE', evid({ nodes: [{ id: 'g', label: 'g', container: true, evidence: 'supported' }, { id: 'n', label: 'n', evidence: 'supported' }] }),
+    'ASSIGNMENT_SCOPE', '"g" is a container: only a leaf takes evidence');
+  refuses('E5.parent', 'E5 evidence on a node with children is ASSIGNMENT_SCOPE, nothing aggregated', evid({ nodes: [{ id: 'g', label: 'g', evidence: 'contradicted' }, { id: 'n', label: 'n', parent: 'g', evidence: 'contradicted' }] }),
+    'ASSIGNMENT_SCOPE', '"g" is a container: only a leaf takes evidence');
+  refuses('E5.unrecorded', 'E5 even unrecorded on a container is ASSIGNMENT_SCOPE', evid({ nodes: [{ id: 'g', label: 'g', container: true, evidence: 'unrecorded' }, { id: 'n', label: 'n', parent: 'g', evidence: 'unresolved' }] }),
+    'ASSIGNMENT_SCOPE', '"g" is a container: only a leaf takes evidence');
+  refuses('E5.record', 'E5 evidence on an undrawn record is ASSIGNMENT_SCOPE', evid({ records: [{ id: 'r', label: 'r', evidence: 'supported' }] }), 'ASSIGNMENT_SCOPE',
+    '"r" is an undrawn record: only a leaf takes evidence');
+  /* E6: acceptance: each role on a leaf, a container and a record with none, and the test's composition */
+  const each = EV_ALL.filter((r) => !result(evid({ nodes: [{ id: 'n', label: 'n', evidence: r }] })).ok);
+  const grouped = result(evid({ nodes: [{ id: 'g', label: 'g', container: true }, { id: 'n', label: 'n', parent: 'g', evidence: 'not-yet-testable' }], records: [{ id: 'r', label: 'r' }] }));
+  add('E6.roles', 'E6 each of the seven roles is accepted on a leaf, not yet testable and unrecorded included, and a container and a record with none', each.length === 0 && grouped.ok,
+    each.length ? 'refused: ' + each.join(', ') : grouped.ok ? EV_ALL.join(' · ') : grouped.message);
+  const po = result(P), L = leavesOf(P), tally = {};
+  L.forEach((n) => { tally[n.evidence] = (tally[n.evidence] || 0) + 1; });
+  add('E6.composition', 'E6 the test\'s Evidence State composition is accepted: 220 leaves, every one of the seven roles on at least 31 of them; 28 containers and 2 records with none',
+    po.ok && L.length === 220 && EV_ALL.every((r) => tally[r] >= 31) && Object.keys(tally).length === 7 &&
+    P.nodes.filter((n) => !L.includes(n)).every((n) => n.evidence === undefined && n.assessment === undefined) && P.records.every((r) => r.evidence === undefined) && P.states === undefined,
+    po.ok ? `${L.length} leaves ${JSON.stringify(tally)}` : po.message);
+  /* E7: the same specimen under Evidence State: the geometry the parks specimen has */
+  const geo = ['weighted', 'equal'].map((allocation) => { try { return { allocation, ...sameGeometry(RC, FIX.specimen, P, allocation) }; } catch (e) { return { allocation, ok: false, error: e.message }; } });
+  add('E7', 'E7 the Evidence State layout is the specimen\'s: every identifier in the same order at the same position, radius, bearing, depth and parent, under both allocations',
+    geo.every((g) => g.ok && g.nodes === 249), geo.map((g) => g.error ? `${g.allocation}: ${g.error}` : `${g.allocation}: ${g.nodes} nodes, ${g.moved.length} moved`).join(' · '));
+  /* E8: EVIDENCE_ROLES is frozen as the other admission tables are, and lists the seven */
+  const t = (() => {
+    const a = RC.contract.EVIDENCE_ROLES; if (!a) return { exposed: false };
+    const n = a.length; let threw = false;
+    try { a.push('magenta'); } catch (e) { threw = e.name === 'TypeError'; }
+    const kept = a.length === n; if (!kept) a.length = n;
+    return { exposed: true, frozen: Object.isFrozen(a), threw, kept, roles: Array.from(a) };
+  })();
+  add('E8', 'E8 R.contract.EVIDENCE_ROLES lists the seven roles and is frozen: a host script\'s push throws and leaves it as it was',
+    t.exposed && t.frozen && t.threw && t.kept && JSON.stringify(t.roles) === JSON.stringify(EV_ALL), JSON.stringify(t));
+  /* E11: each leaf's role is read as it was validated. The data stays the consumer's, unfrozen; a later change to a leaf's evidence
+     moves neither its role nor its row, so a mark, its inspector and its announcement keep one role */
+  const e11 = (() => {
+    const d = clone(P), A = (() => { try { return RC.contract.assemble(d); } catch (e) { return { error: e.message }; } })();
+    if (A.error) return { ok: false, why: A.error };
+    const S = A.system, L2 = leavesOf(d), a = L2.find((x) => x.evidence === 'not-yet-testable'), u = L2.find((x) => x.evidence === 'unrecorded');
+    const thawed = !Object.isFrozen(a) && !Object.isFrozen(u);
+    a.evidence = 'supported'; u.evidence = 'contradicted';
+    const roles = [call(S.roleOf, a), call(S.roleOf, u)], rows = [call(S.stateOf, a), call(S.stateOf, u)];
+    return { ok: thawed && JSON.stringify(roles) === JSON.stringify(['not-yet-testable', 'unrecorded']) && !!rows[0] && rows[0].label === 'Not yet testable' && rows[1] === null,
+             thawed, roles, rows: rows.map((r) => r && r.label) };
+  })();
+  add('E11', 'E11 each leaf\'s evidence is read as validated: the data stays the consumer\'s, unfrozen; changed afterwards, a not-yet-testable leaf keeps its role and row and an unrecorded one keeps none',
+    e11.ok, JSON.stringify(e11));
+  return out;
+}
+{
+  for (const r of evidenceResolver(R)) check(r.name, r.ok, r.detail);
+  for (const r of evidenceContract(R)) check(r.name, r.ok, r.detail);
+}
+/* E9, E10: the legend model, DOM-free, built in Node from the legend module the page loads. Under
+   Evidence State it carries the six rows, the system's name, its three declarations and the owner
+   note; Criterion Assessment's carries no note. A keyed system with no declarations gives an empty
+   list, and nothing reads a first declaration that is not there. */
+{
+  const ctx = {}; ctx.window = ctx; vm.createContext(ctx);
+  for (const f of ['diagrams-radial-contract.js', 'diagrams-radial-legend.js'])
+    vm.runInContext(fs.readFileSync(path.join(DIR, f), 'utf8'), ctx, { filename: f });
+  const RL = ctx.DIAGRAM_RADIAL, cfg = { headings: { state: 'color', line: 'line', shape: 'shape' } };
+  const model = (A) => { try { return RL.modules.legend.model(A, cfg); } catch (e) { return { error: e.message }; } };
+  const E = model(RL.contract.assemble(clone(EVFIX))), C = model(RL.contract.assemble(clone(FIX.facilities)));
+  check('E9 the Evidence State legend model: the six rows with the owner\'s words and meanings, "Evidence State", Claim, Scope and Basis with their values, and the owner note; Criterion Assessment\'s has no note',
+    !E.error && same(E.states, EV.map((r) => ({ role: r, label: EV_WORDS[r], meaning: EV_MEANINGS[r] }))) && E.system === 'Evidence State' &&
+    same(E.declarations, EV_DECLARED.map(([field, label]) => ({ field, label, value: EVSEM[field] }))) && E.note === EV_NOTE &&
+    !C.error && C.system === 'Criterion Assessment' && C.declarations.length === 5 && !('note' in C),
+    E.error || C.error || `${E.states.length} rows · ${E.declarations.map((d) => d.label).join(' · ')} · ${JSON.stringify(E.note)} · criterion note ${'note' in C ? 'present' : 'absent'}`);
+  const A = RL.contract.assemble(clone(EVFIX)), none = Object.assign({}, A, { system: Object.freeze(Object.assign({}, A.system, { declarations: Object.freeze([]) })) });
+  const Z = model(none);
+  check('E10 a keyed system with no declarations: its legend model has an empty declaration list and keeps its rows and note, with no error',
+    !Z.error && Array.isArray(Z.declarations) && Z.declarations.length === 0 && Z.states.length === 6 && Z.note === EV_NOTE, Z.error || JSON.stringify(Z.declarations));
+}
+
+/* Review State: its resolver (M6), the record members of every system (M7), its contract's refusals and
+   acceptance (W1-W9), its records kept as validated (W10), and the legend model it gives the key (W11).
+   The owner's five words are written here and read against review-semantics.md, The five roles, so a
+   paraphrase in either place fails. */
+const RV = ['proposed', 'correction-requested', 'open', 'accepted', 'declined'];
+const RV_ALL = [...RV, 'none'];
+const RV_WORDS = { 'proposed': 'Proposed', 'correction-requested': 'Correction requested', 'open': 'Open question', 'accepted': 'Accepted', 'declined': 'Declined' };
+const RV_PAINT = { 'proposed': 'proposed', 'correction-requested': 'proposed', 'open': 'open', 'accepted': 'accepted', 'declined': 'declined' };
+const RV_NOTE = 'A gray mark has no decision recorded. Selecting a mark opens its record; it changes nothing.';
+const RV_FIELDS = [['object', 'Object'], ['actor', 'Actor'], ['scope', 'Scope'], ['condition', 'Condition']];
+const RVSEM = { system: 'review-state', subject: 'which places enter a synthetic works plan' };
+const RV_PROBES = [...PROBES, ...RV_ALL, 'Accepted', 'correction requested', 'Open question', 'open question', 'approved'];
+const RV_ONE = 'one of ' + RV_ALL.join(', ');
+/* a whole record for an outcome, none's bare */
+const REC = (outcome, extra) => outcome === 'none' ? { outcome } : Object.assign({ outcome, object: 'works request, v1', actor: 'parks board', scope: 'the plan' }, extra || {});
+/* the test's own Review State composition: the visitor-facilities specimen with every leaf's assessment replaced
+   by a review in turn, every outcome and none on many leaves, half the records with a condition; synthetic,
+   written for these checks, and not the published specimen */
+function reviewOf(fac) {
+  const c = clone(fac);
+  c.semantic = { ...RVSEM };
+  leavesOf(c).forEach((n, i) => { delete n.assessment; n.review = REC(RV_ALL[i % RV_ALL.length], Math.floor(i / RV_ALL.length) % 2 ? { condition: 'once funded' } : {}); });
+  return c;
+}
+const RVFIX = reviewOf(FIX.facilities);
+const rev = (extra, sem = RVSEM) => Object.assign({ root: { id: 'R', label: 'root' }, semantic: sem, nodes: [{ id: 'n', label: 'n', review: REC('accepted') }] }, extra);
+/* the five roles as review-semantics.md states them: each role and its words, in The five roles */
+const RS_MD = fs.readFileSync(path.join(ROOT, 'review-semantics.md'), 'utf8');
+const RS_ROWS = [['proposed', 'Proposed, or Correction requested'], ['open', 'Open question'], ['accepted', 'Accepted'], ['declined', 'Declined'], ['none', 'No decision recorded']];
+/* a record as the resolver should give it: frozen, its paint role, its word, and each field it names, labeled, in order */
+const wholeOf = (r) => RV.includes(r.outcome) ? { outcome: r.outcome, review: RV_PAINT[r.outcome], word: RV_WORDS[r.outcome],
+  fields: RV_FIELDS.filter(([k]) => r[k] !== undefined).map(([field, label]) => ({ field, label, value: r[field] })) } : null;
+const deepFrozen = (v) => v === null || typeof v !== 'object' || (Object.isFrozen(v) && Object.values(v).every(deepFrozen));
+function reviewResolver(RC, P = RVFIX) {
+  const out = [], add = (key, name, ok, detail) => out.push({ key, name, ok: !!ok, detail });
+  const asm = (d) => { try { return RC.contract.assemble(d); } catch (e) { return { error: e.message }; } };
+  const A = asm(P), S = A.system || {};
+  add('M6.data', 'M6 Review State\'s resolver: keyed, its six roles with none last, none none, its one declaration Subject, and its four --review-* tokens, Correction requested painting from Proposed\'s',
+    !A.error && S.name === 'review-state' && S.title === 'Review State' && S.keyed === true && S.none === 'none' && JSON.stringify(S.roles) === JSON.stringify(RV_ALL) &&
+    same(S.declarations, [{ field: 'subject', label: 'Subject', value: RVSEM.subject }]) &&
+    JSON.stringify(S.tokenNames) === '["--review-proposed","--review-open","--review-accepted","--review-declined"]',
+    A.error || `roles ${JSON.stringify(S.roles)} · declarations ${(S.declarations || []).map((x) => x.label).join(' · ')} · tokens ${JSON.stringify(S.tokenNames)}`);
+  const rows = S.rows || [];
+  add('M6.rows', 'M6 its key has five rows, the owner\'s outcomes in the owner\'s order, Correction requested its own row beside Proposed, none none, and no meaning line',
+    rows.length === 5 && JSON.stringify(rows.map((r) => r.role)) === JSON.stringify(RV) && rows.every((r) => r.meaning === null), JSON.stringify(rows.map((r) => r.role)));
+  const owner = RS_ROWS.map(([r, w]) => [r, RS_MD.includes('| `' + r + '` | ' + w + ' |')]);
+  add('M6.words', 'M6 each row and word() carries the owner\'s words, read against review-semantics.md, The five roles; none and anything else no word',
+    rows.length === 5 && rows.every((r) => r.label === RV_WORDS[r.role]) && RV_PROBES.every((r) => call(S.word, r) === (RV.includes(r) ? RV_WORDS[r] : null)) && owner.every(([, ok]) => ok),
+    owner.filter(([, ok]) => !ok).map(([r]) => r + ' not in review-semantics.md').join(' · ') || rows.map((r) => r.label).join(' · '));
+  const offPaint = RV_PROBES.map((r) => [r, call(S.paint, r), RV.includes(r) ? 'var(--review-' + RV_PAINT[r] + ')' : 'var(--fg-1)']).filter(([, v, w]) => v !== w);
+  add('M6.paint', 'M6 each outcome paints var(--review-<role>), Correction requested var(--review-proposed), and none, null and anything else the structural wash var(--fg-1), never a --state-* token',
+    offPaint.length === 0, offPaint.length ? 'off ' + JSON.stringify(offPaint) : RV.map((r) => call(S.paint, r)).join(' · '));
+  const offTreat = RV_PROBES.map((r) => [r, call(S.treatment, r), RV.includes(r) ? 'fill' : 'wash']).filter(([, v, w]) => v !== w);
+  add('M6.treatment', 'M6 the five outcomes are filled, none and anything else washed, and nothing is hollow',
+    offTreat.length === 0, offTreat.length ? 'off ' + JSON.stringify(offTreat) : 'fill ×5 · wash');
+  const offAsserts = RV_PROBES.filter((r) => call(S.asserts, r) !== RV.includes(r));
+  add('M6.asserts', 'M6 asserts() is true of the five outcomes, which take a key row and a word, and false of none and anything else',
+    offAsserts.length === 0, offAsserts.length ? 'off ' + JSON.stringify(offAsserts) : 'five');
+  const kids = new Set(P.nodes.map((n) => n.parent).filter(Boolean));
+  const leaves = P.nodes.filter((n) => !kids.has(n.id) && n.container !== true), groups = P.nodes.filter((n) => kids.has(n.id) || n.container === true);
+  const offLeaf = leaves.filter((n) => call(S.roleOf, n) !== n.review.outcome ||
+    !same(call(S.stateOf, n), RV.includes(n.review.outcome) ? { role: n.review.outcome, label: RV_WORDS[n.review.outcome], meaning: null } : null));
+  const offGroup = groups.concat(P.records, [P.root]).filter((n) => call(S.stateOf, n) !== null || call(S.roleOf, n) !== 'none');
+  add('M6.nodes', 'M6 each leaf\'s role is its review\'s outcome and its state its row, a leaf with none\'s none; a group, a record and the root record none',
+    !A.error && leaves.length > 0 && offLeaf.length === 0 && offGroup.length === 0 && call(S.stateOf, null) === null,
+    A.error || `${leaves.length} leaves, ${groups.length} groups` + (offLeaf.length ? ` · leaves off ${offLeaf.length}` : '') + (offGroup.length ? ` · others off ${offGroup.length}` : ''));
+  const offRec = leaves.filter((n) => !same(call(S.recordOf, n), wholeOf(n.review)) || !deepFrozen(call(S.recordOf, n)));
+  const conds = leaves.filter((n) => { const r = call(S.recordOf, n); return r && r.fields.some((f) => f.field === 'condition'); }).length;
+  add('M6.record', 'M6 record is true, and recordOf() gives each decided leaf its whole record, frozen: its outcome, its panel\'s paint role, its word, and its object, actor, scope and any condition, each labeled; none, a group, a record and the root give null',
+    S.record === true && offRec.length === 0 && conds > 0 && groups.concat(P.records, [P.root], [null]).every((n) => call(S.recordOf, n) === null),
+    `${leaves.length - offRec.length} of ${leaves.length} leaves as written · ${conds} with a condition`);
+  add('M6.key', 'M6 its key\'s owner note; its inspector says "No decision recorded" for a leaf with none and draws no declaration; an announcement names the recorded decision',
+    S.note === RV_NOTE && same(S.inspect, { declarations: false, none: 'No decision recorded' }) && S.announce === 'recorded decision: {word}',
+    `${JSON.stringify(S.note)} · ${JSON.stringify(S.inspect)} · ${JSON.stringify(S.announce)}`);
+  /* M7: every other system records nothing: no record member, no record for any node, and its word announced alone */
+  const others = [['Spectral State', asm(FIX.specimen)], ['Criterion Assessment', asm(FIX.facilities)], ['Evidence State', asm(evidenceOf(FIX.facilities))]];
+  const m7 = others.map(([name, X]) => {
+    const Y = X.system;
+    if (!Y) return { name, ok: false, why: X.error || 'no system' };
+    const nodes = [...X.byId.values()];
+    return { name, ok: Y.record === false && Y.announce === '{word}' && nodes.every((n) => call(Y.recordOf, n) === null), why: `record ${Y.record} · announce ${JSON.stringify(Y.announce)}` };
+  });
+  add('M7', 'M7 Spectral State, Criterion Assessment and Evidence State record no decision: record false, recordOf() null for every node, and a node\'s word announced alone',
+    m7.every((x) => x.ok), m7.map((x) => x.name + (x.ok ? '' : ': ' + x.why)).join(' · '));
+  /* M8: how a TOKENS refusal names the stylesheet that holds each keyed system's role tokens: Criterion Assessment's and Evidence State's
+     by their system, as they always were, Review State's by its file, review-semantics.css, which defines --review-*; Spectral State's,
+     never refused for its tokens, null */
+  const sheets = [['Spectral State', asm(FIX.specimen).system], ['Criterion Assessment', asm(FIX.facilities).system],
+                  ['Evidence State', asm(evidenceOf(FIX.facilities)).system], ['Review State', S]].map(([name, Y]) => [name, Y ? Y.sheet : 'no system']);
+  add('M8', 'M8 sheet names the stylesheet a TOKENS refusal asks for: "the Criterion Assessment stylesheet", "the Evidence State stylesheet", "review-semantics.css" for Review State, whose file defines its tokens, and null for Spectral State',
+    JSON.stringify(sheets) === JSON.stringify([['Spectral State', null], ['Criterion Assessment', 'the Criterion Assessment stylesheet'], ['Evidence State', 'the Evidence State stylesheet'], ['Review State', 'review-semantics.css']]) &&
+    /--review-accepted\s*:/.test(fs.readFileSync(path.join(ROOT, 'review-semantics.css'), 'utf8')), JSON.stringify(sheets));
+  /* W12: the key is the owner's, never the data's census: whatever outcomes the data records, its rows are the five outcomes in the
+     owner's order with the owner's words, and none is never a row. Two compositions where only two outcomes occur, two decided ones
+     and one decided beside none */
+  const twoRows = REVIEW_ONLY.map(([a, b]) => { const X = asm(reviewOnly(P, a, b)), Y = X.system;
+    return { only: [a, b], error: X.error || null, rows: Y ? Y.rows.map((r) => [r.role, r.label, r.meaning]) : null }; });
+  add('W12', 'W12 the key lists its five rows whatever the data records: where only two outcomes occur (Open question and Declined; Accepted beside none), the rows are still proposed, correction requested, open, accepted and declined in the owner\'s order with the owner\'s words and no meaning, and none is never a row',
+    twoRows.every((x) => !x.error && JSON.stringify(x.rows) === JSON.stringify(RV.map((r) => [r, RV_WORDS[r], null]))),
+    twoRows.map((x) => x.only.join('+') + ': ' + (x.error || x.rows.map((r) => r[0]).join(' · '))).join(' | '));
+  return out;
+}
+/* W12's compositions: the test's own, every leaf's review one of the two outcomes given, in turn */
+const REVIEW_ONLY = [['open', 'declined'], ['accepted', 'none']];
+function reviewOnly(P, a, b) { const c = clone(P); leavesOf(c).forEach((n, i) => { n.review = REC(i % 2 ? b : a); }); return c; }
+function reviewContract(RC, P = RVFIX) {
+  const out = [], add = (key, name, ok, detail) => out.push({ key, name, ok: !!ok, detail });
+  const result = (data) => { try { RC.contract.assemble(data); return { ok: true }; } catch (e) { return { ok: false, code: e.code, message: e.message }; } };
+  const refuses = (key, name, data, code, msg) => {
+    const o = result(data), want = `radial contract ${code}: ${msg}`;
+    add(key, name, !o.ok && o.code === code && o.message === want, o.ok ? `accepted; expected ${code}` : o.message.slice(0, 170));
+  };
+  const leaf = (review) => ({ nodes: [{ id: 'n', label: 'n', review }] });
+  /* W1: the system's name, and nothing like it */
+  add('W1.name', 'W1 { system: "review-state", subject } is admitted', result(rev({})).ok, result(rev({})).message || 'accepted');
+  refuses('W1.near', 'W1 a near name is SEMANTIC_SYSTEM, with no fallback to another system', tiny({ semantic: { system: 'review' } }), 'SEMANTIC_SYSTEM',
+    'semantic.system must be one of spectral-state, criterion-assessment, evidence-state, review-state, got "review"');
+  /* W2: the key sets a Review State instance takes, and the record's own */
+  refuses('W2.extra', 'W2 an extra key on the Review State declaration is UNKNOWN_FIELD', rev({}, { ...RVSEM, weight: 'w' }), 'UNKNOWN_FIELD', 'semantic: weight');
+  refuses('W2.claim', 'W2 an Evidence State declaration on Review State is UNKNOWN_FIELD', rev({}, { ...RVSEM, claim: 'c' }), 'UNKNOWN_FIELD', 'semantic: claim');
+  refuses('W2.states', 'W2 top-level states under Review State are UNKNOWN_FIELD', rev({ states: [{ role: 'earned', label: 'e', meaning: 'e' }] }), 'UNKNOWN_FIELD', 'contract: states');
+  refuses('W2.nodeState', 'W2 a node state under Review State is UNKNOWN_FIELD', rev({ nodes: [{ id: 'n', label: 'n', state: 'earned' }] }), 'UNKNOWN_FIELD', 'nodes[0]: state');
+  refuses('W2.evidence', 'W2 evidence under Review State is UNKNOWN_FIELD', rev({ nodes: [{ id: 'n', label: 'n', evidence: 'supported' }] }), 'UNKNOWN_FIELD', 'nodes[0]: evidence');
+  refuses('W2.assessment', 'W2 an assessment under Review State is UNKNOWN_FIELD', rev({ nodes: [{ id: 'n', label: 'n', assessment: 'favorable' }] }), 'UNKNOWN_FIELD', 'nodes[0]: assessment');
+  refuses('W2.recordState', 'W2 a record state under Review State is UNKNOWN_FIELD', rev({ records: [{ id: 'r', label: 'r', state: 'earned' }] }), 'UNKNOWN_FIELD', 'records[0]: state');
+  refuses('W2.root', 'W2 root.review is UNKNOWN_FIELD: the framing root takes none', rev({ root: { id: 'R', label: 'root', review: REC('accepted') } }), 'UNKNOWN_FIELD', 'root: review');
+  refuses('W2.underEvidence', 'W2 a review under Evidence State is UNKNOWN_FIELD', evid({ nodes: [{ id: 'n', label: 'n', review: REC('accepted') }] }), 'UNKNOWN_FIELD', 'nodes[0]: review');
+  refuses('W2.underCriterion', 'W2 a review under Criterion Assessment is UNKNOWN_FIELD', crit({ nodes: [{ id: 'n', label: 'n', review: REC('accepted') }] }), 'UNKNOWN_FIELD', 'nodes[0]: review');
+  refuses('W2.underSpectral', 'W2 a review under Spectral State is UNKNOWN_FIELD', tiny({ nodes: [{ id: 'n', label: 'n', review: REC('accepted') }] }), 'UNKNOWN_FIELD', 'nodes[0]: review');
+  refuses('W2.recordKey', 'W2 a key outside the record\'s own (outcome, object, actor, scope, condition) is UNKNOWN_FIELD, naming the leaf', rev(leaf(REC('accepted', { signedBy: 'x' }))), 'UNKNOWN_FIELD', '"n".review: signedBy');
+  /* W3: the subject missing, empty, a number and an object */
+  {
+    const got = [[without(RVSEM, 'subject'), 'undefined'], [{ ...RVSEM, subject: '' }, '""'], [{ ...RVSEM, subject: 7 }, '7'], [{ ...RVSEM, subject: { text: 'x' } }, 'an object']].map(([sem, shown]) => {
+      const o = result(rev({}, sem)), want = `radial contract SEMANTIC_DECLARATION: semantic.subject must be a non-empty string, got ${shown}`;
+      return { ok: !o.ok && o.code === 'SEMANTIC_DECLARATION' && o.message === want, got: o.ok ? 'accepted' : o.message };
+    });
+    add('W3.subject', 'W3 semantic.subject missing, empty, a number or an object is SEMANTIC_DECLARATION, naming the field', got.every((g) => g.ok),
+      got.filter((g) => !g.ok).map((g) => g.got).join(' · ') || 'missing · empty · 7 · an object');
+  }
+  /* W3n: the subject must say something: spaces or punctuation alone are SEMANTIC_DECLARATION; a letter or a number is accepted */
+  {
+    const off = SAYS_NOTHING.map(([v, shown]) => {
+      const o = result(rev({}, { ...RVSEM, subject: v })), want = `radial contract SEMANTIC_DECLARATION: semantic.subject must be a string with a letter or a number in it, got ${shown}`;
+      return o.ok ? shown + ' accepted' : o.code === 'SEMANTIC_DECLARATION' && o.message === want ? null : o.message;
+    }).concat(SAYS_SOMETHING.map((v) => { const o = result(rev({}, { ...RVSEM, subject: v })); return o.ok ? null : JSON.stringify(v) + ' refused: ' + o.message; })).filter(Boolean);
+    add('W3n.subject', 'W3n semantic.subject of spaces or punctuation alone is SEMANTIC_DECLARATION: it names nothing; with one letter or number, in any script, it is accepted',
+      off.length === 0, off.slice(0, 2).join(' · ') || SAYS_NOTHING.length + ' refused · ' + SAYS_SOMETHING.length + ' accepted');
+  }
+  /* W4: every leaf declares a review, a plain object whose outcome is one of the six */
+  refuses('W4.missing', 'W4 a leaf without a review is NODE_ASSIGNMENT: nothing is inferred, not even none', rev({ nodes: [{ id: 'n', label: 'n' }] }), 'NODE_ASSIGNMENT',
+    `"n": every leaf declares its review, a record whose outcome is ${RV_ONE}`);
+  refuses('W4.second', 'W4 every leaf is checked: the second leaf without a review is named', rev({ nodes: [{ id: 'a', label: 'a', review: REC('declined') }, { id: 'b', label: 'b' }] }), 'NODE_ASSIGNMENT',
+    `"b": every leaf declares its review, a record whose outcome is ${RV_ONE}`);
+  for (const [key, v, shown] of [['word', 'accepted', '"accepted"'], ['null', null, 'null'], ['array', [REC('accepted')], 'an array'], ['number', 1, '1']])
+    refuses('W4.' + key, `W4 a review given as ${shown} is NODE_ASSIGNMENT: a review is a record`, rev(leaf(v)), 'NODE_ASSIGNMENT', `"n": review must be a plain object, got ${shown}`);
+  for (const [key, v, shown] of [['absent', undefined, 'undefined'], ['label', 'Accepted', '"Accepted"'], ['spaced', 'correction requested', '"correction requested"'], ['approved', 'approved', '"approved"'],
+                                 ['evidence', 'unrecorded', '"unrecorded"'], ['criterion', 'unassessed', '"unassessed"'], ['spectral', 'proposed ', '"proposed "'], ['number', 3, '3']])
+    refuses('W4.outcome.' + key, `W4 an outcome ${shown} is NODE_ASSIGNMENT: only the six outcomes, by their names`,
+      rev(leaf(v === undefined ? { object: 'o', actor: 'a', scope: 's' } : { outcome: v, object: 'o', actor: 'a', scope: 's' })), 'NODE_ASSIGNMENT', `"n": review.outcome ${shown} is not ${RV_ONE}`);
+  /* W5: a recorded decision is a whole record; none is no record */
+  {
+    const bad = [];
+    for (const o of RV) for (const k of ['object', 'actor', 'scope']) for (const [v, shown] of [[undefined, 'undefined'], ['', '""'], [7, '7'], [null, 'null']]) {
+      const r = REC(o); if (v === undefined) delete r[k]; else r[k] = v;
+      const got = result(rev(leaf(r))), want = `radial contract REVIEW_RECORD: "n": review.${k} must be a non-empty string, got ${shown}`;
+      if (got.ok || got.code !== 'REVIEW_RECORD' || got.message !== want) bad.push(`${o}.${k}=${shown}: ${got.ok ? 'accepted' : got.message}`);
+    }
+    for (const k of ['object', 'actor', 'scope'])
+      add('W5.' + k, `W5 under each of the five outcomes, a review whose ${k} is missing, empty, a number or null is REVIEW_RECORD, naming the field`,
+        !bad.some((x) => x.includes('.' + k + '=')), bad.filter((x) => x.includes('.' + k + '=')).slice(0, 2).join(' · ') || 'five outcomes × four values');
+  }
+  refuses('W5.conditionEmpty', 'W5 a condition given empty is REVIEW_RECORD: a condition, where given, says something', rev(leaf(REC('accepted', { condition: '' }))), 'REVIEW_RECORD',
+    '"n": review.condition must be a non-empty string when present, got ""');
+  refuses('W5.conditionNumber', 'W5 a condition given as a number is REVIEW_RECORD', rev(leaf(REC('open', { condition: 2 }))), 'REVIEW_RECORD',
+    '"n": review.condition must be a non-empty string when present, got 2');
+  refuses('W5.none', 'W5 none naming an object is REVIEW_RECORD: no decision recorded draws no record', rev(leaf({ outcome: 'none', object: 'o' })), 'REVIEW_RECORD',
+    '"n": no decision recorded draws no record, so its review names no object');
+  refuses('W5.noneAll', 'W5 none naming a whole record is REVIEW_RECORD, naming every field', rev(leaf({ outcome: 'none', object: 'o', actor: 'a', scope: 's', condition: 'c' })), 'REVIEW_RECORD',
+    '"n": no decision recorded draws no record, so its review names no object, actor, scope, condition');
+  /* W5n: a record's fields must say something, as C18 reads the panel that shows them: under each outcome, an object, an actor, a scope
+     or a condition of spaces or punctuation alone is REVIEW_RECORD, naming the field; one letter or number, in any script, is accepted */
+  for (const k of ['object', 'actor', 'scope', 'condition']) {
+    const off = [];
+    for (const o of RV) {
+      for (const [v, shown] of SAYS_NOTHING) {
+        const got = result(rev(leaf(REC(o, { [k]: v })))), want = `radial contract REVIEW_RECORD: "n": review.${k} must be a string with a letter or a number in it, got ${shown}`;
+        if (got.ok || got.code !== 'REVIEW_RECORD' || got.message !== want) off.push(`${o}.${k}=${shown}: ${got.ok ? 'accepted' : got.message}`);
+      }
+      for (const v of SAYS_SOMETHING) { const got = result(rev(leaf(REC(o, { [k]: v })))); if (!got.ok) off.push(`${o}.${k}=${JSON.stringify(v)} refused: ${got.message}`); }
+    }
+    add('W5n.' + k, `W5n under each of the five outcomes, a review whose ${k} is spaces or punctuation alone is REVIEW_RECORD, naming the field; with one letter or number, in any script, it is accepted`,
+      off.length === 0, off.slice(0, 2).join(' · ') || `five outcomes × ${SAYS_NOTHING.length} refused · ${SAYS_SOMETHING.length} accepted`);
+  }
+  /* W6: a container and an undrawn record take none */
+  refuses('W6.container', 'W6 a review on a declared container is ASSIGNMENT_SCOPE', rev({ nodes: [{ id: 'g', label: 'g', container: true, review: REC('accepted') }, { id: 'n', label: 'n', review: REC('accepted') }] }),
+    'ASSIGNMENT_SCOPE', '"g" is a container: only a leaf takes a review');
+  refuses('W6.parent', 'W6 a review on a node with children is ASSIGNMENT_SCOPE, nothing aggregated', rev({ nodes: [{ id: 'g', label: 'g', review: REC('declined') }, { id: 'n', label: 'n', parent: 'g', review: REC('declined') }] }),
+    'ASSIGNMENT_SCOPE', '"g" is a container: only a leaf takes a review');
+  refuses('W6.none', 'W6 even none on a container is ASSIGNMENT_SCOPE', rev({ nodes: [{ id: 'g', label: 'g', container: true, review: { outcome: 'none' } }, { id: 'n', label: 'n', parent: 'g', review: REC('open') }] }),
+    'ASSIGNMENT_SCOPE', '"g" is a container: only a leaf takes a review');
+  refuses('W6.record', 'W6 a review on an undrawn record is ASSIGNMENT_SCOPE', rev({ records: [{ id: 'r', label: 'r', review: REC('accepted') }] }), 'ASSIGNMENT_SCOPE',
+    '"r" is an undrawn record: only a leaf takes a review');
+  /* W7: acceptance: each outcome on a leaf, with and without a condition, none bare, a container and a record with none, and the test's composition */
+  const each = RV_ALL.flatMap((o) => o === 'none' ? [[o, REC(o)], [o + ' with condition undefined', { outcome: 'none', condition: undefined }]] : [[o, REC(o)], [o + ' with a condition', REC(o, { condition: 'once funded' })]])
+    .filter(([, r]) => !result(rev(leaf(r))).ok).map(([w]) => w);
+  const grouped = result(rev({ nodes: [{ id: 'g', label: 'g', container: true }, { id: 'n', label: 'n', parent: 'g', review: REC('correction-requested') }], records: [{ id: 'r', label: 'r' }] }));
+  add('W7.roles', 'W7 each of the five outcomes is accepted on a leaf, with or without a condition, none bare, and a container and a record with none', each.length === 0 && grouped.ok,
+    each.length ? 'refused: ' + each.join(', ') : grouped.ok ? RV_ALL.join(' · ') : grouped.message);
+  const po = result(P), L = leavesOf(P), tally = {};
+  L.forEach((n) => { tally[n.review.outcome] = (tally[n.review.outcome] || 0) + 1; });
+  add('W7.composition', 'W7 the test\'s Review State composition is accepted: 220 leaves, every one of the six roles on at least 36 of them; 28 containers and 2 records with none',
+    po.ok && L.length === 220 && RV_ALL.every((r) => tally[r] >= 36) && Object.keys(tally).length === 6 &&
+    P.nodes.filter((n) => !L.includes(n)).every((n) => n.review === undefined && n.assessment === undefined) && P.records.every((r) => r.review === undefined) && P.states === undefined,
+    po.ok ? `${L.length} leaves ${JSON.stringify(tally)}` : po.message);
+  /* W8: the same specimen under Review State: the geometry the parks specimen has */
+  const geo = ['weighted', 'equal'].map((allocation) => { try { return { allocation, ...sameGeometry(RC, FIX.specimen, P, allocation) }; } catch (e) { return { allocation, ok: false, error: e.message }; } });
+  add('W8', 'W8 the Review State layout is the specimen\'s: every identifier in the same order at the same position, radius, bearing, depth and parent, under both allocations',
+    geo.every((g) => g.ok && g.nodes === 249), geo.map((g) => g.error ? `${g.allocation}: ${g.error}` : `${g.allocation}: ${g.nodes} nodes, ${g.moved.length} moved`).join(' · '));
+  /* W9: REVIEW_ROLES is frozen as the other admission tables are, and lists the six */
+  const t = (() => {
+    const a = RC.contract.REVIEW_ROLES; if (!a) return { exposed: false };
+    const n = a.length; let threw = false;
+    try { a.push('signed'); } catch (e) { threw = e.name === 'TypeError'; }
+    const kept = a.length === n; if (!kept) a.length = n;
+    return { exposed: true, frozen: Object.isFrozen(a), threw, kept, roles: Array.from(a) };
+  })();
+  add('W9', 'W9 R.contract.REVIEW_ROLES lists the six roles and is frozen: a host script\'s push throws and leaves it as it was',
+    t.exposed && t.frozen && t.threw && t.kept && JSON.stringify(t.roles) === JSON.stringify(RV_ALL), JSON.stringify(t));
+  /* W10: a record is read as it was validated. The data is left the consumer's, never frozen; a later change to
+     it neither redraws a mark's role nor rewrites the record the resolver gives, and that record cannot be written */
+  const w10 = (() => {
+    const d = clone(P), A = (() => { try { return RC.contract.assemble(d); } catch (e) { return { error: e.message }; } })();
+    if (A.error) return { ok: false, why: A.error };
+    const n = leavesOf(d).find((x) => x.review.outcome === 'accepted'), S = A.system, before = JSON.stringify(call(S.recordOf, n));
+    const thawed = !Object.isFrozen(n.review);
+    n.review.outcome = 'declined'; n.review.object = 'rewritten';
+    const r = call(S.recordOf, n);
+    let wrote = false; try { r.word = 'Declined'; r.fields[0].value = 'rewritten'; wrote = r.word === 'Declined' || r.fields[0].value === 'rewritten'; } catch (e) { wrote = false; }
+    return { ok: thawed && call(S.roleOf, n) === 'accepted' && JSON.stringify(r) === before && !wrote, thawed, role: call(S.roleOf, n), same: JSON.stringify(r) === before, wrote };
+  })();
+  add('W10', 'W10 a record is kept as validated: the data stays the consumer\'s, unfrozen; changed afterwards, it moves neither the leaf\'s role nor its record, which no write changes',
+    w10.ok, JSON.stringify(w10));
+  return out;
+}
+{
+  for (const r of reviewResolver(R)) check(r.name, r.ok, r.detail);
+  for (const r of reviewContract(R)) check(r.name, r.ok, r.detail);
+}
+/* W11: the legend model under Review State, DOM-free: the five rows with the owner's words and no meaning, the
+   system's name, its subject and the owner note. W13: the same five rows where only two outcomes occur, so the
+   key the live legend and any plate draw from it lists every outcome, and none never */
+const legendOf = (contractSource) => {
+  const ctx = {}; ctx.window = ctx; vm.createContext(ctx);
+  for (const f of ['diagrams-radial-contract.js', 'diagrams-radial-legend.js'])
+    vm.runInContext(f === 'diagrams-radial-contract.js' && contractSource ? contractSource : fs.readFileSync(path.join(DIR, f), 'utf8'), ctx, { filename: f });
+  return ctx.DIAGRAM_RADIAL;
+};
+const LEGEND_CFG = { headings: { state: 'color', line: 'line', shape: 'shape' } };
+/* W13's reading: the legend model's rows for each two-outcome composition, or the error the model threw */
+function reviewKeyRows(RL) {
+  return REVIEW_ONLY.map(([a, b]) => { try { const V = RL.modules.legend.model(RL.contract.assemble(reviewOnly(RVFIX, a, b)), LEGEND_CFG);
+    return { only: [a, b], rows: V.states.map((s) => [s.role, s.label, s.meaning]) }; } catch (e) { return { only: [a, b], error: e.message }; } });
+}
+const keyRowsOk = (rows) => rows.every((x) => !x.error && JSON.stringify(x.rows) === JSON.stringify(RV.map((r) => [r, RV_WORDS[r], null])));
+const keyRowsRead = (rows) => rows.map((x) => x.only.join('+') + ': ' + (x.error || x.rows.map((r) => r[0]).join(' · '))).join(' | ');
+{
+  const RL = legendOf(), cfg = LEGEND_CFG;
+  let V; try { V = RL.modules.legend.model(RL.contract.assemble(clone(RVFIX)), cfg); } catch (e) { V = { error: e.message }; }
+  check('W11 the Review State legend model: the five rows with the owner\'s words and no meaning, "Review State", Subject with its value, and the owner note',
+    !V.error && same(V.states, RV.map((r) => ({ role: r, label: RV_WORDS[r], meaning: null }))) && V.system === 'Review State' &&
+    same(V.declarations, [{ field: 'subject', label: 'Subject', value: RVSEM.subject }]) && V.note === RV_NOTE,
+    V.error || `${V.states.length} rows · ${V.declarations.map((d) => d.label).join(' · ')} · ${JSON.stringify(V.note)}`);
+  const rows = reviewKeyRows(RL);
+  check('W13 the Review State legend model where only two outcomes occur (Open question and Declined; Accepted beside none): its five rows, proposed, correction requested, open, accepted and declined, in the owner\'s order with the owner\'s words, and no row for none',
+    keyRowsOk(rows), keyRowsRead(rows));
 }
 
 /* ------------------------------------------------------------------ X -- */
@@ -823,7 +1338,7 @@ rejects('X4 a kind with a shape outside the owner set', (() => { const m = G.bas
     ['the unassessed wash painted from a Spectral State token', 'M3', [["'var(--fg-1)'; }", "'var(--state-neutral)'; }"]]],
     ['Spectral State painting an absent role as no token', 'M1.paint', [["(role || 'neutral')", '(role)']]],
     ['an explicit spectral-state declaration reordering the declared states', 'M2', [["statesIn = list(d, 'states')", "statesIn = has(d, 'semantic') ? list(d, 'states').slice().reverse() : list(d, 'states')"]]],
-    ['the system names left open to a host script', 'C8', [["var SYSTEMS = Object.freeze(['spectral-state', 'criterion-assessment']);", "var SYSTEMS = ['spectral-state', 'criterion-assessment'];"]]],
+    ['the system names left open to a host script', 'C8', [["var SYSTEMS = Object.freeze(['spectral-state', 'criterion-assessment', 'evidence-state', 'review-state']);", "var SYSTEMS = ['spectral-state', 'criterion-assessment', 'evidence-state', 'review-state'];"]]],
   ];
   MUTATIONS.forEach(([what, target, pairs]) => {
     const text = mutate(pairs);
@@ -850,6 +1365,162 @@ rejects('X4 a kind with a shape outside the owner set', (() => { const m = G.bas
   check('X7 the M2 comparison sees inside the contract module\'s Maps and Sets: states reordered, a label changed, containers hidden each differ; the same content is equal',
     !same(A0.states, Ar.states) && !same(A0.byId, Al.byId) && !same(Hs.hidden, Hh.hidden) && same(A0.states, assemble(clone(sp)).states) && same(Hh.hidden, assemble(clone(FIX.raggedHidden)).hidden) &&
     Hh.hidden.size === 2, `hidden ${Hs.hidden.size} · ${Hh.hidden.size}`);
+}
+/* X8: the M4, M5 and E checks against mutated copies of the contract module, each with one plausible
+   regression of Evidence State: not yet testable filled, washed, dropped from the key or relabeled,
+   unrecorded given a row or a state token, a meaning paraphrased, a rule dropped, a key set widened,
+   a declaration lost, the role table left open. Every mutation must fail the check written for it; a
+   replacement that no longer matches the source is itself a failure, as in X6 and X7. */
+{
+  const src = fs.readFileSync(path.join(DIR, 'diagrams-radial-contract.js'), 'utf8');
+  const mutate = (pairs) => pairs.reduce((t, [a, b]) => (t !== null && t.split(a).length === 2 ? t.split(a).join(b) : null), src);
+  const MUTATIONS = [
+    ['not yet testable filled', 'M4.treatment', [["var EVIDENCE_FILLED = ['supported', 'partially-supported', 'weakened', 'contradicted', 'unresolved'];",
+      "var EVIDENCE_FILLED = ['supported', 'partially-supported', 'weakened', 'contradicted', 'unresolved', 'not-yet-testable'];"]]],
+    ['not yet testable washed', 'M4.treatment', [[" : role === 'not-yet-testable' ? 'hollow' : 'wash'; },", " : 'wash'; },"]]],
+    ['not yet testable missing from the key', 'M4.rows', [['var rows = EVIDENCE_SHOWN.map(', 'var rows = EVIDENCE_FILLED.map(']]],
+    ['not yet testable relabeled', 'M4.words', [["'not-yet-testable': 'Not yet testable' };", "'not-yet-testable': 'Untestable' };"]]],
+    ['unrecorded given a key row and a word', 'M4.rows', [["var EVIDENCE_SHOWN = ['supported', 'partially-supported', 'weakened', 'contradicted', 'unresolved', 'not-yet-testable'];",
+      "var EVIDENCE_SHOWN = ['supported', 'partially-supported', 'weakened', 'contradicted', 'unresolved', 'not-yet-testable', 'unrecorded'];"]]],
+    ['the unrecorded wash painted from a Spectral State token', 'M4.paint', [["'fg-1') + ')'; },", "'state-neutral') + ')'; },"]]],
+    ['a meaning paraphrased', 'M4.meanings', [["'supported': 'available evidence supports the claim.',", "'supported': 'the evidence supports the claim.',"]]],
+    ['a leaf without evidence accepted as unrecorded', 'E4.missing', [["need(!absent(n, 'evidence'), 'NODE_ASSIGNMENT', show(n.id) + ': every leaf declares its evidence, one of ' + EVIDENCE_ROLES.join(', '));",
+      "if (absent(n, 'evidence')) return;"]]],
+    ['evidence on a container accepted', 'E5.container', [["need(absent(n, 'evidence'), 'ASSIGNMENT_SCOPE', show(n.id) + ' is a container: only a leaf takes evidence');", '']]],
+    ['evidence on an undrawn record accepted', 'E5.record', [["need(absent(r, 'evidence'), 'ASSIGNMENT_SCOPE', show(r.id) + ' is an undrawn record: only a leaf takes evidence');", '']]],
+    ['states admitted beside Evidence State', 'E2.states', [["topEvidence: ['root', 'nodes', 'records', 'planes', 'kinds', 'edges', 'options', 'semantic']",
+      "topEvidence: ['root', 'nodes', 'records', 'planes', 'states', 'kinds', 'edges', 'options', 'semantic']"]]],
+    ['the basis declaration dropped', 'E3.basis', [["var EVIDENCE_DECLARATIONS = ['claim', 'scope', 'basis'];", "var EVIDENCE_DECLARATIONS = ['claim', 'scope'];"]]],
+    ['the evidence roles left open to a host script', 'E8', [["var EVIDENCE_ROLES = Object.freeze(['supported', 'partially-supported', 'weakened', 'contradicted', 'unresolved', 'not-yet-testable', 'unrecorded']);",
+      "var EVIDENCE_ROLES = ['supported', 'partially-supported', 'weakened', 'contradicted', 'unresolved', 'not-yet-testable', 'unrecorded'];"]]],
+    ['Criterion Assessment given a hollow role', 'M5', [["treatment: function (role) { return asserts(role) ? 'fill' : 'wash'; },", "treatment: function (role) { return role === 'caution' ? 'hollow' : asserts(role) ? 'fill' : 'wash'; },"]]],
+    ['a claim of spaces or punctuation accepted', 'E3n.claim', [["      if (!crit) need(says(s[k]), 'SEMANTIC_DECLARATION',", "      if (false) need(says(s[k]), 'SEMANTIC_DECLARATION',"]]],
+    ['a declaration that says something read as one that is not blank', 'E3n.basis', [["function says(v) { return typeof v === 'string' && /[\\p{L}\\p{N}]/u.test(v); }",
+      "function says(v) { return typeof v === 'string' && v.trim().length > 0; }"]]],
+    ['evidence read live from the data', 'E11', [["function roleOf(x) { var v = x && x.id !== undefined ? evidences.get(x.id) : undefined; return v === undefined ? 'unrecorded' : v; }",
+      "function roleOf(x) { return x && x.evidence !== undefined ? x.evidence : 'unrecorded'; }"]]],
+  ];
+  MUTATIONS.forEach(([what, target, pairs]) => {
+    const text = mutate(pairs);
+    if (text === null) { check(`X8 ${what}: the mutation applies`, false, 'a replacement no longer matches the contract source'); return; }
+    const RC = load(null, text), res = [...evidenceResolver(RC), ...evidenceContract(RC)], failing = res.filter((r) => !r.ok).map((r) => r.key);
+    const hit = res.find((r) => r.key === target);
+    check(`X8 ${what} fails ${target}`, failing.includes(target), `failing: ${failing.join(', ') || 'none'} · ${hit ? String(hit.detail).slice(0, 110) : 'no such check'}`);
+  });
+}
+
+/* the Review State key planted to list only the outcomes its data records: W12's mutation, and W13's control */
+const REVIEW_ROWS_FROM = '    var rows = REVIEW_SHOWN.map(function (r) { return Object.freeze({ role: r, label: REVIEW_WORDS[r], meaning: null }); });';
+const REVIEW_ROWS_SEEN = '    var seen = new Set(); reviews.forEach(function (v) { seen.add(v.outcome); });\n' +
+  '    var rows = REVIEW_SHOWN.filter(function (r) { return seen.has(r); }).map(function (r) { return Object.freeze({ role: r, label: REVIEW_WORDS[r], meaning: null }); });';
+/* X9: the M6, M7 and W checks against mutated copies of the contract module, each with one plausible
+   regression of Review State: Correction requested given a paint or a word of its own or Proposed's word,
+   none given a row or a state token, an outcome relabeled, filled marks washed or hollow, a record accepted
+   without its actor, none carrying a record, a rule dropped, a key set widened, the subject lost, the role
+   table left open, the record read live or left writable, a selection announced as an act. Every mutation
+   must fail the check written for it; a replacement that no longer matches the source is itself a failure,
+   as in X6, X7 and X8. */
+{
+  const src = fs.readFileSync(path.join(DIR, 'diagrams-radial-contract.js'), 'utf8');
+  const mutate = (pairs) => pairs.reduce((t, [a, b]) => (t !== null && t.split(a).length === 2 ? t.split(a).join(b) : null), src);
+  const MUTATIONS = [
+    ['Correction requested painted from a token of its own', 'M6.paint', [["var REVIEW_PAINT = { 'proposed': 'proposed', 'correction-requested': 'proposed',", "var REVIEW_PAINT = { 'proposed': 'proposed', 'correction-requested': 'correction-requested',"]]],
+    ['Correction requested worded as Proposed', 'M6.words', [["'correction-requested': 'Correction requested', 'open': 'Open question',", "'correction-requested': 'Proposed', 'open': 'Open question',"]]],
+    ['Accepted relabeled Approved', 'M6.words', [["'accepted': 'Accepted', 'declined': 'Declined' };", "'accepted': 'Approved', 'declined': 'Declined' };"]]],
+    ['none given a key row and a word', 'M6.rows', [["var REVIEW_SHOWN = ['proposed', 'correction-requested', 'open', 'accepted', 'declined'];",
+      "var REVIEW_SHOWN = ['proposed', 'correction-requested', 'open', 'accepted', 'declined', 'none'];"]]],
+    ['none given a key row where only two outcomes occur', 'W12', [["var REVIEW_SHOWN = ['proposed', 'correction-requested', 'open', 'accepted', 'declined'];",
+      "var REVIEW_SHOWN = ['proposed', 'correction-requested', 'open', 'accepted', 'declined', 'none'];"]]],
+    ['the key listing only the outcomes the data records', 'W12', [[REVIEW_ROWS_FROM, REVIEW_ROWS_SEEN]]],
+    ['none painted from a Spectral State token', 'M6.paint', [["var STRUCTURAL_WASH = 'var(--fg-1)';", "var STRUCTURAL_WASH = 'var(--state-neutral)';"]]],
+    ['a decided outcome washed', 'M6.treatment', [["treatment: function (role) { return REVIEW_SHOWN.indexOf(role) >= 0 ? 'fill' : 'wash'; },",
+      "treatment: function (role) { return role !== 'declined' && REVIEW_SHOWN.indexOf(role) >= 0 ? 'fill' : 'wash'; },"]]],
+    ['an open question drawn hollow', 'M6.treatment', [["treatment: function (role) { return REVIEW_SHOWN.indexOf(role) >= 0 ? 'fill' : 'wash'; },",
+      "treatment: function (role) { return role === 'open' ? 'hollow' : REVIEW_SHOWN.indexOf(role) >= 0 ? 'fill' : 'wash'; },"]]],
+    ['a record without its actor accepted', 'W5.actor', [["var REVIEW_REQUIRED = ['object', 'actor', 'scope'];", "var REVIEW_REQUIRED = ['object', 'scope'];"]]],
+    ['none accepted with a record', 'W5.none', [["      need(!named.length, 'REVIEW_RECORD',", "      need(true, 'REVIEW_RECORD',"]]],
+    ['a leaf without a review accepted as none', 'W4.missing', [["need(!absent(n, 'review'), 'NODE_ASSIGNMENT', show(n.id) + ': every leaf declares its review, a record whose outcome is one of ' + REVIEW_ROLES.join(', '));",
+      "if (absent(n, 'review')) return;"]]],
+    ['a review on a container accepted', 'W6.container', [["need(absent(n, 'review'), 'ASSIGNMENT_SCOPE', show(n.id) + ' is a container: only a leaf takes a review');", '']]],
+    ['a review on an undrawn record accepted', 'W6.record', [["need(absent(r, 'review'), 'ASSIGNMENT_SCOPE', show(r.id) + ' is an undrawn record: only a leaf takes a review');", '']]],
+    ['states admitted beside Review State', 'W2.states', [["topReview: ['root', 'nodes', 'records', 'planes', 'kinds', 'edges', 'options', 'semantic']",
+      "topReview: ['root', 'nodes', 'records', 'planes', 'states', 'kinds', 'edges', 'options', 'semantic']"]]],
+    ['a record key set left open', 'W2.recordKey', [["review: ['outcome', 'object', 'actor', 'scope', 'condition']", "review: ['outcome', 'object', 'actor', 'scope', 'condition', 'signedBy']"]]],
+    ['the subject declaration dropped', 'W3.subject', [["var REVIEW_DECLARATIONS = ['subject'];", 'var REVIEW_DECLARATIONS = [];']]],
+    ['the review roles left open to a host script', 'W9', [["var REVIEW_ROLES = Object.freeze(['proposed', 'correction-requested', 'open', 'accepted', 'declined', 'none']);",
+      "var REVIEW_ROLES = ['proposed', 'correction-requested', 'open', 'accepted', 'declined', 'none'];"]]],
+    ['the record read live from the data', 'W10', [['    return Object.freeze(copy);', '    return v;']]],
+    ['a record left writable', 'M6.record', [["fields: Object.freeze(REVIEW_FIELDS.filter(", "fields: (REVIEW_FIELDS.filter("]]],
+    ['a selection announced as an act', 'M6.key', [["announce: 'recorded decision: {word}',", "announce: 'selected, {word}',"]]],
+    ['a subject of spaces or punctuation accepted', 'W3n.subject', [["      if (!crit) need(says(s[k]), 'SEMANTIC_DECLARATION',", "      if (false) need(says(s[k]), 'SEMANTIC_DECLARATION',"]]],
+    ['a record field of spaces or punctuation accepted', 'W5n.actor', [["      need(says(v[k]), 'REVIEW_RECORD',", "      need(true, 'REVIEW_RECORD',"]]],
+    ['a condition of spaces or punctuation accepted', 'W5n.condition', [["      need(says(v.condition), 'REVIEW_RECORD',", "      need(true, 'REVIEW_RECORD',"]]],
+    ['a record field that says something read as one that is not blank', 'W5n.object', [["function says(v) { return typeof v === 'string' && /[\\p{L}\\p{N}]/u.test(v); }",
+      "function says(v) { return typeof v === 'string' && v.trim().length > 0; }"]]],
+    ['Review State\'s stylesheet named by its system', 'M8', [["sheet: 'review-semantics.css',", "sheet: 'the Review State stylesheet',"]]],
+    ['Criterion Assessment given a record', 'M7', [["      stateOf: function (x) { return x && asserts(x.assessment) ? byRole[x.assessment] : null; },\n      note: null,\n      inspect: INSPECT_ROW,\n      announce: '{word}',\n      record: false,",
+      "      stateOf: function (x) { return x && asserts(x.assessment) ? byRole[x.assessment] : null; },\n      note: null,\n      inspect: INSPECT_ROW,\n      announce: '{word}',\n      record: true,"]]]
+  ];
+  MUTATIONS.forEach(([what, target, pairs]) => {
+    const text = mutate(pairs);
+    if (text === null) { check(`X9 ${what}: the mutation applies`, false, 'a replacement no longer matches the contract source'); return; }
+    const RC = load(null, text), res = [...reviewResolver(RC), ...reviewContract(RC)], failing = res.filter((r) => !r.ok).map((r) => r.key);
+    const hit = res.find((r) => r.key === target);
+    check(`X9 ${what} fails ${target}`, failing.includes(target), `failing: ${failing.join(', ') || 'none'} · ${hit ? String(hit.detail).slice(0, 110) : 'no such check'}`);
+  });
+  /* W13's controls: the legend model built over the same two mutations, each failing W13's reading for its reason */
+  for (const [what, pairs, why] of [
+    ['the key listing only the outcomes the data records', [[REVIEW_ROWS_FROM, REVIEW_ROWS_SEEN]], (rows) => rows.every((x) => !x.error && x.rows.length < 5 && x.rows.every((r) => r[0] !== 'none'))],
+    ['none given a key row', [["var REVIEW_SHOWN = ['proposed', 'correction-requested', 'open', 'accepted', 'declined'];", "var REVIEW_SHOWN = ['proposed', 'correction-requested', 'open', 'accepted', 'declined', 'none'];"]],
+      (rows) => rows.every((x) => !x.error && x.rows.length === 6 && x.rows[5][0] === 'none')]]) {
+    const text = mutate(pairs);
+    if (text === null) { check(`X9 ${what}: the mutation applies to the legend model`, false, 'a replacement no longer matches the contract source'); continue; }
+    const rows = reviewKeyRows(legendOf(text));
+    check(`X9 ${what} fails W13: the legend model's rows`, !keyRowsOk(rows) && why(rows), keyRowsRead(rows));
+  }
+}
+
+/* F1: a strict swatch facet's role check, read from the facets module in Node. The module is loaded as a page loads it,
+   beside the contract, layout and labels modules, with a stub document whose createElement throws: its mount runs the
+   role check over a three-leaf Criterion Assessment composition (favorable, caution, unassessed) and stops at the
+   refusal, or, past every check, at the first element of the drawer it would draw */
+const DRAWER = 'the drawer is reached';
+const facetsOf = (facetsSource) => {
+  const ctx = { document: { documentElement: { lang: 'en' }, createElement() { throw new Error(DRAWER); } } }; ctx.window = ctx; vm.createContext(ctx);
+  for (const f of ['diagrams-radial-contract.js', 'diagrams-radial-layout.js', 'diagrams-radial-labels.js', 'diagrams-radial-facets.js'])
+    vm.runInContext(f === 'diagrams-radial-facets.js' && facetsSource ? facetsSource : fs.readFileSync(path.join(DIR, f), 'utf8'), ctx, { filename: f });
+  return ctx.DIAGRAM_RADIAL;
+};
+const FACET_DATA = crit({ nodes: [{ id: 'a', label: 'a', assessment: 'favorable' }, { id: 'b', label: 'b', assessment: 'caution' }, { id: 'c', label: 'c', assessment: 'unassessed' }] });
+function facetMount(RF, value) {
+  const M = RF.contract.assemble(clone(FACET_DATA)), cfg = { declared: [{ id: 'assessment', title: 'assessment', family: 'items', swatch: true, value }], search: {} };
+  try { RF.modules.facets.validate(cfg); RF.modules.facets.mount({ model: M, layout: RF.layout.layout(M, {}), text: {}, slot: () => null, canvas: null, host: null }, cfg); return 'no drawer'; }
+  catch (e) { return e.message === DRAWER ? 'drawer' : e.message; }
+}
+const facetSays = (id, took, role) => 'radial mount HOOK_MISSING: facets.declared[0]: item ' + JSON.stringify(id) + ' takes ' + took + ' here, not its role, ' +
+  JSON.stringify(role) + ': a swatch facet under Criterion Assessment must count each item by its role';
+const facetRepeats = (id, role) => 'radial mount HOOK_MISSING: facets.declared[0]: item ' + JSON.stringify(id) + ' takes ' + JSON.stringify(role) +
+  ' twice or more here: a swatch facet under Criterion Assessment must count each item by its role, never twice';
+/* each leaf its role once reaches the drawer; each its role twice is refused as a repeat, naming the first leaf; another
+   role and nothing for an asserted role keep the message that names the role */
+function facetRoles(RF) {
+  const at = (v) => facetMount(RF, v), onCaution = (other) => (x) => x.assessment === 'caution' ? other : x.assessment;
+  const got = { once: at((x) => x.assessment), twice: at((x) => [x.assessment, x.assessment]), another: at(onCaution('adverse')), nothing: at(onCaution(undefined)) };
+  return { got, ok: got.once === 'drawer' && got.twice === facetRepeats('a', 'favorable') && got.another === facetSays('b', '"adverse"', 'caution') &&
+                    got.nothing === facetSays('b', 'nothing', 'caution') };
+}
+{
+  const r = facetRoles(facetsOf());
+  check('F1 a strict swatch facet on items under Criterion Assessment: each leaf its role once passes the role check; its role twice is refused as a repeat, ' +
+    'naming the first leaf; another role, or nothing for an asserted role, is refused naming the role, each with its whole message', r.ok, JSON.stringify(r.got));
+  /* X10: the facets module with the repeat's own message taken out fails F1, its role twice refused as "not its role" */
+  const src = fs.readFileSync(path.join(DIR, 'diagrams-radial-facets.js'), 'utf8'), from = 'if (took.length > 1 && took.every(function (v) { return v === role; }))';
+  if (src.split(from).length !== 2) check('X10 the repeat\'s message taken out: the mutation applies', false, 'the replacement no longer matches the facets source');
+  else {
+    const m = facetRoles(facetsOf(src.split(from).join('if (false)')));
+    check('X10 the repeat\'s message taken out fails F1: the role twice is refused as "not its role"',
+      !m.ok && m.got.twice === facetSays('a', '"favorable", "favorable"', 'favorable'), JSON.stringify(m.got.twice));
+  }
 }
 
 console.log(`\nRESULT ${failed === 0 ? 'ALL PASS' : failed + ' FAILED'} · ${passed} passed`);

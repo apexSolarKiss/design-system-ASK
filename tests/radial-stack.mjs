@@ -2,7 +2,8 @@
 /* radial-stack.mjs — the full-stack harness of the interactive radial pattern: the inspector,
    facets (search, filters, membership), export and theme modules with the legend and chrome, on
    the synthetic composition in every hierarchy shape, under Criterion Assessment as the
-   visitor-facilities composition, and on the reference specimen.
+   visitor-facilities composition, under Evidence State as the step-free-access composition, and
+   on the reference specimen.
 
      node tests/radial-stack.mjs           run every group; exit 1 on any failure
      node tests/radial-stack.mjs --json    the same, with the measurements as JSON at the end
@@ -46,7 +47,10 @@
      Q  facets and search: the index; ranking and ties; what a result opens; OR within and AND
         across facets, counts, census and readout; relations; refit, and none for an empty result;
         a filter clearing a hidden selection but not a record; the Escape order; the drawer's
-        bound, edge and refit; exclusivity on a compact canvas; the result keyboard; no match; is-out
+        bound, edge and refit; exclusivity on a compact canvas; the result keyboard; no match; is-out;
+        search and reset by real input on the step-free-access and works-plan previews (a place by its
+        name, each decision word finding only the places that record it, a filtered reset on a wide
+        canvas and on a phone)
      W  export: page and diagram plates in both themes, sizes, determinism, the reader's state
         untouched, a record context left out of the plate, both font routes, failure surfaced on
         the control, teardown
@@ -60,7 +64,29 @@
         owner word; the assessment facet (the owner words, its counts, no unassessed option); the
         inspector's word, criterion and tint; the keyed mount refused without the legend module or a
         resolving role token; the strict swatch facet and the muted-only tone; the page plate with its
-        key, and the diagram plate refused
+        key, and the diagram plate refused; a system declaring no declarations
+     E  Evidence State, on the step-free-access composition: the key (the six owner words with the owner's
+        meanings, not yet testable's hollow dashed swatch, the system's name, its three declarations and
+        the owner note); the announcements and the chooser with the owner word; the evidence facet (the
+        six words in the owner's order, not yet testable its own hollow option, no unrecorded option); the
+        inspector's section (the word, the meaning, the declarations, the dashed rail for not yet testable
+        only, and No evidence recorded for an unrecorded leaf); the keyed mount refused without the legend
+        module or a resolving role token; the strict swatch facet and the muted-only tone; the page plate
+        with its key (each word with its meaning) and its hollow marks, their dashes read as dashes, and the
+        diagram plate refused; the key and the inspector in the dark scheme; the keyboard and a chooser pick
+        by real input on its preview; the chooser's wash for an unrecorded leaf; a system declaring no
+        declarations
+     V  Review State, on the works-plan composition: the key (the five owner words, Correction requested on Proposed's magenta, the
+        system's name, its subject and the owner note); the announcements naming the recorded decision, never an act; the chooser; the
+        review facet; the inspector's decision panel (headed by the node, the separate surface with its perimeter, its outcome label,
+        its object, actor, scope and any condition, and no control), No decision recorded for a leaf with none; selection that changes
+        no record; C18 on the panel on the published shell; the keyed mount refused without the legend or a resolving role token; a
+        whole record (the export module refused before any check of its own, whatever its section, and an unlisted inspector, or one
+        not open to every reader, refused); the strict swatch facet and the muted-only tone; every published expression's preview
+        still mounting; selection under real input (a hover, a click, clicks on the panel, a chooser pick) changing no record; the
+        keyboard and a chooser pick by real input on its preview; the chooser's wash for a leaf with none; the panel in the dark
+        scheme; no listener on the panel or in it; the live key's five rows where the data records only two outcomes; the panel's rows
+        standing apart (its outcome label, each field's label and value, measured on the page)
      X  controls: a planted fault in a copy of a module fails the check written for it, or, for a
         public expression, in a copy loaded into that page and remounted */
 import { spawn } from 'node:child_process';
@@ -1142,12 +1168,672 @@ window.C = (function () {
                  d.refuseDiagram.code === 'HOOK_MISSING' && d.refuseDiagram.msg === 'radial mount HOOK_MISSING: export.profiles.diagram is refused: a Criterion Assessment instance exports the page plate with its key' && d.refuseDiagram.same &&
                  d.refuseOff.code === 'HOOK_MISSING' && d.refuseOff.msg === 'radial mount HOOK_MISSING: export.profiles.page.legend cannot be off: a Criterion Assessment instance exports its key' && d.refuseOff.same,
              d }; };
+  /* ---- E: Evidence State, on the step-free-access composition ---- */
+  const EV = ['supported', 'partially-supported', 'weakened', 'contradicted', 'unresolved', 'not-yet-testable'];
+  const EV_WORDS = ['Supported', 'Partially supported', 'Weakened', 'Contradicted', 'Unresolved', 'Not yet testable'];
+  const EV_FIELDS = ['claim', 'scope', 'basis'], EV_LABELS = ['Claim', 'Scope', 'Basis'];
+  const EV_NOTE = 'A gray mark records no evidence. Not yet testable is drawn hollow and dashed, never filled.';
+  /* the token a role's paint references, by name: a role its own, anything else the structural wash */
+  const evPaint = (role) => EV.indexOf(role) >= 0 ? 'var(--evidence-' + role + ')' : 'var(--fg-1)';
+  const evWord = (role) => EV.indexOf(role) >= 0 ? EV_WORDS[EV.indexOf(role)] : null;
+  /* how a role should draw: the five chromatic roles filled, not yet testable hollow, anything else the wash */
+  const evDraw = (role) => role === 'not-yet-testable' ? 'hollow' : EV.indexOf(role) >= 0 ? 'fill' : 'wash';
+  /* how a swatch draws, read from its class */
+  const drawOf = (e) => e.classList.contains('radial-sw--hollow') ? 'hollow' : e.classList.contains('radial-sw--wash') ? 'wash' : 'fill';
+  /* a dash, not a solid edge: a dasharray whose every dash and gap is longer than nothing ('2.4px, 0px' draws a solid edge) */
+  const dashed = (v) => { const xs = String(v || '').split(/[\s,]+/).filter(Boolean).map((x) => /^[\d.]+(px)?$/.test(x) ? parseFloat(x) : NaN); return xs.length > 0 && xs.every((x) => x > 0); };
+  /* a value as this page resolves it */
+  const evResolve = (v) => { const s = document.createElement('span'); s.style.color = v; document.body.appendChild(s); const c = getComputedStyle(s).color; s.remove(); return c; };
+  /* the six meanings as evidence-state.md states them, read from the owner file, never from the resolver */
+  const ownerMeanings = async () => { const t = await (await fetch('/evidence-state.md')).text(), out = {};
+    EV.forEach((r) => { const x = new RegExp('^- \\*\\*\\x60' + r + '\\x60\\*\\* // (.+)$', 'm').exec(t); out[r] = x ? x[1] : null; }); return out; };
+  /* a mount of the step-free-access composition that should be refused: its code and words, and whether the host was left as it was */
+  const evRefused = (o) => { if (FX.inst.D) { try { FX.inst.D.destroy(); } catch (e) {} FX.inst.D = null; } FX.mode('one');
+    const host = FX.host('D'), before = host.outerHTML;
+    try { FX.mount('D', 'access', o); return { code: 'mounted' }; } catch (e) { return { code: e.code, msg: e.message, same: host.outerHTML === before }; }
+    finally { if (FX.inst.D) { FX.inst.D.destroy(); FX.inst.D = null; } } };
+  /* the key: the color heading, the six owner words, each with the owner's meaning, on swatches of their own tokens (not yet
+     testable's a round dashed edge in lavender-gray with nothing inside it), then the system's name, its three declarations and
+     the owner note */
+  C.evLegend = async () => { const m = fresh('access'); await frames(); const S = FX.G.ACCESS_SEMANTIC, lg = q('#D [data-radial-slot="legend"]'), mean = await ownerMeanings();
+    const kids = Array.from(lg.children).filter((c) => !c.classList.contains('radial-panel-h'));
+    const kind = (c) => c.classList.contains('radial-legend-h') ? c.textContent : c.classList.contains('radial-legend-note') ? 'note'
+      : c.classList.contains('radial-legend-decl') ? 'decl' : c.querySelector('.radial-legend-sw') ? 'word' : 'other';
+    const order = kids.slice(0, 12).map(kind);
+    const words = kids.filter((c) => c.querySelector('.radial-legend-sw')).map((c) => { const sw = c.querySelector('.radial-legend-sw'), cs = getComputedStyle(sw), rc = getComputedStyle(c);
+      return { label: c.querySelector('.radial-legend-lbl').textContent, sub: (c.querySelector('.radial-legend-sub') || {}).textContent || null,
+               st: sw.style.getPropertyValue('--st'), draw: drawOf(sw), edge: cs.borderTopStyle + ' ' + cs.borderTopColor, bg: cs.backgroundColor,
+               rail: [rc.borderLeftWidth, rc.borderLeftStyle, rc.borderLeftColor] }; });
+    const decl = kids.filter((c) => c.classList.contains('radial-legend-decl')).map((c) => [c.querySelector('.radial-legend-sub').textContent, c.querySelector('.radial-legend-lbl').textContent]);
+    const note = (q('#D .radial-legend-note') || {}).textContent || null, model = m.service('legend').model;
+    const want = EV_FIELDS.map((k, i) => ({ field: k, label: EV_LABELS[i], value: S[k] })), lav = evResolve('var(--evidence-not-yet-testable)'), nyt = words[5] || {};
+    return { ok: J(words.map((w) => w.label)) === J(EV_WORDS) && words.every((w, i) => w.st === evPaint(EV[i]) && w.draw === evDraw(EV[i]) && w.sub === mean[EV[i]]) &&
+                 nyt.edge === 'dashed ' + lav && nyt.bg === 'rgba(0, 0, 0, 0)' &&
+                 J(nyt.rail) === J(['2px', 'dashed', lav]) && words.slice(0, 5).every((w) => w.rail[1] === 'none') &&
+                 J(order) === J(['color = evidence on step-free access', 'word', 'word', 'word', 'word', 'word', 'word', 'Evidence State', 'decl', 'decl', 'decl', 'note']) &&
+                 J(decl) === J(want.map((x) => [x.label, x.value])) && note === EV_NOTE && model.system === 'Evidence State' && J(model.declarations) === J(want) && model.note === EV_NOTE,
+             d: { order, words: words.map((w, i) => ({ label: w.label, st: w.st, draw: w.draw, edge: w.edge, bg: w.bg, rail: w.rail, meaning: !!w.sub && w.sub === mean[EV[i]] })),
+                  lav, decl: decl.map((x) => x[0]), note, system: model.system } }; };
+  /* the default announcements, as A2 reads them: the start message names the system and its claim; a focus and a selection of a
+     not-yet-testable leaf, and the inspector's default, end with its owner word, and an unrecorded leaf's carry none */
+  C.evSay = async () => { const m = fresh('access'); await frames(); const S = FX.G.ACCESS_SEMANTIC, stage = q('#D [data-radial-slot="stage"]');
+    const leaves = m.layout.nodes.filter((n) => n.kind === 'leaf'), a = leaves.find((n) => n.state === 'not-yet-testable'), u = leaves.find((n) => n.state === 'unrecorded');
+    const node = (id) => m.layout.nodes.find((n) => n.id === id), root = m.model.root.label;
+    listen(); stage.focus({ preventScroll: true }); const keyboard = stage.matches(':focus-visible'); await frames();
+    m.focus(a.id); m.focus(u.id); m.select(a.id); m.select(u.id); await frames();
+    const said = C.said(), rx = (s) => s.replace(/[.*+?^$()|[\]\\{}]/g, '\\$&'), at = (n) => '^' + rx(n.label) + ', \\d+ of \\d+ in ' + rx(node(n.parent).label);
+    const start = root + '. Arrow keys move between nodes; Enter selects; Escape clears. ' + root + ', the center';
+    const ok = keyboard && said.length === 7 && said[0] === start + '. Color is Evidence State: ' + S.claim + '.' &&
+      new RegExp(at(a) + ', Not yet testable$').test(said[1]) && new RegExp(at(u) + '$').test(said[2]) &&
+      J(said.slice(3)) === J([a.label + ' selected, Not yet testable', a.label + ', Not yet testable', u.label + ' selected', u.label]);
+    stage.blur();
+    return { ok, d: { keyboard, said } }; };
+  /* the chooser: a point where a click offers a not-yet-testable leaf and another, clear of the panel, and what each item should read */
+  C.evChooserSetup = async () => { const m = fresh('access'); await frames();
+    const stage = q('#D [data-radial-slot="stage"]'), sr = stage.getBoundingClientRect(), panel = q('#D [data-radial-slot="inspector"]').getBoundingClientRect();
+    const node = (id) => m.layout.nodes.find((n) => n.id === id), hollow = (id) => node(id).state === 'not-yet-testable';
+    let at = null;
+    for (const n of m.layout.nodes) { if (n.kind !== 'leaf' || n.state !== 'not-yet-testable') continue; const p = m.project(n.id);
+      for (const [dx, dy] of [[0, 0], [3, 0], [-3, 0], [0, 3], [0, -3]]) {
+        const x = Math.round(p.x + dx + sr.left), y = Math.round(p.y + dy + sr.top);
+        if (x - sr.left < 40 || y - sr.top < 40 || x > panel.left - 220 || y - sr.top > sr.height - 200) continue;
+        const e = document.elementFromPoint(x, y); if (!e || !stage.contains(e)) continue;
+        const t = m.tap(x - sr.left, y - sr.top, 4);
+        if (t.action === 'choose' && t.shown.some(hollow) && t.shown.some((id) => !hollow(id))) { at = { x, y, shown: t.shown }; break; } }
+      if (at) break; }
+    if (!at) return { ok: false, at };
+    const want = at.shown.map((id) => { const n = node(id), par = node(n.parent), w = evWord(n.state);
+      return { lbl: n.label, sub: (par ? par.label : '') + (par && w ? ' · ' : '') + (w || ''), st: evPaint(n.state), draw: evDraw(n.state) }; });
+    return { ok: true, at, want }; };
+  C.evChooserProbe = () => qa('#D .radial-chooser-item').map((b) => { const sw = b.querySelector('.radial-chooser-sw');
+    return { lbl: b.querySelector('.radial-chooser-lbl').textContent, sub: (b.querySelector('.radial-chooser-sub') || {}).textContent || null,
+             st: sw.style.getPropertyValue('--st'), draw: drawOf(sw) }; });
+  /* the evidence facet: the six owner words in the owner's order on swatches of their own tokens, not yet testable's hollow, over
+     the whole data, and no unrecorded option */
+  C.evFacets = async () => { const m = fresh('access'); await frames();
+    const f = st().facets.options.find((o) => o.id === 'evidence'), opts = f ? f.options.map((o) => [o.value, o.label, o.count]) : null;
+    const boxes = qa('#D input[data-radial-facet="evidence"]'), values = boxes.map((x) => x.value);
+    const shown = boxes.map((x) => { const l = x.closest('label'), sw = l.querySelector('.radial-facet-sw');
+      return [l.querySelector('.radial-facet-lbl').textContent, sw ? sw.style.getPropertyValue('--st') : null, sw ? drawOf(sw) : null]; });
+    const leaves = m.layout.nodes.filter((n) => n.kind === 'leaf'), by = (r) => leaves.filter((n) => n.state === r).length;
+    await choose('evidence', 'not-yet-testable'); const one = st().membership.visibleItems;
+    await choose('evidence', 'supported'); const two = st().membership.visibleItems;
+    return { ok: J(opts) === J([['supported', 'Supported', 16], ['partially-supported', 'Partially supported', 73], ['weakened', 'Weakened', 42], ['contradicted', 'Contradicted', 29],
+                                ['unresolved', 'Unresolved', 23], ['not-yet-testable', 'Not yet testable', 21]]) && J(values) === J(EV) &&
+                 J(shown) === J(EV.map((r, i) => [EV_WORDS[i], evPaint(r), evDraw(r)])) && leaves.length === 220 && by('unrecorded') === 16 && one === 21 && two === 37,
+             d: { opts, values, shown, leaves: leaves.length, unrecorded: by('unrecorded'), one, two } }; };
+  /* the inspector: each role's section, its swatch and owner word, the owner's meaning, then the claim, scope and basis, each
+     labeled, tinted by its own token; not yet testable's section carries a 2px dashed lavender-gray rail and no other does; an
+     unrecorded leaf shows "No evidence recorded", muted, with no swatch and no declaration; a group and the root show no state; a
+     record takes no tint */
+  C.evInspector = async () => { const m = fresh('access'); await frames(); const S = FX.G.ACCESS_SEMANTIC, slot = q('#D [data-radial-slot="inspector"]'), mean = await ownerMeanings();
+    const tint = () => slot.style.getPropertyValue('--st'), leaves = m.layout.nodes.filter((n) => n.kind === 'leaf'), d = {};
+    for (const r of EV) { m.select(leaves.find((n) => n.state === r).id); await frames();
+      const sec = q('#D .radial-insp-state-sec'), dot = q('#D .radial-insp-dot'), cs = sec ? getComputedStyle(sec) : null;
+      d[r] = { name: (q('#D .radial-insp-state-name') || {}).textContent, mean: (q('#D .radial-insp-state .radial-insp-state-mean') || {}).textContent,
+               decl: qa('#D .radial-insp-decl').map((x) => [x.querySelector('.radial-insp-lbl').textContent, x.querySelector('.radial-insp-val').textContent]),
+               dot: dot ? dot.style.getPropertyValue('--st') + ' ' + drawOf(dot) : null, rail: cs ? [cs.borderLeftWidth, cs.borderLeftStyle, cs.borderLeftColor] : null, tint: tint() }; }
+    m.select(leaves.find((n) => n.state === 'unrecorded').id); await frames();
+    const none = q('#D .radial-insp-state--none'), noneMean = none && none.querySelector('.radial-insp-state-mean');
+    d.unrecorded = { none: none ? none.textContent : null, color: noneMean ? getComputedStyle(noneMean).color : null, dots: qa('#D .radial-insp-dot').length,
+                     decl: qa('#D .radial-insp-decl').length, tint: tint(), view: st().inspector.view };
+    m.select(m.layout.nodes.find((n) => n.kind === 'container').id); await frames(); d.container = [qa('#D .radial-insp-state').length, tint()];
+    m.select(m.model.root.id); await frames(); d.root = [qa('#D .radial-insp-state').length, tint()];
+    m.service('inspector').openRecord('OFFICE-N'); await frames(); d.record = tint();
+    const want = EV_FIELDS.map((k, i) => [EV_LABELS[i], S[k]]), lav = evResolve('var(--evidence-not-yet-testable)'), fg3 = evResolve('var(--fg-3)');
+    const railOk = (r) => r === 'not-yet-testable' ? J(d[r].rail) === J(['2px', 'dashed', lav]) : !!d[r].rail && d[r].rail[1] === 'none';
+    return { ok: EV.every((r, i) => d[r].name === EV_WORDS[i] && d[r].mean === mean[r] && J(d[r].decl) === J(want) && d[r].dot === evPaint(r) + ' ' + evDraw(r) &&
+                                   d[r].tint === evPaint(r) && railOk(r)) &&
+                 d.unrecorded.none === 'No evidence recorded' && d.unrecorded.color === fg3 && d.unrecorded.dots === 0 && d.unrecorded.decl === 0 &&
+                 d.unrecorded.tint === 'var(--fg-1)' && d.unrecorded.view === 'item' && J(d.container) === J([0, 'var(--fg-1)']) && J(d.root) === J([0, 'var(--fg-1)']) && d.record === '',
+             d: Object.assign({ lav, fg3 }, d, Object.fromEntries(EV.map((r) => [r, Object.assign({}, d[r], { decl: d[r].decl.map((x) => x[0]) })]))) }; };
+  /* the keyed mount, in the system's words: refused without the legend module, every module but it listed or none */
+  C.evKeyRequired = async () => { const all = evRefused({ modules: FX.ALL.filter((x) => x !== 'legend') }), min = evRefused({ modules: [], adapter: {} });
+    const words = 'radial mount KEY_REQUIRED: an Evidence State instance is drawn keyed only: list the legend module';
+    return { ok: [all, min].every((r) => r.code === 'KEY_REQUIRED' && r.msg === words && r.same), d: { all, min } }; };
+  /* refused where not yet testable's token resolves empty in the host; the same mount without that style is not (the control) */
+  C.evTokens = async () => { const sheet = document.createElement('style'); sheet.textContent = '#D { --evidence-not-yet-testable: ; }'; document.head.appendChild(sheet);
+    const resolved = getComputedStyle(FX.host('D')).getPropertyValue('--evidence-not-yet-testable'); let r;
+    try { r = evRefused({}); } finally { sheet.remove(); }
+    const control = evRefused({}).code;
+    return { ok: resolved.trim() === '' && r.code === 'TOKENS' && r.msg === 'radial mount TOKENS: --evidence-not-yet-testable does not resolve in the host; load colors_and_type.css and the Evidence State stylesheet' &&
+                 r.same && control === 'mounted', d: { resolved, r, control } }; };
+  /* the swatch facet takes the owner words: an adapter's label, or a value no role names, is refused */
+  C.evFacetErrors = async () => { const a = FX.adapterFor('access'); a.facets.declared[0].label = (v) => v;
+    const b = FX.adapterFor('access'), f = b.facets.declared[0], v = f.value; f.value = (x) => x.evidence === 'not-yet-testable' ? 'untested' : v(x);
+    const label = evRefused({ adapter: a }), foreign = evRefused({ adapter: b });
+    return { ok: label.code === 'HOOK_MISSING' && label.msg === 'radial mount HOOK_MISSING: facets.declared[0]: a swatch facet under Evidence State takes the owner words, not a label' && label.same &&
+                 foreign.code === 'HOOK_MISSING' && foreign.msg === 'radial mount HOOK_MISSING: facets.declared[0]: "untested" is not an Evidence State role' && foreign.same, d: { label, foreign } }; };
+  /* a structured field's tone is muted only: a role tone is a named error, and muted draws (the control) */
+  C.evTone = async () => { const toned = (tone) => { const a = FX.adapterFor('access'), sec = a.inspector.sections;
+      a.inspector.sections = (t, c) => t.type === 'item' ? sec(t, c).concat([{ type: 'fields', fields: [{ label: 'note', value: 'a toned block', format: 'structured', tone }] }]) : sec(t, c); return a; };
+    let m = fresh('access', { adapter: toned('supported') }), err = null; const leaf = leafOf(m);
+    try { m.select(leaf.id); } catch (e) { err = e; }
+    m = fresh('access', { adapter: toned('muted') }); m.select(leaf.id); await frames();
+    const block = q('#D .radial-insp-block.has-tone'), tone = block && block.style.getPropertyValue('--tone');
+    return { ok: !!err && err.code === 'SECTION' && /^radial inspector SECTION: section \d+ field 0: under Evidence State a field tone is muted only$/.test(err.message) && tone === 'var(--fg-3)',
+             d: { err: err && err.message, tone } }; };
+  /* the export, keyed: one control; the page plate with its key (the six words, not yet testable's swatch a dashed circle with no fill),
+     the system's name, the three declarations and the note, its tokens the base five and the six evidence tokens and no Spectral State
+     token; every not-yet-testable mark drawn hollow and dashed in the plate; the diagram plate, a page plate with its legend off, and a
+     click whose legend model carries no declarations are refused */
+  C.evExport = async () => { const m = fresh('access'); await frames(); const S = FX.G.ACCESS_SEMANTIC, d = {}, mean = await ownerMeanings();
+    d.controls = qa('#D [data-radial-slot="actions"] .radial-export-control').map((x) => [x.getAttribute('data-radial-export'), x.textContent]);
+    const r = await m.service('export').run('page').catch((e) => ({ ok: false, reason: e.reason || String(e) }));
+    d.page = [r.ok, r.width, r.height, r.filename, r.reason];
+    const svg = r.svg || '', doc = new DOMParser().parseFromString(svg || '<svg/>', 'image/svg+xml');
+    const lines = Array.from(doc.querySelectorAll('.radial-plate-legend text')).map((t) => t.textContent), joined = ' ' + lines.join(' ') + ' ';
+    d.state = svg.indexOf('--state-') >= 0; d.unrecorded = /Unrecorded|No evidence recorded/.test(svg);
+    const rule = /\.radial-export-plate\{([^}]*)\}/.exec(svg); d.tokens = rule ? rule[1].split(';').map((x) => x.split(':')[0]) : null;
+    /* the key in order, each part after the last, each word with its meaning as evidence-state.md gives it; a meaning, a declared
+       value or the note may wrap over several lines */
+    let at = 0; d.missing = null;
+    for (const w of ['COLOR = EVIDENCE ON STEP-FREE ACCESS'].concat(EV_WORDS.flatMap((x, i) => [x, mean[EV[i]]]), ['EVIDENCE STATE'], EV_FIELDS.flatMap((k, i) => [EV_LABELS[i], S[k]]), [EV_NOTE])) {
+      const i = joined.indexOf(' ' + w + ' ', at); if (i < 0) { d.missing = w; break; } at = i + w.length + 1; }
+    /* every role's row whole: its word, then its meaning exactly, then the next row's word (the heading after the last), nothing between */
+    const rowAt = EV.findIndex((x, i) => !mean[x] || joined.indexOf(' ' + EV_WORDS[i] + ' ' + mean[x] + ' ' + (EV_WORDS[i + 1] || 'EVIDENCE STATE') + ' ') < 0);
+    d.rows = rowAt < 0 ? null : EV[rowAt];
+    d.swatches = Array.from(doc.querySelectorAll('.radial-plate-legend rect, .radial-plate-legend circle')).map((e) => [e.localName, e.getAttribute('style') || '']).filter((x) => /--evidence-/.test(x[1]));
+    /* the key's rails: each line in the legend column, and where it stands against not yet testable's swatch */
+    const nytSw = doc.querySelector('.radial-plate-legend circle[style*="--evidence-not-yet-testable"]');
+    d.rails = Array.from(doc.querySelectorAll('.radial-plate-legend line')).map((e) => [e.getAttribute('style') || '', ...['x1', 'y1', 'x2', 'y2'].map((k) => +e.getAttribute(k))]);
+    d.nytAt = nytSw ? [+nytSw.getAttribute('cx'), +nytSw.getAttribute('cy')] : null;
+    /* every hollow mark in the plate, and the rules the plate gives it, by element, and a hollow ring's chip */
+    d.hollow = doc.querySelectorAll('.radial-world .radial-mark--hollow').length;
+    const plateRules = (cls) => svg.slice(0, Math.max(0, svg.indexOf('</style>'))).split('}').filter((x) => new RegExp(cls + '[^{]*\\{').test(x)).map((x) => { const b = x.slice(x.indexOf('{') + 1);
+      return [(/(?:^|;)fill:([^;]*)/.exec(b) || [])[1], (/stroke-dasharray:([^;]*)/.exec(b) || [])[1], (/(?:^|;)stroke:([^;]*)/.exec(b) || [])[1], (/ ([a-z]+)\.radial-(?:mark|chip)\b/.exec(x) || [])[1]]; });
+    d.hollowRules = plateRules('radial-mark--hollow'); d.chipRules = plateRules('radial-chip--hollow');
+    /* what is not dashed: each rule's element, the chip, the key's swatch */
+    d.undashed = [...d.hollowRules.filter((x) => !dashed(x[1])).map((x) => x[3]), ...(d.chipRules.some((x) => !dashed(x[1])) ? ['chip'] : []),
+      ...(d.swatches[5] && !dashed((/stroke-dasharray: ([^;]*)/.exec(d.swatches[5][1]) || [])[1]) ? ['swatch'] : [])];
+    d.diagram = await m.service('export').run('diagram').then(() => 'ran', (e) => e.reason);
+    const lm = m.service('legend').model, keep = lm.declarations; delete lm.declarations;
+    d.key = await m.service('export').run('page').then(() => 'ran', (e) => e.reason); lm.declarations = keep;
+    const both = FX.adapterFor('access'); both.export.profiles = { page: true, diagram: true };
+    const off = FX.adapterFor('access'); off.export.profiles = { page: { legend: false } };
+    d.refuseDiagram = evRefused({ adapter: both }); d.refuseOff = evRefused({ adapter: off });
+    const sw = d.swatches, nyt = sw[5] || ['', ''];
+    return { ok: J(d.controls) === J([['page', 'PNG page']]) && r.ok && r.width === 3840 && r.height === 2880 && r.filename === 'radial-access-page-3840x2880-light.png' && !d.state && !d.unrecorded &&
+                 J(d.tokens) === J(['--fg-1', '--fg-2', '--fg-3', '--bg-from', '--bg-to'].concat(EV.map((x) => '--evidence-' + x))) && d.missing === null && d.rows === null &&
+                 sw.length === 6 && sw.slice(0, 5).every((x, i) => x[0] === 'rect' && x[1] === 'fill: var(--evidence-' + EV[i] + ')') &&
+                 nyt[0] === 'circle' && /^fill: none; stroke: var\(--evidence-not-yet-testable\);/.test(nyt[1]) &&
+                 d.rails.length === 1 && d.rails[0][0] === 'fill: none; stroke: var(--evidence-not-yet-testable); stroke-width: 2; stroke-dasharray: 4 3' && !!d.nytAt &&
+                 d.rails[0][1] === d.rails[0][3] && d.rails[0][1] < d.nytAt[0] - 5 && d.rails[0][2] < d.nytAt[1] - 5 && d.rails[0][4] > d.nytAt[1] + 5 &&
+                 d.hollow === 21 && J(d.hollowRules.map((x) => x[3]).sort()) === J(['circle', 'polygon', 'rect']) &&
+                 d.hollowRules.every((x) => x[0] === 'rgba(0, 0, 0, 0)' && x[2] === 'var(--st)') && d.chipRules.length > 0 && d.chipRules.every((x) => x[0] === 'rgba(0, 0, 0, 0)') && d.undashed.length === 0 &&
+                 d.diagram === 'no such profile' && d.key === 'key missing' &&
+                 d.refuseDiagram.code === 'HOOK_MISSING' && d.refuseDiagram.msg === 'radial mount HOOK_MISSING: export.profiles.diagram is refused: an Evidence State instance exports the page plate with its key' && d.refuseDiagram.same &&
+                 d.refuseOff.code === 'HOOK_MISSING' && d.refuseOff.msg === 'radial mount HOOK_MISSING: export.profiles.page.legend cannot be off: an Evidence State instance exports its key' && d.refuseOff.same,
+             d }; };
+  /* ---- V: Review State, on the works-plan composition ---- */
+  const RV = ['proposed', 'correction-requested', 'open', 'accepted', 'declined'];
+  const RV_WORDS = ['Proposed', 'Correction requested', 'Open question', 'Accepted', 'Declined'];
+  const RV_PAINT = { 'proposed': 'proposed', 'correction-requested': 'proposed', 'open': 'open', 'accepted': 'accepted', 'declined': 'declined' };
+  const RV_NOTE = 'A gray mark has no decision recorded. Selecting a mark opens its record; it changes nothing.';
+  const RV_LABELS = { object: 'Object', actor: 'Actor', scope: 'Scope', condition: 'Condition' };
+  /* every module but the export, which a Review State instance never lists */
+  const rvMods = () => FX.ALL.filter((x) => x !== 'export');
+  const rvPaint = (role) => RV.indexOf(role) >= 0 ? 'var(--review-' + RV_PAINT[role] + ')' : 'var(--fg-1)';
+  const rvWord = (role) => RV.indexOf(role) >= 0 ? RV_WORDS[RV.indexOf(role)] : null;
+  const rvFresh = (o) => fresh('review', Object.assign({ modules: rvMods() }, o || {}));
+  const rvLeaf = (m, role) => m.layout.nodes.find((n) => n.kind === 'leaf' && n.state === role);
+  /* a mount of the works-plan composition that should be refused: its code and words, and whether the host was left as it was */
+  const rvRefused = (o) => { if (FX.inst.D) { try { FX.inst.D.destroy(); } catch (e) {} FX.inst.D = null; } FX.mode('one');
+    const host = FX.host('D'), before = host.outerHTML;
+    try { const m = FX.mount('D', 'review', Object.assign({ modules: rvMods() }, o || {})); let exported = null;
+      const ex = m.service('export'); if (ex) exported = 'export service offered';
+      return { code: 'mounted', exported }; }
+    catch (e) { return { code: e.code, msg: e.message, same: host.outerHTML === before }; }
+    finally { if (FX.inst.D) { FX.inst.D.destroy(); FX.inst.D = null; } } };
+  /* the record panel the inspector shows, read as data: its head, its classes, its role, its outcome label, its fields, and
+     anything in it, the panel itself included, or around it that would make it a control */
+  const CONTROL = 'a, button, input, select, textarea, summary, label, [tabindex], [contenteditable], [role], [onclick]';
+  const rvPanel = () => { const box = q('#D .radial-insp-record'), p = box && box.querySelector('.review-record');
+    if (!p) return null;
+    const lab = p.firstElementChild, cs = getComputedStyle(p);
+    return { head: [(box.querySelector('.radial-insp-record-name') || {}).textContent, (box.querySelector('.radial-insp-record-id') || {}).textContent],
+             headFirst: box.firstElementChild === box.querySelector('.radial-insp-record-head'),
+             cls: ['surface-separate', 'surface-material-page', 'surface-attach-free', 'surface-elevation-flush', 'surface-perimeter'].every((k) => p.classList.contains(k)) && !p.classList.contains('surface-fill'),
+             review: p.getAttribute('data-review'), presentation: p.getAttribute('data-record-presentation'),
+             label: lab && lab.matches('.review-record-outcome.doc-label.surface-bordered-label') ? lab.textContent : null,
+             fields: qa('[data-record-field]', p).map((f) => [f.getAttribute('data-record-field'), f.previousElementSibling ? f.previousElementSibling.textContent : null, f.textContent]),
+             controls: qa(CONTROL, p).length + (p.matches(CONTROL) ? 1 : 0), self: p.matches(CONTROL),
+             host: !!p.parentElement.closest('a, button, summary, label, [role="button"], [role="link"]'),
+             edge: cs.borderTopColor, text: p.textContent }; };
+  /* the key: the color heading, the five owner words on swatches of their own tokens, Correction requested on Proposed's, with no
+     meaning line and no none row; then the system's name, its subject and the owner note */
+  C.rvLegend = async () => { const m = rvFresh(); await frames(); const S = FX.G.REVIEW_SEMANTIC, lg = q('#D [data-radial-slot="legend"]');
+    const kids = Array.from(lg.children).filter((c) => !c.classList.contains('radial-panel-h'));
+    const kind = (c) => c.classList.contains('radial-legend-h') ? c.textContent : c.classList.contains('radial-legend-note') ? 'note'
+      : c.classList.contains('radial-legend-decl') ? 'decl' : c.querySelector('.radial-legend-sw') ? 'word' : 'other';
+    const order = kids.slice(0, 9).map(kind);
+    const words = kids.filter((c) => c.querySelector('.radial-legend-sw')).map((c) => { const sw = c.querySelector('.radial-legend-sw');
+      return { label: c.querySelector('.radial-legend-lbl').textContent, sub: (c.querySelector('.radial-legend-sub') || {}).textContent || null,
+               st: sw.style.getPropertyValue('--st'), draw: drawOf(sw), bg: getComputedStyle(sw).backgroundColor }; });
+    const decl = kids.filter((c) => c.classList.contains('radial-legend-decl')).map((c) => [c.querySelector('.radial-legend-sub').textContent, c.querySelector('.radial-legend-lbl').textContent]);
+    const note = (q('#D .radial-legend-note') || {}).textContent || null, model = m.service('legend').model;
+    const magenta = evResolve('var(--review-proposed)');
+    return { ok: J(words.map((w) => w.label)) === J(RV_WORDS) && words.every((w, i) => w.st === rvPaint(RV[i]) && w.draw === 'fill' && w.sub === null) &&
+                 words[0].bg === magenta && words[1].bg === magenta && words[2].bg !== magenta &&
+                 J(order) === J(['color = decision on the 2027 works plan', 'word', 'word', 'word', 'word', 'word', 'Review State', 'decl', 'note']) &&
+                 J(decl) === J([['Subject', S.subject]]) && note === RV_NOTE && model.system === 'Review State' &&
+                 J(model.declarations) === J([{ field: 'subject', label: 'Subject', value: S.subject }]) && model.note === RV_NOTE,
+             d: { order, words: words.map((w) => ({ label: w.label, st: w.st, draw: w.draw, bg: w.bg })), magenta, decl: decl.map((x) => x[0]), note, system: model.system } }; };
+  /* V23: the live key is the owner's, never the data's census. The works plan with every leaf's record one of two outcomes, in turn
+     (Open question and Declined; Accepted beside none, as contract W12 and W13 compose them), each mounted: the outcomes the leaves
+     record are those two, and the key's word rows on the page are still the five owner words in the owner's order, with no none row */
+  C.rvKeySparse = async () => { const d = {};
+    for (const [a, b] of [['open', 'declined'], ['accepted', 'none']]) {
+      FX.mode('one'); if (FX.inst.D) { try { FX.inst.D.destroy(); } catch (e) {} FX.inst.D = null; }
+      const data = FX.DATA.review(); let i = 0;
+      data.nodes.forEach((n) => { if (!n.review) return; const o = i++ % 2 ? b : a;
+        n.review = o === 'none' ? { outcome: o } : { outcome: o, object: 'works request, v1', actor: 'parks board', scope: 'the 2027 works plan' }; });
+      let m; try { m = FX.mount('D', data, { modules: rvMods() }); } catch (e) { d[a + '+' + b] = { error: e.message }; continue; }
+      await frames();
+      const lg = q('#D [data-radial-slot="legend"]');
+      d[a + '+' + b] = { occurs: Array.from(new Set(m.layout.nodes.filter((n) => n.kind === 'leaf').map((n) => n.state))).sort(),
+        rows: Array.from(lg.children).filter((c) => c.querySelector('.radial-legend-sw')).map((c) => c.querySelector('.radial-legend-lbl').textContent) };
+    }
+    return { ok: Object.entries(d).every(([k, x]) => !x.error && J(x.occurs) === J(k.split('+').sort()) && J(x.rows) === J(RV_WORDS)), d }; };
+  /* the default announcements: the start message names the system and its subject; a focus and a selection of a decided leaf, and the
+     inspector's default, end with its recorded decision, and the selection is never announced as an act; a leaf with none carries
+     no decision */
+  C.rvSay = async () => { const m = rvFresh(); await frames(); const S = FX.G.REVIEW_SEMANTIC, stage = q('#D [data-radial-slot="stage"]');
+    const a = rvLeaf(m, 'correction-requested'), u = rvLeaf(m, 'none');
+    const node = (id) => m.layout.nodes.find((n) => n.id === id), root = m.model.root.label;
+    listen(); stage.focus({ preventScroll: true }); const keyboard = stage.matches(':focus-visible'); await frames();
+    m.focus(a.id); m.focus(u.id); m.select(a.id); m.select(u.id); await frames();
+    const said = C.said(), rx = (s) => s.replace(/[.*+?^$()|[\]\\{}]/g, '\\$&'), at = (n) => '^' + rx(n.label) + ', \\d+ of \\d+ in ' + rx(node(n.parent).label);
+    const start = root + '. Arrow keys move between nodes; Enter selects; Escape clears. ' + root + ', the center';
+    const ok = keyboard && said.length === 7 && said[0] === start + '. Color is Review State: ' + S.subject + '.' &&
+      new RegExp(at(a) + ', recorded decision: Correction requested$').test(said[1]) && new RegExp(at(u) + '$').test(said[2]) &&
+      J(said.slice(3)) === J([a.label + ', recorded decision: Correction requested', a.label + ', recorded decision: Correction requested', u.label + ' selected', u.label]) &&
+      !said.some((x) => / selected, /.test(x));
+    stage.blur();
+    return { ok, d: { keyboard, said } }; };
+  /* the chooser: a point where a click offers a Correction requested leaf and a Proposed one, which share a paint and not a word, clear
+     of the panel, and what each item should read */
+  C.rvChooserSetup = async () => { const m = rvFresh(); await frames();
+    const stage = q('#D [data-radial-slot="stage"]'), sr = stage.getBoundingClientRect(), panel = q('#D [data-radial-slot="inspector"]').getBoundingClientRect();
+    const node = (id) => m.layout.nodes.find((n) => n.id === id), decided = (id) => RV.indexOf(node(id).state) >= 0, is = (r) => (id) => node(id).state === r;
+    let at = null;
+    for (const n of m.layout.nodes) { if (n.kind !== 'leaf' || n.state !== 'correction-requested') continue; const p = m.project(n.id);
+      for (const [dx, dy] of [[0, 0], [3, 0], [-3, 0], [0, 3], [0, -3]]) {
+        const x = Math.round(p.x + dx + sr.left), y = Math.round(p.y + dy + sr.top);
+        if (x - sr.left < 40 || y - sr.top < 40 || x > panel.left - 220 || y - sr.top > sr.height - 200) continue;
+        const e = document.elementFromPoint(x, y); if (!e || !stage.contains(e)) continue;
+        const t = m.tap(x - sr.left, y - sr.top, 4);
+        if (t.action === 'choose' && t.shown.some(is('correction-requested')) && t.shown.some(is('proposed'))) { at = { x, y, shown: t.shown }; break; } }
+      if (at) break; }
+    if (!at) return { ok: false, at };
+    const want = at.shown.map((id) => { const n = node(id), par = node(n.parent), w = rvWord(n.state);
+      return { lbl: n.label, sub: (par ? par.label : '') + (par && w ? ' · ' : '') + (w || ''), st: rvPaint(n.state), draw: decided(id) ? 'fill' : 'wash' }; });
+    return { ok: true, at, want }; };
+  C.rvChooserProbe = () => C.evChooserProbe();
+  /* the review facet: the five owner words in the owner's order on swatches of their own tokens, over the whole data, and no option for
+     none; a filter by each bounds the places to its count */
+  C.rvFacets = async () => { const m = rvFresh(); await frames();
+    const f = st().facets.options.find((o) => o.id === 'review'), opts = f ? f.options.map((o) => [o.value, o.label, o.count]) : null;
+    const boxes = qa('#D input[data-radial-facet="review"]'), values = boxes.map((x) => x.value);
+    const shown = boxes.map((x) => { const l = x.closest('label'), sw = l.querySelector('.radial-facet-sw');
+      return [l.querySelector('.radial-facet-lbl').textContent, sw ? sw.style.getPropertyValue('--st') : null, sw ? drawOf(sw) : null]; });
+    const leaves = m.layout.nodes.filter((n) => n.kind === 'leaf'), by = (r) => leaves.filter((n) => n.state === r).length;
+    await choose('review', 'correction-requested'); const one = st().membership.visibleItems;
+    await choose('review', 'proposed'); const two = st().membership.visibleItems;
+    return { ok: J(opts) === J([['proposed', 'Proposed', 27], ['correction-requested', 'Correction requested', 20], ['open', 'Open question', 18], ['accepted', 'Accepted', 114], ['declined', 'Declined', 12]]) &&
+                 J(values) === J(RV) && J(shown) === J(RV.map((r, i) => [RV_WORDS[i], rvPaint(r), 'fill'])) && leaves.length === 220 && by('none') === 29 && one === 20 && two === 47,
+             d: { opts, values, shown, leaves: leaves.length, none: by('none'), one, two } }; };
+  /* the inspector: each outcome's leaf shows its whole record as Review Semantics' decision panel, headed by the node's name and
+     identifier: the separate surface with its perimeter, data-review its paint role (Correction requested proposed), no presentation
+     attribute, its outcome label first with the owner word, then its object, actor, scope and any condition, labeled, each as the data
+     gives it, and nothing that makes it a control; its edge in its role's value; the slot tinted by the role. A leaf with none says
+     No decision recorded, muted, with no panel; a group, the root and a record show none; an adapter whose sections hold no state
+     section still shows the record first */
+  C.rvInspector = async () => { const m = rvFresh(); await frames(); const slot = q('#D [data-radial-slot="inspector"]'), d = {};
+    const raw = (id) => m.model.byId.get(id).review;
+    for (const r of RV) { const n = rvLeaf(m, r); m.select(n.id); await frames(); d[r] = Object.assign({ id: n.id, tint: slot.style.getPropertyValue('--st') }, rvPanel()); d[r].want = raw(n.id); d[r].label0 = n.label; }
+    /* every decided leaf with a condition shows it last */
+    const cond = m.layout.nodes.find((n) => n.kind === 'leaf' && RV.indexOf(n.state) >= 0 && raw(n.id).condition !== undefined);
+    m.select(cond.id); await frames(); d.condition = rvPanel(); d.conditionWant = raw(cond.id);
+    m.select(rvLeaf(m, 'none').id); await frames();
+    const none = q('#D .radial-insp-state--none'), noneMean = none && none.querySelector('.radial-insp-state-mean');
+    d.none = { text: none ? none.textContent : null, color: noneMean ? getComputedStyle(noneMean).color : null, panels: qa('#D .review-record').length, tint: slot.style.getPropertyValue('--st'),
+               dots: qa('.radial-insp-dot, [class*="radial-sw"]', slot).length };
+    m.select(m.layout.nodes.find((n) => n.kind === 'container').id); await frames(); d.container = [qa('#D .review-record').length, qa('#D .radial-insp-state').length];
+    m.select(m.model.root.id); await frames(); d.root = [qa('#D .review-record').length, qa('#D .radial-insp-state').length];
+    m.service('inspector').openRecord('OFFICE-N'); await frames(); d.record = [qa('#D .review-record').length, slot.style.getPropertyValue('--st')];
+    /* the adapter's sections with no state section: the owner draws the record first, after the title */
+    const a = FX.adapterFor('review'), sec = a.inspector.sections; a.inspector.sections = (t, c) => sec(t, c).filter((x) => x.type !== 'state');
+    const m2 = rvFresh({ adapter: a }), n2 = rvLeaf(m2, 'accepted'); m2.select(n2.id); await frames();
+    const title = q('#D .radial-insp-title'); d.noSection = { next: title && title.nextElementSibling ? title.nextElementSibling.className : null, panel: rvPanel() };
+    const fieldsOf = (w) => ['object', 'actor', 'scope', 'condition'].filter((k) => w[k] !== undefined).map((k) => [k, RV_LABELS[k], w[k]]);
+    const okPanel = (x, r) => !!x && x.headFirst && x.cls && x.review === RV_PAINT[r] && x.presentation === null && x.label === RV_WORDS[RV.indexOf(r)] &&
+      J(x.fields) === J(fieldsOf(x.want)) && x.controls === 0 && !x.host && x.edge === evResolve('var(--review-' + RV_PAINT[r] + ')');
+    return { ok: RV.every((r) => okPanel(d[r], r) && J(d[r].head) === J([d[r].label0, d[r].id]) && d[r].tint === rvPaint(r)) &&
+                 !!d.condition && J(d.condition.fields) === J(fieldsOf(d.conditionWant)) && d.condition.fields[3][0] === 'condition' && d.condition.controls === 0 &&
+                 d.none.text === 'No decision recorded' && d.none.color === evResolve('var(--fg-3)') && d.none.panels === 0 && d.none.dots === 0 && d.none.tint === 'var(--fg-1)' &&
+                 J(d.container) === J([0, 0]) && J(d.root) === J([0, 0]) && J(d.record) === J([0, '']) &&
+                 d.noSection.next === 'radial-insp-record' && !!d.noSection.panel && d.noSection.panel.label === 'Accepted',
+             d: Object.assign({}, d, Object.fromEntries(RV.map((r) => [r, d[r] ? { review: d[r].review, label: d[r].label, fields: d[r].fields.map((f) => f[0]), controls: d[r].controls, self: d[r].self, host: d[r].host, edge: d[r].edge, tint: d[r].tint, head: d[r].head } : null]))) }; };
+  /* V24: the decision panel's rows stand apart. For a leaf of each outcome, and an accepted leaf with a condition, selected: the outcome
+     label, then each field's label and value in order, measured on the page. The outcome label ends at least 4px above the first
+     field's label, each value at least 4px above the next field's label, and each label at or above its value; every part lies inside
+     the panel's box, and the outcome label is as wide as its words (their range with its padding and border, within 1px) and
+     narrower than the panel's content box. The panel's own sheets do
+     not lay it out (review-semantics.md leaves that to its consumer); the pattern's sheet sets it a column, without which the outcome
+     label meets the first field's label. The smallest of each gap over the six panels leads the detail */
+  C.rvRows = async () => { const m = rvFresh(); await frames(); const d = {};
+    const raw = (id) => m.model.byId.get(id).review, R = (e) => e.getBoundingClientRect(), px = (v) => Math.round(v * 100) / 100;
+    const cond = m.layout.nodes.find((n) => n.kind === 'leaf' && n.state === 'accepted' && raw(n.id).condition !== undefined);
+    for (const [k, n] of RV.map((r) => [r, rvLeaf(m, r)]).concat([['accepted+condition', cond]])) {
+      if (!n) { d[k] = null; continue; }
+      m.select(n.id); await frames();
+      const p = q('#D .radial-insp-record .review-record'), out = p && p.querySelector('.review-record-outcome');
+      if (!p || !out) { d[k] = { id: n.id, panel: !!p, outcomeLabel: !!out }; continue; }
+      const w = raw(n.id), pr = R(p), cs = getComputedStyle(p), or = R(out), ocs = getComputedStyle(out), rg = document.createRange();
+      rg.selectNodeContents(out);
+      /* the width its words need: their range, then the label's own padding and border */
+      const words = rg.getBoundingClientRect().width + ['borderLeftWidth', 'borderRightWidth', 'paddingLeft', 'paddingRight'].reduce((s, x) => s + parseFloat(ocs[x]), 0);
+      const content = pr.width - ['borderLeftWidth', 'borderRightWidth', 'paddingLeft', 'paddingRight'].reduce((s, x) => s + parseFloat(cs[x]), 0);
+      const rows = qa('.radial-insp-field', p).map((f) => { const l = f.querySelector('.radial-insp-lbl'), v = f.querySelector('[data-record-field]');
+        return { field: v ? v.getAttribute('data-record-field') : null, lbl: l ? R(l) : null, val: v ? R(v) : null }; });
+      const whole = rows.length > 0 && rows.every((r) => r.lbl && r.val);
+      const parts = whole ? [or].concat(rows.flatMap((r) => [r.lbl, r.val])) : [or];
+      d[k] = { id: n.id, display: cs.display,
+        fields: rows.map((r) => r.field), want: ['object', 'actor', 'scope', 'condition'].filter((x) => w[x] !== undefined),
+        outcome: whole ? px(rows[0].lbl.top - or.bottom) : null,
+        values: whole ? rows.slice(1).map((r, i) => px(r.lbl.top - rows[i].val.bottom)) : null,
+        labels: whole ? rows.map((r) => px(r.val.top - r.lbl.bottom)) : null,
+        inside: parts.every((b) => b.left >= pr.left && b.right <= pr.right && b.top >= pr.top && b.bottom <= pr.bottom),
+        hug: [px(or.width), px(words), px(content)] }; }
+    const all = Object.values(d), min = (f) => { const v = all.flatMap((x) => x && x[f] !== null && x[f] !== undefined ? [].concat(x[f]) : []); return v.length ? Math.min.apply(null, v) : null; };
+    const okRows = (x) => !!x && x.display !== undefined && J(x.fields) === J(x.want) && x.outcome !== null && x.outcome >= 4 &&
+      x.values.every((g) => g >= 4) && x.labels.every((g) => g >= 0) && x.inside && Math.abs(x.hug[0] - x.hug[1]) <= 1 && x.hug[0] < x.hug[2];
+    return { ok: all.length === 6 && all.every(okRows) && d['accepted+condition'].fields[3] === 'condition',
+             d: { min: { outcome: min('outcome'), value: min('values'), label: min('labels') }, picks: d } }; };
+  /* selection reads a record and changes nothing, through the page's own calls: every leaf selected by the API, an Enter dispatched on
+     the stage (an untrusted event) for each of 12 focused leaves, every reference one leaf's inspector offers followed by its button's
+     click(), one record opened by the inspector's service and closed by a dispatched Escape, and every review facet option toggled by its
+     change event: the data the page gave the mount is byte-identical afterwards, and every ninth decided leaf's panel still shows its
+     record as the data gave it; the only controls the inspector holds, read as every leaf is selected, are its way back, its references
+     and its show-all, none of them inside the panel. Real input (a trusted hover, click and chooser pick, and real clicks on the panel)
+     is V18's */
+  C.rvUnchanged = async () => { FX.mode('one'); if (FX.inst.D) { try { FX.inst.D.destroy(); } catch (e) {} }
+    const data = FX.DATA.review(), before = J(data), m = FX.mount('D', data, { modules: rvMods() }); await frames();
+    const stage = q('#D [data-radial-slot="stage"]'), leaves = m.layout.nodes.filter((n) => n.kind === 'leaf'), seen = new Set(), stray = [];
+    for (const n of leaves) { m.select(n.id);
+      qa('#D .radial-insp-body button').forEach((b) => { const k = b.className; seen.add(k); if (b.closest('.review-record')) stray.push(k); }); }
+    for (const n of leaves.slice(0, 12)) { m.focus(n.id); stage.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); await frames(); }
+    const withRef = leaves.find((n) => m.model.links.get(n.id)); if (withRef) { m.select(withRef.id); await frames();
+      for (const b of qa('#D .radial-insp-body button.radial-insp-ref')) { b.click(); await frames(); m.select(withRef.id); await frames(); } }
+    m.service('inspector').openRecord('OFFICE-S'); await frames(); esc(); await frames();
+    for (const r of RV) { await choose('review', r); await choose('review', r, false); }
+    m.select(null); await frames();
+    const after = J(data);
+    /* each decided leaf's panel still shows its record as the data gave it */
+    const orig = JSON.parse(before), byId = new Map(); const walk = (ns) => ns.forEach((n) => byId.set(n.id, n)); walk(orig.nodes);
+    const off = [];
+    for (const n of leaves.filter((x) => RV.indexOf(x.state) >= 0).filter((x, i) => i % 9 === 0)) { m.select(n.id); const p = rvPanel(), w = byId.get(n.id).review;
+      const want = ['object', 'actor', 'scope', 'condition'].filter((k) => w[k] !== undefined).map((k) => [k, RV_LABELS[k], w[k]]);
+      if (!p || J(p.fields) !== J(want) || p.review !== RV_PAINT[w.outcome]) off.push(n.id); }
+    const allowed = ['radial-insp-back', 'radial-insp-ref', 'radial-insp-more'];
+    return { ok: after === before && off.length === 0 && stray.length === 0 && Array.from(seen).every((k) => allowed.indexOf(k) >= 0) && leaves.length === 220,
+             d: { same: after === before, off: off.slice(0, 3), stray: stray.slice(0, 3), controls: Array.from(seen), leaves: leaves.length, ref: !!withRef } }; };
+  /* E17, A13: a keyed system that declares no declarations, as the pattern README says it may ("A keyed system declares zero or more
+     declarations: the start announcement, the legend and the page plate each draw its declarations only where it has them"). The
+     step-free-access composition under Evidence State, or the visitor-facilities one under Criterion Assessment, mounted through a contract
+     whose resolver gives its system an empty declaration list (data alone cannot: both systems require theirs), then read: the mount
+     succeeds; the start message ends "Color is <Title>." with no declaration clause; the live key draws its word rows (and Evidence
+     State's note) with no system heading and no declaration row; the page plate is made, its key's words there with no system heading and
+     no declaration's label; an item's inspector shows its word with no declaration under it */
+  C.zeroDecl = async (name) => { FX.mode('one'); if (FX.inst.D) { try { FX.inst.D.destroy(); } catch (e) {} FX.inst.D = null; }
+    const R = DIAGRAM_RADIAL, orig = R.contract.assemble, d = {}; let m = null;
+    R.contract.assemble = function () { const A = orig.apply(this, arguments);
+      return Object.assign({}, A, { system: Object.freeze(Object.assign({}, A.system, { declarations: Object.freeze([]) })) }); };
+    try { m = FX.mount('D', name); } catch (e) { d.mount = e.message; } finally { R.contract.assemble = orig; }
+    if (!m) return { ok: false, d };
+    await frames();
+    const ev = name === 'access', title = ev ? 'Evidence State' : 'Criterion Assessment', words = ev ? EV_WORDS : ['Favorable', 'Caution', 'Adverse'];
+    const labels = ev ? EV_LABELS : ['Criterion', 'Direction', 'Scope', 'Basis', 'Rule'], root = m.model.root.label, stage = q('#D [data-radial-slot="stage"]');
+    d.declarations = m.model.system.declarations.length;
+    listen(); stage.focus({ preventScroll: true }); d.keyboard = stage.matches(':focus-visible'); await frames(); d.start = C.said()[0] || null; stage.blur();
+    const lg = q('#D [data-radial-slot="legend"]');
+    d.headings = qa('.radial-legend-h', lg).map((x) => x.textContent); d.decl = qa('.radial-legend-decl', lg).length;
+    d.words = qa('.radial-legend-row', lg).filter((x) => x.querySelector('.radial-legend-sw')).map((x) => x.querySelector('.radial-legend-lbl').textContent);
+    d.note = (q('.radial-legend-note', lg) || {}).textContent || null;
+    const r = await m.service('export').run('page').catch((e) => ({ ok: false, reason: e.reason || String(e) }));
+    const doc = new DOMParser().parseFromString(r.svg || '<svg/>', 'image/svg+xml'), lines = Array.from(doc.querySelectorAll('.radial-plate-legend text')).map((t) => t.textContent);
+    d.plate = { ok: r.ok, reason: r.reason || null, headings: Array.from(doc.querySelectorAll('.radial-plate-legend .radial-plate-heading')).map((t) => t.textContent),
+                words: words.filter((w) => lines.indexOf(w) >= 0).length, labels: labels.filter((l) => lines.indexOf(l) >= 0) };
+    m.select(m.layout.nodes.find((n) => n.kind === 'leaf' && n.state === (ev ? 'not-yet-testable' : 'favorable')).id); await frames();
+    d.inspector = { name: (q('#D .radial-insp-state-name') || {}).textContent || null, decl: qa('#D .radial-insp-decl').length };
+    const want = root + '. Arrow keys move between nodes; Enter selects; Escape clears. ' + root + ', the center. Color is ' + title + '.';
+    return { ok: !d.mount && d.declarations === 0 && d.keyboard && d.start === want && d.headings.indexOf(title) < 0 && d.decl === 0 && J(d.words) === J(words) &&
+                 (ev ? d.note === EV_NOTE : d.note === null) && d.plate.ok && d.plate.headings.indexOf(title.toUpperCase()) < 0 && d.plate.words === words.length && d.plate.labels.length === 0 &&
+                 d.inspector.name === (ev ? 'Not yet testable' : 'Favorable') && d.inspector.decl === 0,
+             d: Object.assign(d, { want }) }; };
+  /* E16, V21: a chooser point on the step-free-access or the works-plan composition that offers a leaf asserting no role (an unrecorded
+     leaf, a leaf with none) beside one that does, clear of the panel, and that leaf's identifier */
+  C.washChooserSetup = async (name) => { const m = fresh(name, name === 'review' ? { modules: rvMods() } : {}); await frames();
+    const none = name === 'review' ? 'none' : 'unrecorded', node = (id) => m.layout.nodes.find((n) => n.id === id);
+    const stage = q('#D [data-radial-slot="stage"]'), sr = stage.getBoundingClientRect(), panel = q('#D [data-radial-slot="inspector"]').getBoundingClientRect();
+    /* beside a leaf that asserts a role where one is found, else among leaves that assert none */
+    for (const mixed of [true, false])
+    for (const n of m.layout.nodes) { if (n.kind !== 'leaf' || n.state !== none) continue; const p = m.project(n.id);
+      for (let i = 0; i < 289; i++) { const dx = i % 17 - 8, dy = Math.floor(i / 17) - 8;
+        const x = Math.round(p.x + dx + sr.left), y = Math.round(p.y + dy + sr.top);
+        if (x - sr.left < 40 || y - sr.top < 40 || x > panel.left - 220 || y - sr.top > sr.height - 200) continue;
+        const e = document.elementFromPoint(x, y); if (!e || !stage.contains(e)) continue;
+        const t = m.tap(x - sr.left, y - sr.top, 4), leafy = t.shown && t.shown.every((id) => node(id).kind === 'leaf');
+        if (t.action === 'choose' && leafy && t.shown.some((id) => node(id).state === none) && (!mixed || t.shown.some((id) => node(id).state !== none)))
+          return { ok: true, mixed, at: { x, y }, shown: t.shown, none: t.shown.filter((id) => node(id).state === none), states: t.shown.map((id) => node(id).state) }; } }
+    const counts = {}; m.layout.nodes.forEach((n) => { if (n.kind === 'leaf') counts[n.state] = (counts[n.state] || 0) + 1; });
+    return { ok: false, counts }; };
+  /* each chooser item's swatch as it draws: its class, its --st, its background, its edge, its inset line and its 15% wash layer */
+  C.washChooserProbe = () => { const fg = evResolve('var(--fg-1)');
+    return qa('#D .radial-chooser-item').map((b) => { const sw = b.querySelector('.radial-chooser-sw'), cs = getComputedStyle(sw), pre = getComputedStyle(sw, '::before');
+      return { lbl: b.querySelector('.radial-chooser-lbl').textContent, draw: drawOf(sw), st: sw.style.getPropertyValue('--st'), bg: cs.backgroundColor, edge: cs.borderTopStyle,
+               inset: cs.boxShadow, wash: pre.content !== 'none' ? [pre.backgroundColor, pre.opacity] : null, fg }; }); };
+  /* V18: a Review State instance on data the page keeps, with every record's JSON and object before anything is done to it, and the
+     inspector slot watched for any change to a data-review value; a point over one decided leaf's mark alone, where a click selects it,
+     and a point where a click offers a chooser of decided leaves only, each clear of the panel */
+  C.rvRealSetup = async () => { FX.mode('one'); if (FX.inst.D) { try { FX.inst.D.destroy(); } catch (e) {} }
+    const data = FX.DATA.review(), m = FX.mount('D', data, { modules: rvMods() }); await frames();
+    const recs = () => J(data.nodes.filter((n) => n.review !== undefined).map((n) => [n.id, n.review]));
+    const R = window.__rv = { data, m, before: recs(), recs, refs: data.nodes.map((n) => n.review), flips: [] };
+    R.mo = new MutationObserver((rs) => rs.forEach((r) => R.flips.push([r.oldValue, r.target.getAttribute('data-review')])));
+    R.mo.observe(q('#D [data-radial-slot="inspector"]'), { attributes: true, attributeFilter: ['data-review'], attributeOldValue: true, subtree: true });
+    const stage = q('#D [data-radial-slot="stage"]'), sr = stage.getBoundingClientRect(), panel = q('#D [data-radial-slot="inspector"]').getBoundingClientRect();
+    const node = (id) => m.layout.nodes.find((n) => n.id === id), decided = (id) => RV.indexOf(node(id).state) >= 0;
+    let single = null, chooser = null;
+    for (const n of m.layout.nodes) { if (n.kind !== 'leaf' || RV.indexOf(n.state) < 0) continue; const p = m.project(n.id);
+      for (const [dx, dy] of [[0, 0], [3, 0], [-3, 0], [0, 3], [0, -3]]) {
+        const x = Math.round(p.x + dx + sr.left), y = Math.round(p.y + dy + sr.top);
+        if (x - sr.left < 40 || y - sr.top < 40 || x > panel.left - 220 || y - sr.top > sr.height - 200) continue;
+        const e = document.elementFromPoint(x, y); if (!e || !stage.contains(e)) continue;
+        const t = m.tap(x - sr.left, y - sr.top, 4), h = m.hits(x - sr.left, y - sr.top, 0);
+        if (!single && t.action === 'select' && t.id === n.id && h.inside.length === 1 && h.inside[0] === n.id) single = { id: n.id, x, y };
+        if (!chooser && t.action === 'choose' && t.shown.length >= 2 && t.shown.every(decided)) chooser = { x, y, shown: t.shown }; }
+      if (single && chooser) break; }
+    return { ok: !!single && !!chooser, single, chooser }; };
+  /* what the records are now: the data's records against their JSON and their objects before, the selection, the panel and its text,
+     and every data-review value the watched slot has seen change */
+  C.rvRealProbe = () => { const R = window.__rv, s = R.m.state(), p = q('#D .radial-insp-record .review-record');
+    return { same: R.recs() === R.before, objects: R.data.nodes.every((n, i) => n.review === R.refs[i]), locked: s.selection.locked, preview: s.selection.preview,
+             target: s.inspector.target, panel: !!p, text: p ? p.textContent : null, review: p ? p.getAttribute('data-review') : null, flips: R.flips.slice(),
+             fields: p ? qa('[data-record-field]', p).map((f) => [f.getAttribute('data-record-field'), f.textContent]) : null,
+             asGiven: (() => { const w = new Map(JSON.parse(R.before)).get(s.inspector.target); if (!p || !w) return false;
+               return p.getAttribute('data-review') === RV_PAINT[w.outcome] && J(qa('[data-record-field]', p).map((f) => [f.getAttribute('data-record-field'), f.textContent])) ===
+                 J(['object', 'actor', 'scope', 'condition'].filter((k) => w[k] !== undefined).map((k) => [k, w[k]])); })() }; };
+  /* the centers of what a reader can press in the record the inspector shows: the panel, its outcome label, each field's label and
+     value, and the head naming its node */
+  C.rvRealParts = () => { const box = q('#D .radial-insp-record'); if (!box) return [];
+    const at = (e, what) => { const r = e.getBoundingClientRect(); return { what, x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2), w: r.width, h: r.height }; };
+    const p = box.querySelector('.review-record');
+    return [at(p, 'panel'), at(p.querySelector('.review-record-outcome'), 'outcome label')]
+      .concat(qa('.radial-insp-field', p).flatMap((f) => [at(f.querySelector('.radial-insp-lbl'), 'label ' + f.querySelector('[data-record-field]').getAttribute('data-record-field')),
+        at(f.querySelector('[data-record-field]'), 'field ' + f.querySelector('[data-record-field]').getAttribute('data-record-field'))]))
+      .concat(qa('.radial-insp-record-head > *', box).map((e) => at(e, 'head ' + e.className.replace('radial-insp-record-', ''))))
+      .filter((x) => x.w > 0 && x.h > 0); };
+  C.rvRealEnd = () => { const R = window.__rv; if (R && R.mo) R.mo.disconnect(); return true; };
+  /* the keyed mount, in the system's words: refused without the legend module */
+  C.rvKeyRequired = async () => { const all = rvRefused({ modules: rvMods().filter((x) => x !== 'legend') }), min = rvRefused({ modules: ['inspector'], adapter: (() => { const a = FX.adapterFor('review'); delete a.chrome; a.theme = 'host'; return a; })() });
+    const words = 'radial mount KEY_REQUIRED: a Review State instance is drawn keyed only: list the legend module';
+    return { ok: [all, min].every((r) => r.code === 'KEY_REQUIRED' && r.msg === words && r.same), d: { all, min } }; };
+  /* refused where accepted's token resolves empty in the host; the same mount without that style is not (the control) */
+  C.rvTokens = async () => { const sheet = document.createElement('style'); sheet.textContent = '#D { --review-accepted: ; }'; document.head.appendChild(sheet);
+    const resolved = getComputedStyle(FX.host('D')).getPropertyValue('--review-accepted'); let r;
+    try { r = rvRefused({}); } finally { sheet.remove(); }
+    const control = rvRefused({}).code;
+    return { ok: resolved.trim() === '' && r.code === 'TOKENS' && r.msg === 'radial mount TOKENS: --review-accepted does not resolve in the host; load colors_and_type.css and review-semantics.css' &&
+                 r.same && control === 'mounted', d: { resolved, r, control } }; };
+  /* a whole record: the export listed is refused, with or without its other modules, and whatever its section: a valid one with a
+     page or a diagram profile, none (the published adapter declares none), with the export module loaded or not, or a malformed one;
+     the export's own checks never speak first. The inspector unlisted is refused, and where the export is listed too, its module not
+     loaded, the inspector is the one reported. Each leaves the host as it was; the instance as published mounts with no export
+     control and no export service */
+  C.rvWhole = async () => { const R = DIAGRAM_RADIAL;
+    const exportAll = rvRefused({ modules: FX.ALL, patch: { export: { filenameBase: 'radial-review', profiles: { page: true } } } }),
+      exportOnly = rvRefused({ modules: ['inspector', 'legend', 'export'], patch: { theme: 'host', export: { filenameBase: 'radial-review', profiles: { diagram: true } } } }),
+      noSection = rvRefused({ modules: FX.ALL }),
+      malformed = rvRefused({ modules: FX.ALL, patch: { export: { filenameBase: 'radial-review', profiles: { page: { scale: 0 } } } } }),
+      noInspector = rvRefused({ modules: rvMods().filter((x) => x !== 'inspector') });
+    const keep = R.modules.export; let noScript = null, both = null;
+    try { delete R.modules.export; noScript = rvRefused({ modules: FX.ALL }); both = rvRefused({ modules: FX.ALL.filter((x) => x !== 'inspector') }); }
+    finally { R.modules.export = keep; }
+    const ok = rvRefused({});
+    const m = rvFresh(); await frames(); const controls = qa('#D .radial-export-control').length, service = m.service('export'), ignored = m.report().ignoredAdapterSections;
+    const ex = 'radial mount RECORD_WHOLE: a Review State instance exports no image: a decision mark without its object, actor and scope would show a decision that is not a whole record; leave the export module unlisted';
+    const insp = 'radial mount RECORD_WHOLE: a Review State instance shows each decision whole in its inspector: list the inspector module';
+    return { ok: [exportAll, exportOnly, noSection, noScript, malformed].every((r) => r.code === 'RECORD_WHOLE' && r.msg === ex && r.same) &&
+                 [noInspector, both].every((r) => r.code === 'RECORD_WHOLE' && r.msg === insp && r.same) &&
+                 R.modules.export === keep && ok.code === 'mounted' && ok.exported === null && controls === 0 && service === null && J(ignored) === '[]',
+             d: { exportAll, exportOnly, noSection, noScript, malformed, noInspector, both, ok, controls, service: service === null ? null : 'offered', ignored } }; };
+  /* the inspector open to every reader, read from the markup as the key is: its slot, or a wrapper of it below the element that holds
+     the stage, carrying hidden, inert or aria-hidden="true", or a wrapper that is a closed <dialog> or a popover not showing, is refused
+     RECORD_WHOLE naming the inspector, the host left as it was, and before the export where that is listed too. The same mount with
+     the slot open mounts (the control). Collapsed by the reader's own toggle, the panel keeps its slot open, none of those attributes
+     on it, and a selection by the API and a keyboard Enter on the stage each open it on the record */
+  C.rvInspectorOpen = async () => { const slot = () => q('#D [data-radial-slot="inspector"]'), out = {};
+    const words = (where, how) => 'radial mount RECORD_WHOLE: a Review State instance shows each decision whole in its inspector: its inspector must be open to every reader, and ' + where + ' ' + how;
+    const own = (k, attr, val, o) => { const s = slot(); s.setAttribute(attr, val); try { out[k] = rvRefused(o || {}); } finally { s.removeAttribute(attr); } };
+    const wrap = (k, make, o) => { const s = slot(), w = make(); s.parentNode.insertBefore(w, s); w.appendChild(s);
+      try { out[k] = rvRefused(o || {}); } finally { w.parentNode.insertBefore(s, w); w.remove(); } };
+    const div = (attr, val) => () => { const w = document.createElement('div'); w.setAttribute(attr, val); return w; };
+    own('hidden', 'hidden', ''); own('inert', 'inert', ''); own('ariaHidden', 'aria-hidden', 'true');
+    wrap('hiddenWrap', div('hidden', '')); wrap('inertWrap', div('inert', '')); wrap('ariaHiddenWrap', div('aria-hidden', 'true'));
+    wrap('dialog', () => document.createElement('dialog')); wrap('popover', div('popover', ''));
+    wrap('details', () => document.createElement('details'));
+    own('withExport', 'hidden', '', { modules: FX.ALL });
+    out.control = rvRefused({});
+    /* the controls of the closed <details>: one standing open mounts, and the key folded in a closed one still passes, by the key's own rule */
+    wrap('openDetails', () => { const w = document.createElement('details'); w.open = true; return w; });
+    { const k = q('#D [data-radial-slot="legend"]'), w = document.createElement('details'); k.parentNode.insertBefore(w, k); w.appendChild(k);
+      try { out.legendDetails = rvRefused({}); } finally { w.parentNode.insertBefore(k, w); w.remove(); } }
+    const want = { hidden: words('its inspector slot', 'carries hidden'), inert: words('its inspector slot', 'carries inert'),
+      ariaHidden: words('its inspector slot', 'carries aria-hidden="true"'), hiddenWrap: words('a wrapper of its inspector slot', 'carries hidden'),
+      inertWrap: words('a wrapper of its inspector slot', 'carries inert'), ariaHiddenWrap: words('a wrapper of its inspector slot', 'carries aria-hidden="true"'),
+      dialog: words('a wrapper of its inspector slot', 'is a closed <dialog>'), popover: words('a wrapper of its inspector slot', 'is a popover not showing'),
+      details: words('a wrapper of its inspector slot', 'is a closed <details>'), withExport: words('its inspector slot', 'carries hidden') };
+    const refused = Object.keys(want).filter((k) => !(out[k] && out[k].code === 'RECORD_WHOLE' && out[k].msg === want[k] && out[k].same));
+    /* collapsed by the reader: still open to a selection */
+    const m = rvFresh(); await frames(); const toggle = () => q('#D .radial-insp-toggle'), shut = () => ['hidden', 'inert', 'aria-hidden'].filter((a) => slot().hasAttribute(a));
+    const a = rvLeaf(m, 'accepted'), d = rvLeaf(m, 'declined'), col = {};
+    toggle().click(); await frames(); col.collapsed = { expanded: st().inspector.expanded, shut: shut() };
+    m.select(a.id); await frames(); col.api = { expanded: st().inspector.expanded, label: (rvPanel() || {}).label || null };
+    toggle().click(); await frames(); col.again = st().inspector.expanded;
+    m.focus(d.id); q('#D [data-radial-slot="stage"]').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); await frames();
+    col.key = { expanded: st().inspector.expanded, locked: st().selection.locked === d.id, label: (rvPanel() || {}).label || null };
+    return { ok: refused.length === 0 && out.control.code === 'mounted' && out.openDetails.code === 'mounted' && out.legendDetails.code === 'mounted' &&
+                 col.collapsed.expanded === false && col.collapsed.shut.length === 0 && col.api.expanded === true && col.api.label === 'Accepted' &&
+                 col.again === false && col.key.expanded === true && col.key.locked && col.key.label === 'Declined',
+             d: { refused: refused.map((k) => [k, out[k]]), control: out.control, openDetails: out.openDetails, legendDetails: out.legendDetails, col } }; };
+  /* the swatch facet takes the owner words: an adapter's label, or a value no role names, is refused */
+  C.rvFacetErrors = async () => { const a = FX.adapterFor('review'); a.facets.declared[0].label = (v) => v;
+    const b = FX.adapterFor('review'), f = b.facets.declared[0], v = f.value; f.value = (x) => x.review && x.review.outcome === 'accepted' ? 'approved' : v(x);
+    const label = rvRefused({ adapter: a }), foreign = rvRefused({ adapter: b });
+    return { ok: label.code === 'HOOK_MISSING' && label.msg === 'radial mount HOOK_MISSING: facets.declared[0]: a swatch facet under Review State takes the owner words, not a label' && label.same &&
+                 foreign.code === 'HOOK_MISSING' && foreign.msg === 'radial mount HOOK_MISSING: facets.declared[0]: "approved" is not a Review State role' && foreign.same, d: { label, foreign } }; };
+  /* a structured field's tone is muted only: a role tone is a named error, and muted draws (the control) */
+  C.rvTone = async () => { const toned = (tone) => { const a = FX.adapterFor('review'), sec = a.inspector.sections;
+      a.inspector.sections = (t, c) => t.type === 'item' ? sec(t, c).concat([{ type: 'fields', fields: [{ label: 'note', value: 'a toned block', format: 'structured', tone }] }]) : sec(t, c); return a; };
+    let m = rvFresh({ adapter: toned('accepted') }), err = null; const leaf = leafOf(m);
+    try { m.select(leaf.id); } catch (e) { err = e; }
+    m = rvFresh({ adapter: toned('muted') }); m.select(leaf.id); await frames();
+    const block = q('#D .radial-insp-block.has-tone'), tone = block && block.style.getPropertyValue('--tone');
+    return { ok: !!err && err.code === 'SECTION' && /^radial inspector SECTION: section \d+ field 0: under Review State a field tone is muted only$/.test(err.message) && tone === 'var(--fg-3)',
+             d: { err: err && err.message, tone } }; };
+  /* ---- a strict swatch facet counts each item by its role (A12, E12, V17) ----
+     An adapter whose facet gives an item another role than its data's is refused at the mount, naming the first such item in the
+     layout's order and both values, the host left as it was; the published adapter, whose facet agrees with the data, mounts */
+  const roleWords = (sys, id, took, role) => 'radial mount HOOK_MISSING: facets.declared[0]: item ' + J(id) + ' takes ' + took + ' here, not its role, ' + J(role) +
+    ': a swatch facet under ' + sys + ' must count each item by its role';
+  C.critFacetRoles = async () => { const m = fresh('facilities'); await frames(); const first = leafOf(m, (n) => n.state === 'unassessed');
+    const b = FX.adapterFor('facilities'); b.facets.declared[0].value = (x) => x.assessment === 'unassessed' ? 'favorable' : x.assessment;
+    const remap = refused({ adapter: b }), control = refused({});
+    return { ok: !!first && remap.code === 'HOOK_MISSING' && remap.msg === roleWords('Criterion Assessment', first.id, '"favorable"', 'unassessed') && remap.same && control.code === 'mounted',
+             d: { first: first && first.id, remap, control } }; };
+  C.evFacetRoles = async () => { const m = fresh('access'); await frames();
+    const u = leafOf(m, (n) => n.state === 'unrecorded'), t = leafOf(m, (n) => n.state === 'not-yet-testable');
+    const b = FX.adapterFor('access'); b.facets.declared[0].value = (x) => x.evidence === 'unrecorded' ? 'not-yet-testable' : x.evidence;
+    const c = FX.adapterFor('access'); c.facets.declared[0].value = (x) => x.evidence === 'not-yet-testable' ? undefined : x.evidence;
+    const remap = evRefused({ adapter: b }), dropped = evRefused({ adapter: c }), control = evRefused({});
+    return { ok: !!u && !!t && remap.code === 'HOOK_MISSING' && remap.msg === roleWords('Evidence State', u.id, '"not-yet-testable"', 'unrecorded') && remap.same &&
+                 dropped.code === 'HOOK_MISSING' && dropped.msg === roleWords('Evidence State', t.id, 'nothing', 'not-yet-testable') && dropped.same && control.code === 'mounted',
+             d: { unrecorded: u && u.id, testable: t && t.id, remap, dropped, control } }; };
+  C.rvFacetRoles = async () => { const m = rvFresh(); await frames(); const first = rvLeaf(m, 'none');
+    const b = FX.adapterFor('review'); b.facets.declared[0].value = (x) => x.review && x.review.outcome === 'none' ? 'accepted' : x.review ? x.review.outcome : undefined;
+    const remap = rvRefused({ adapter: b }), control = rvRefused({});
+    return { ok: !!first && remap.code === 'HOOK_MISSING' && remap.msg === roleWords('Review State', first.id, '"accepted"', 'none') && remap.same && control.code === 'mounted',
+             d: { first: first && first.id, remap, control } }; };
+  /* E13: each leaf's role is read as validated. The data the page gave the mount changed afterwards, a not-yet-testable leaf's evidence to
+     supported and an unrecorded one's to contradicted, then each selected: its mark, its inspector and its announcements keep the role it
+     was drawn with */
+  C.evFrozen = async () => { FX.mode('one'); if (FX.inst.D) { try { FX.inst.D.destroy(); } catch (e) {} }
+    const data = FX.DATA.access(), m = FX.mount('D', data); await frames();
+    const a = leafOf(m, (n) => n.state === 'not-yet-testable'), u = leafOf(m, (n) => n.state === 'unrecorded'), raw = (id) => data.nodes.find((n) => n.id === id);
+    raw(a.id).evidence = 'supported'; raw(u.id).evidence = 'contradicted';
+    listen();
+    const read = async (n) => { m.select(null); await frames(); m.select(n.id); await frames();
+      const g = q('#D g.radial-node[data-radial-id="' + CSS.escape(n.id) + '"]'), mk = g.querySelector('.radial-mark');
+      return { mark: mk.classList.contains('radial-mark--hollow') ? 'hollow' : mk.classList.contains('surface-fill') ? 'fill' : 'wash', st: g.style.getPropertyValue('--st'),
+               name: (q('#D .radial-insp-state-name') || {}).textContent || null, none: (q('#D .radial-insp-state--none') || {}).textContent || null }; };
+    const ra = await read(a), ru = await read(u), said = C.said();
+    return { ok: ra.mark === 'hollow' && ra.st === 'var(--evidence-not-yet-testable)' && ra.name === 'Not yet testable' && ru.mark === 'wash' && ru.st === 'var(--fg-1)' &&
+                 ru.name === null && ru.none === 'No evidence recorded' && said.indexOf(a.label + ' selected, Not yet testable') >= 0 && said.indexOf(a.label + ', Not yet testable') >= 0 &&
+                 said.indexOf(u.label + ' selected') >= 0 && said.indexOf(u.label) >= 0 && !said.some((x) => /Supported|Contradicted/.test(x)),
+             d: { a: ra, u: ru, said } }; };
+  /* V16: the works plan shows one state in decision words. Its inspector names a place's own status the park status, and its search finds a
+     place by its recorded decision's owner word, never by its park status: with the search's limit raised past the population, Proposed,
+     Accepted, Correction requested, Open question and Declined each find exactly the places that record it (Proposed none of the 21
+     places whose park status alone is proposed, 18 recording an open question and 3 none). The parks composition's adapter still says
+     status and finds no place by such a word (the control) */
+  C.rvSearch = async () => { const a = FX.adapterFor('review'); a.facets.search.limit = 1000;
+    const m = rvFresh({ adapter: a }); await frames(); const f = m.service('facets'), d = {}, leaves = m.layout.nodes.filter((n) => n.kind === 'leaf');
+    for (const [w, r] of [['Proposed', 'proposed'], ['accepted', 'accepted'], ['correction requested', 'correction-requested'], ['open question', 'open'], ['Declined', 'declined']]) {
+      const hits = f.search(w), want = leaves.filter((n) => n.state === r).map((n) => n.id).sort();
+      d[r] = { hits: hits.length, want: want.length, same: J(hits.map((h) => h.key).sort()) === J(want) }; }
+    m.select(rvLeaf(m, 'accepted').id); await frames();
+    const fieldLabels = () => qa('#D .radial-insp-body .radial-insp-field .radial-insp-lbl').filter((x) => !x.closest('.review-record')).map((x) => x.textContent);
+    d.labels = fieldLabels();
+    const sp = FX.adapterFor('specimen'); sp.facets.search.limit = 1000; const s = fresh('specimen', { adapter: sp }); await frames();
+    d.specimen = s.service('facets').search('accepted').length;
+    s.select(leafOf(s).id); await frames(); d.specimenLabels = fieldLabels();
+    return { ok: d.proposed.same && d.proposed.want === 27 && d.accepted.same && d.accepted.want === 114 && d['correction-requested'].same && d['correction-requested'].want === 20 && d.open.same && d.open.want === 18 &&
+                 d.declined.same && d.declined.want === 12 && d.labels.indexOf('park status') >= 0 && d.labels.indexOf('status') < 0 &&
+                 d.specimen === 0 && d.specimenLabels.indexOf('status') >= 0 && d.specimenLabels.indexOf('park status') < 0, d }; };
+  /* a planted stylesheet fault: not yet testable's swatch drawn with a solid edge */
+  C.solidHollow = () => { const s = document.createElement('style'); s.textContent = '.radial-sw--hollow { border-style: solid !important; }'; document.head.appendChild(s); return { planted: true }; };
+  /* a planted stylesheet fault, given as its rules */
+  C.addStyle = (css) => { const s = document.createElement('style'); s.setAttribute('data-test-plant', ''); s.textContent = css; document.head.appendChild(s); return { planted: true }; };
   /* ---- X: a planted fault in a copy of a module, then the check written for it ---- */
-  /* a preview page's map mounted again, after a plant: the CFW reference or the neutral composition */
-  C.remount = () => { const host = q('[data-radial]'), R = window.RADIAL_REFERENCE, S = window.RADIAL_SPECIMEN, N = window.RADIAL_NEUTRAL;
+  /* a preview page's map mounted again, after a plant: the CFW reference, or a synthetic composition as its page mounts it (the
+     works plan without the export module) */
+  C.remount = () => { const host = q('[data-radial]'), R = window.RADIAL_REFERENCE, N = window.RADIAL_NEUTRAL;
+    const S = window.RADIAL_SPECIMEN || window.RADIAL_FACILITIES || window.RADIAL_ACCESS || window.RADIAL_REVIEW;
     RADIAL_MAP.destroy();
     window.RADIAL_MAP = R ? DIAGRAM_RADIAL.mount({ host, data: R.data, adapter: R.adapter, modules: R.modules })
-      : DIAGRAM_RADIAL.mount({ host, data: S.data, adapter: N.adapterFor(S.data, S.adapter), modules: N.modules });
+      : DIAGRAM_RADIAL.mount({ host, data: S.data, adapter: N.adapterFor(S.data, S.adapter), modules: S === window.RADIAL_REVIEW ? N.modules.filter((m) => m !== 'export') : N.modules });
     return true; };
   C.plant = async (file, from, to) => {
     let src = await (await fetch('/patterns/diagram-interactive-radial/' + file)).text();
@@ -1990,6 +2676,305 @@ Object.assign(KEYED, {
     await clickAt(P, s.at.x, s.at.y); const got = await P.ev('C.critChooserProbe()');
     await P.key('Escape'); const closed = await P.ev(`!document.querySelector('#D .radial-chooser')`);
     return { ok: J(got) === J(s.want) && got.some((x) => x.wash) && got.some((x) => !x.wash) && closed, d: { at: s.at, got, want: s.want, closed } };
+  },
+  /* E3: the chooser under Evidence State, by a real click where a not-yet-testable leaf meets another: each item's sub line names
+     its parent and, for a leaf with a role, its owner word, beside a swatch of its own token drawn as its mark draws, not yet
+     testable's hollow; Escape closes it */
+  async e3(P) {
+    const s = await P.ev('C.evChooserSetup()'); if (!s.ok) return { ok: false, d: s };
+    await clickAt(P, s.at.x, s.at.y); const got = await P.ev('C.evChooserProbe()');
+    await P.key('Escape'); const closed = await P.ev(`!document.querySelector('#D .radial-chooser')`);
+    return { ok: J(got) === J(s.want) && got.some((x) => x.draw === 'hollow') && got.some((x) => x.draw !== 'hollow') && closed, d: { at: s.at, got, want: s.want, closed } };
+  },
+  /* V3: the chooser under Review State, by a real click where a Correction requested leaf meets a Proposed one: each item's sub line
+     names its parent and its own owner word, beside a filled swatch of its token, the two words apart on the one magenta; Escape
+     closes it */
+  async v3(P) {
+    const s = await P.ev('C.rvChooserSetup()'); if (!s.ok) return { ok: false, d: s };
+    await clickAt(P, s.at.x, s.at.y); const got = await P.ev('C.rvChooserProbe()');
+    await P.key('Escape'); const closed = await P.ev(`!document.querySelector('#D .radial-chooser')`);
+    const by = (w) => got.filter((x) => (x.sub || '').endsWith(' · ' + w));
+    return { ok: J(got) === J(s.want) && by('Correction requested').length > 0 && by('Proposed').length > 0 &&
+                 by('Correction requested').concat(by('Proposed')).every((x) => x.st === 'var(--review-proposed)' && x.draw === 'fill') && closed,
+             d: { at: s.at, got, want: s.want, closed } };
+  },
+  /* V7: C18 on the inspector's decision panel, on the works-plan shell as published (Review Semantics' stylesheet order): a leaf of each
+     outcome selected, the owner's role-conformance check (tools/role-conformance.js), run in the page over the inspector, passes with
+     one decision record governed and no finding. Planted on the page, a panel with its actor field removed fails C18.fields, one holding
+     a button fails C18.inert, and one whose outcome label is no longer its first child fails C18.label: the check reads this panel */
+  async v7(b, base, scheme = 'light') {
+    const P = await open(b, base + '/patterns/_preview/diagram-interactive-radial.review.html', { width: 1400, height: 900, scheme });
+    await P.ev(`document.fonts.ready.then(() => new Promise((r) => setTimeout(r, 200)))`);
+    await P.ev(`new Promise((res, rej) => { const s = document.createElement('script'); s.src = '/tools/role-conformance.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); })`);
+    const r = await P.ev(`(async () => { const M = RADIAL_MAP, out = {}, frames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const scope = '[data-radial-slot="inspector"]';
+      const run = () => { const c = ASKRoleConformance.check({ scope }); return { status: c.status, governed: c.governed, records: c.counts['review-record'] || 0, findings: c.findings.map((f) => f.reason) }; };
+      for (const o of ['proposed', 'correction-requested', 'open', 'accepted', 'declined']) { const n = M.layout.nodes.find((x) => x.kind === 'leaf' && x.state === o); M.select(n.id); await frames(); out[o] = run(); }
+      const plant = async (fn) => { const n = M.layout.nodes.find((x) => x.kind === 'leaf' && x.state === 'open'); M.select(null); await frames(); M.select(n.id); await frames();
+        fn(document.querySelector(scope + ' .review-record')); return run(); };
+      out.noActor = await plant((p) => p.querySelector('[data-record-field="actor"]').remove());
+      out.control = await plant((p) => p.appendChild(Object.assign(document.createElement('button'), { type: 'button', textContent: 'Accept' })));
+      out.labelLast = await plant((p) => p.appendChild(p.querySelector('.review-record-outcome')));
+      M.select(null); return out; })()`);
+    const errors = P.errors.slice(); await P.close();
+    const clean = (x) => !!x && x.status === 'pass' && x.records === 1 && x.findings.length === 0;
+    const failsFor = (x, f) => !!x && x.status === 'fail' && x.findings.indexOf(f) >= 0;
+    return { ok: ['proposed', 'correction-requested', 'open', 'accepted', 'declined'].every((o) => clean(r[o])) && failsFor(r.noActor, 'C18.fields') &&
+                 failsFor(r.control, 'C18.inert') && failsFor(r.labelLast, 'C18.label') && errors.length === 0, d: { r, errors } };
+  },
+  /* V18: selection under real input changes no record. On data the page keeps: a real mouse over a decided leaf's mark alone previews
+     it; a real click there selects it; real clicks land on the record the inspector shows, on its panel, its outcome label, each
+     field's label and value and the head naming its node; a real click where decided marks overlap opens the chooser, and a real click
+     on another leaf's item selects it. After each, the data's records are their JSON and their very objects before, no data-review value
+     has changed, and the panel shows the record as the data first gave it; after the clicks on it, its text is what it was */
+  async v18(P) {
+    const s = await P.ev('C.rvRealSetup()'); if (!s.ok) return { ok: false, d: s };
+    const st = {}, probe = async (k) => { st[k] = await P.ev('C.rvRealProbe()'); return st[k]; };
+    await P.move(s.single.x, s.single.y); await P.ev('new Promise((r) => setTimeout(r, 120))'); await probe('hover');
+    await clickAt(P, s.single.x, s.single.y); await probe('click');
+    const parts = await P.ev('C.rvRealParts()');
+    for (const x of parts) await clickAt(P, x.x, x.y);
+    await probe('parts');
+    await clickAt(P, s.chooser.x, s.chooser.y);
+    const items = await P.ev(`Array.from(document.querySelectorAll('#D .radial-chooser-item')).map((b) => { const r = b.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })`);
+    const k = s.chooser.shown.findIndex((id) => id !== s.single.id), pick = s.chooser.shown[k];
+    if (items[k]) await clickAt(P, items[k].x, items[k].y);
+    await probe('chooser'); await P.ev('C.rvRealEnd()'); await P.move(1, 1);
+    const clean = (x) => !!x && x.same && x.objects && x.flips.length === 0 && x.panel && x.asGiven;
+    const ok = items.length === s.chooser.shown.length && parts.length >= 8 && ['hover', 'click', 'parts', 'chooser'].every((k2) => clean(st[k2])) &&
+      st.hover.preview === s.single.id && st.hover.target === s.single.id && st.hover.locked === null && st.click.locked === s.single.id &&
+      st.parts.locked === s.single.id && st.parts.text === st.click.text && st.parts.review === st.click.review && st.chooser.locked === pick && st.chooser.target === pick;
+    const brief = (x) => x && { same: x.same, objects: x.objects, flips: x.flips, locked: x.locked, preview: x.preview, asGiven: x.asGiven, review: x.review };
+    return { ok, d: { single: s.single.id, pick, items: items.length, parts: parts.map((x) => x.what), hover: brief(st.hover), click: brief(st.click), parts2: Object.assign(brief(st.parts) || {}, { textKept: !!st.parts && st.parts.text === st.click.text }), chooser: brief(st.chooser) } };
+  },
+  /* E14, V19: the keyboard and the chooser on a keyed composition's gallery preview, by real input. Real Tab presses reach the stage;
+     real ArrowDown and ArrowRight presses walk the hierarchy to a leaf of the given role (Evidence State: not yet testable; Review
+     State: correction requested), each focus announced with its position and, on the leaf, its word; a real Enter selects it. A real
+     click where marks overlap opens the chooser, and a real click on an item past the first, that role's leaf where one is offered
+     there, else another leaf with a word, selects it. The selection is the leaf each time, and each selection is announced in the system's words: Evidence State's
+     "<label> selected, <Word>" and then the inspector's "<label>, <Word>"; Review State's "<label>, recorded decision: <Word>" both
+     times, never as an act. A plant, where given, goes into a copy of a module and the map is mounted again */
+  async kc(b, base, sys, plant) {
+    const page = '/patterns/_preview/diagram-interactive-radial.' + (sys === 'evidence' ? 'access' : 'review') + '.html', role = sys === 'evidence' ? 'not-yet-testable' : 'correction-requested';
+    const P = await open(b, base + page, { width: 1280, height: 800 });
+    try {
+      if (plant) { const pl = await P.ev(`C.plant(${J(plant.file)}, ${J(plant.from)}, ${J(plant.to)})`); if (!pl.planted) return { ok: true, planted: false, d: 'not planted' };
+        await P.ev('C.remount()'); await P.ev('new Promise((r) => setTimeout(r, 300))'); await P.frames(); }
+      const WORDS = sys === 'evidence'
+        ? { 'supported': 'Supported', 'partially-supported': 'Partially supported', 'weakened': 'Weakened', 'contradicted': 'Contradicted', 'unresolved': 'Unresolved', 'not-yet-testable': 'Not yet testable' }
+        : { 'proposed': 'Proposed', 'correction-requested': 'Correction requested', 'open': 'Open question', 'accepted': 'Accepted', 'declined': 'Declined' };
+      const said = (n, w) => w ? (sys === 'evidence' ? [n + ' selected, ' + w, n + ', ' + w] : [n + ', recorded decision: ' + w, n + ', recorded decision: ' + w]) : [n + ' selected', n];
+      const map = await P.ev(`(() => { const M = RADIAL_MAP, live = document.querySelector('[data-radial-slot="live"]'); window.__said = [];
+        new MutationObserver((rs) => rs.forEach((r) => window.__said.push(r.type === 'characterData' ? r.target.data : Array.prototype.map.call(r.addedNodes, (n) => n.textContent).join('')))).observe(live, { childList: true, characterData: true, subtree: true });
+        const by = new Map(M.layout.nodes.map((n) => [n.id, n])), leaf = M.layout.nodes.find((n) => n.kind === 'leaf' && n.state === ${J(role)}), path = [];
+        for (let c = leaf; c; c = by.get(c.parent)) path.unshift(c.id);
+        return { path, root: M.model.root.id, nodes: Object.fromEntries(M.layout.nodes.map((n) => [n.id, [n.label, n.state, n.parent]])) }; })()`);
+      const focus = () => P.ev('RADIAL_MAP.state().selection.focus'), take = () => P.ev('window.__said.splice(0)');
+      let tabs = 0; while (tabs < 16 && !(await P.ev(`document.activeElement === document.querySelector('[data-radial-slot="stage"]')`))) { await P.key('Tab'); tabs++; }
+      const start = await take(), walk = [];
+      for (let i = 1; i < map.path.length; i++) { await P.key('ArrowDown');
+        for (let j = 0; j < 40 && (await focus()) !== map.path[i]; j++) await P.key('ArrowRight');
+        walk.push([await focus(), (await take()).pop()]); }
+      const target = map.path[map.path.length - 1], [label, , parent] = map.nodes[target], at = walk[walk.length - 1] || [];
+      const focusSaid = at[1] || '', focusOk = at[0] === target && new RegExp('^' + label.replace(/[.*+?^$()|[\]\\{}]/g, '\\$&') + ', \\d+ of \\d+ in ' + map.nodes[parent][0].replace(/[.*+?^$()|[\]\\{}]/g, '\\$&') +
+        (sys === 'evidence' ? ', ' : ', recorded decision: ') + WORDS[role] + '$').test(focusSaid);
+      await P.key('Enter'); await P.ev('new Promise((r) => setTimeout(r, 120))');
+      const enter = { locked: await P.ev('RADIAL_MAP.state().selection.locked'), said: await take() };
+      await P.key('Escape'); await P.ev('document.activeElement.blur(), RADIAL_MAP.select(null), new Promise((r) => setTimeout(r, 120))'); await take();
+      /* the chooser: a point where that role's leaf meets another, the leaf never the first item */
+      const at2 = await P.ev(`(() => { const M = RADIAL_MAP, stage = document.querySelector('[data-radial-slot="stage"]'), sr = stage.getBoundingClientRect(), pr = document.querySelector('[data-radial-slot="inspector"]').getBoundingClientRect();
+        const by = new Map(M.layout.nodes.map((n) => [n.id, n])), words = ${J(Object.keys(WORDS))};
+        /* that role's leaf where one is offered past the first item, else any leaf with a word there */
+        for (const want of [(id) => by.get(id).state === ${J(role)}, (id) => words.indexOf(by.get(id).state) >= 0])
+        for (const n of M.layout.nodes) { if (n.kind !== 'leaf' || words.indexOf(n.state) < 0) continue; const p = M.project(n.id);
+          for (const [dx, dy] of [[0, 0], [3, 0], [-3, 0], [0, 3], [0, -3], [2, 2], [-2, -2]]) { const x = Math.round(p.x + dx + sr.left), y = Math.round(p.y + dy + sr.top);
+            if (x - sr.left < 40 || y - sr.top < 40 || x > pr.left - 240 || y - sr.top > sr.height - 220) continue;
+            const e = document.elementFromPoint(x, y); if (!e || !stage.contains(e)) continue;
+            const t = M.tap(x - sr.left, y - sr.top, 4); if (t.action !== 'choose') continue;
+            const k = t.shown.findIndex((id, i) => i > 0 && want(id)); if (k > 0) return { x, y, shown: t.shown, k }; } }
+        return null; })()`);
+      let pick = null;
+      if (at2) { await P.call('Input.dispatchMouseEvent', { type: 'mouseMoved', x: at2.x, y: at2.y, button: 'none' }); await clickAt(P, at2.x, at2.y); await take();
+        const items = await P.ev(`Array.from(document.querySelectorAll('.radial-chooser-item')).map((b) => { const r = b.getBoundingClientRect(); return [b.querySelector('.radial-chooser-lbl').textContent, Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)]; })`);
+        const it = items[at2.k];
+        if (it) { await clickAt(P, it[1], it[2]); await P.ev('new Promise((r) => setTimeout(r, 120))'); pick = { id: at2.shown[at2.k], item: it[0], locked: await P.ev('RADIAL_MAP.state().selection.locked'), said: await take() }; } }
+      const want = said(label, WORDS[role]), pw = pick && said(map.nodes[pick.id][0], WORDS[map.nodes[pick.id][1]]);
+      const ok = tabs > 0 && tabs < 16 && /Color is (Evidence|Review) State: /.test(start.join(' ')) && walk.length === map.path.length - 1 && walk.every(([f], i) => f === map.path[i + 1]) && focusOk &&
+        enter.locked === target && J(enter.said) === J(want) && !!pick && pick.locked === pick.id && !!WORDS[map.nodes[pick.id][1]] && pick.item === map.nodes[pick.id][0] && J(pick.said) === J(pw) &&
+        !enter.said.concat(pick.said).some((x) => sys === 'review' && / selected/.test(x)) && P.errors.length === 0;
+      return { ok, planted: !!plant, d: { tabs, start: start.slice(-1), path: map.path, walk: walk.map((x) => x[0]), focusSaid, focusOk, enter, want, chooser: at2 && { shown: at2.shown, k: at2.k }, pick, pw, errors: P.errors.slice(0, 2) } };
+    } finally { await P.close(); }
+  },
+  /* E16, V21: the chooser, by a real click where a leaf asserting no role (Evidence State's unrecorded, Review State's none) meets a leaf
+     that asserts one: that leaf's item shows the wash, the marks' 15% of var(--fg-1) inside its own line, neither filled nor hollow: its
+     swatch class the wash, its --st var(--fg-1), no background of its own, no dashed edge, a 1.5px inset line and a 15% layer of
+     --fg-1; every other item filled or hollow as its role draws */
+  async washChooser(P, name) {
+    const s = await P.ev(`C.washChooserSetup(${J(name)})`); if (!s.ok) return { ok: false, d: s };
+    await clickAt(P, s.at.x, s.at.y); const got = await P.ev('C.washChooserProbe()');
+    await P.key('Escape');
+    const washed = got.filter((x, i) => s.states[i] === (name === 'review' ? 'none' : 'unrecorded')), others = got.filter((x, i) => s.states[i] !== (name === 'review' ? 'none' : 'unrecorded'));
+    const isWash = (x) => x.draw === 'wash' && x.st === 'var(--fg-1)' && x.bg === 'rgba(0, 0, 0, 0)' && x.edge === 'none' && /inset/.test(x.inset) && / 1\.5px /.test(' ' + x.inset + ' ') &&
+      !!x.wash && x.wash[0] === x.fg && x.wash[1] === '0.15';
+    return { ok: got.length === s.shown.length && washed.length === s.none.length && washed.length > 0 && washed.every(isWash) &&
+                 others.every((x) => x.draw === 'fill' && x.bg !== 'rgba(0, 0, 0, 0)' || x.draw === 'hollow' && x.edge === 'dashed'),
+             d: { at: s.at, mixed: s.mixed, states: s.states, washed, others: others.map((x) => [x.lbl, x.draw, x.bg, x.edge]) } };
+  },
+  /* Q17, Q18: search and reset on a keyed composition's gallery preview, by real input. On a wide canvas a real press opens the drawer
+     and typing finds a place: by a not-yet-testable place's name under Evidence State, by each of the five decision words under Review
+     State, each word's results every one a place that records that decision (never one whose park status only says it), as many as
+     record it up to the search's limit; a real press on a result selects it, and under Review State its record says the decision, with
+     the place's own status under park status and no plain status. With a filter on, chosen by a real press on its option, a real press
+     on the drawer's reset clears every option and the membership, shows every place again with the census and the readout back, and says
+     so. On a phone, by touch, the drawer's reset does the same. A plant, where given, goes into a copy of a module and the map is
+     mounted again */
+  async findReset(b, base, sys, plant) {
+    const page = '/patterns/_preview/diagram-interactive-radial.' + (sys === 'evidence' ? 'access' : 'review') + '.html';
+    const facet = sys === 'evidence' ? 'evidence' : 'review', option = sys === 'evidence' ? 'not-yet-testable' : 'correction-requested';
+    const WORDS = [['Proposed', 'proposed'], ['Correction requested', 'correction-requested'], ['Open question', 'open'], ['Accepted', 'accepted'], ['Declined', 'declined']];
+    const center = (P, sel, i = 0) => P.ev(`(() => { const e = document.querySelectorAll(${J(sel)})[${i}]; if (!e) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect();
+      return r.width && r.height ? { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) } : null; })()`);
+    const live = `(() => { window.__said = []; new MutationObserver((rs) => rs.forEach((r) => window.__said.push(r.type === 'characterData' ? r.target.data : Array.prototype.map.call(r.addedNodes, (n) => n.textContent).join(''))))
+      .observe(document.querySelector('[data-radial-slot="live"]'), { childList: true, characterData: true, subtree: true }); return true; })()`;
+    const state = (P) => P.ev(`(() => { const s = RADIAL_MAP.state(); return { open: s.facets.open, active: s.facets.active.length, membership: s.membership.active, visible: s.membership.visibleItems, total: s.membership.totalItems,
+      checked: Array.from(document.querySelectorAll('input[data-radial-facet]')).filter((x) => x.checked).length, census: (document.querySelector('.radial-drawer-census') || {}).textContent,
+      readout: (document.querySelector('[data-radial-readout="filter"]') || {}).textContent, filtering: document.querySelector('.radial-drawer-trigger').classList.contains('is-filtering'), said: window.__said.slice(-1)[0] || null }; })()`);
+    const press = async (P, pt, touch) => { if (!pt) return false; if (touch) await tapAt(P, pt.x, pt.y); else await clickAt(P, pt.x, pt.y); await P.ev('new Promise((r) => setTimeout(r, 150))'); return true; };
+    const prep = async (P) => { if (!plant) return true; const pl = await P.ev(`C.plant(${J(plant.file)}, ${J(plant.from)}, ${J(plant.to)})`); if (!pl.planted) return false;
+      await P.ev('C.remount()'); await P.ev('new Promise((r) => setTimeout(r, 300))'); await P.frames(); return true; };
+    /* a filter by a real press on its option, then the drawer's reset by a real press, on a page already open at the drawer */
+    const filterReset = async (P, touch) => {
+      await press(P, await center(P, `details.radial-facet[data-radial-facet="${facet}"] > summary`), touch);
+      await press(P, await center(P, `details.radial-facet[data-radial-facet="${facet}"] input[value="${option}"]`), touch);
+      const on = await state(P);
+      await press(P, await center(P, '.radial-drawer-reset'), touch);
+      const off = await state(P);
+      return { on, off };
+    };
+    const resetOk = (x, count) => !!x && x.on.membership && x.on.active === 1 && x.on.checked === 1 && x.on.visible === count && x.on.filtering &&
+      !x.off.membership && x.off.active === 0 && x.off.checked === 0 && x.off.visible === x.off.total && x.off.total === 220 && !x.off.filtering &&
+      x.off.census === '220 of 220 places' && x.off.readout === '' && x.off.said === 'filters reset, 220';
+    const d = {};
+    /* wide: search, then the filtered reset */
+    const P = await open(b, base + page, { width: 1280, height: 800 });
+    try {
+      if (!(await prep(P))) return { ok: true, planted: false, d: 'not planted' };
+      await P.ev(live);
+      const info = await P.ev(`(() => { const S = window.RADIAL_ACCESS || window.RADIAL_REVIEW, by = {}; S.data.nodes.forEach((n) => { by[n.id] = [n.label, n.evidence || (n.review && n.review.outcome) || null, n.data && n.data.status]; });
+        const t = RADIAL_MAP.layout.nodes.find((n) => n.kind === 'leaf' && n.state === 'not-yet-testable'); return { by, nyt: t ? t.id : null }; })()`);
+      await press(P, await center(P, '.radial-drawer-trigger'));
+      d.opened = await P.ev(`({ open: RADIAL_MAP.state().facets.open, focus: document.activeElement === document.querySelector('.radial-drawer-q') })`);
+      const results = () => P.ev(`Array.from(document.querySelectorAll('.radial-drawer-r')).map((x) => [x.querySelector('.radial-drawer-rl').textContent, x.querySelector('.radial-drawer-rs').textContent])`);
+      /* the search's text cleared by a real Escape, the drawer's first layer while it holds text; the input focused for the typing */
+      const clear = async () => { await P.ev(`document.querySelector('.radial-drawer-q').focus()`); if (await P.ev(`document.querySelector('.radial-drawer-q').value !== ''`)) await P.key('Escape'); };
+      if (sys === 'evidence') {
+        const [label] = info.by[info.nyt];
+        await P.type(label); const rs = await results(); const k = rs.findIndex((x) => x[1] === info.nyt);
+        d.search = { query: label, results: rs.length, at: k };
+        if (k >= 0) { await press(P, await center(P, '.radial-drawer-r', k));
+          d.search.chosen = await P.ev(`({ locked: RADIAL_MAP.state().selection.locked, name: (document.querySelector('.radial-insp-state-name') || {}).textContent || null })`); }
+        d.searchOk = k >= 0 && d.search.chosen.locked === info.nyt && d.search.chosen.name === 'Not yet testable';
+      } else {
+        const counts = {}; Object.values(info.by).forEach(([, o]) => { counts[o] = (counts[o] || 0) + 1; });
+        const limit = await P.ev(`RADIAL_MAP.service('facets').search('a').length`);
+        d.words = {};
+        for (const [w, o] of WORDS) { await clear(); await P.type(w); const rs = await results(); const ids = rs.map((x) => x[1]);
+          const off = ids.filter((id) => !info.by[id] || info.by[id][1] !== o);
+          d.words[w] = { results: ids.length, want: Math.min(counts[o], limit), off: off.slice(0, 3).map((id) => [id, info.by[id] && info.by[id][1], info.by[id] && info.by[id][2]]), offCount: off.length }; }
+        await clear(); await P.type('Accepted');
+        const pressed = ((await results())[2] || [])[1] || null;
+        await press(P, await center(P, '.radial-drawer-r', 2));
+        d.chosen = await P.ev(`(() => { const s = RADIAL_MAP.state(), body = document.querySelector('.radial-insp-body'), p = body.querySelector('.review-record');
+          const labels = Array.from(body.querySelectorAll('.radial-insp-field .radial-insp-lbl')).filter((x) => !x.closest('.review-record'));
+          const ps = labels.find((x) => x.textContent === 'park status');
+          return { locked: s.selection.locked, outcome: p ? p.querySelector('.review-record-outcome').textContent : null, labels: labels.map((x) => x.textContent),
+                   parkStatus: ps ? ps.nextElementSibling.textContent : null }; })()`);
+        d.chosen.pressed = pressed; const c = d.chosen, own = c.locked && info.by[c.locked];
+        d.searchOk = WORDS.every(([w]) => d.words[w].offCount === 0 && d.words[w].results === d.words[w].want && d.words[w].want > 0) &&
+          !!pressed && c.locked === pressed && !!own && own[1] === 'accepted' && c.outcome === 'Accepted' && c.parkStatus === own[2] && c.labels.indexOf('status') < 0;
+      }
+      if (!(await P.ev('RADIAL_MAP.state().facets.open'))) await press(P, await center(P, '.radial-drawer-trigger'));
+      d.wide = await filterReset(P, false);
+      d.wideErrors = P.errors.length;
+    } finally { await P.close(); }
+    /* a phone, by touch: the drawer's reset */
+    const T = await open(b, base + page, { width: 390, height: 844, touch: true });
+    try {
+      await prep(T); await T.ev(live);
+      await press(T, await center(T, '.radial-drawer-trigger'), true);
+      d.phoneOpen = await T.ev(`({ open: RADIAL_MAP.state().facets.open, arrangement: RADIAL_MAP.state().chrome.arrangement })`);
+      d.phone = await filterReset(T, true);
+      d.phoneErrors = T.errors.length;
+    } finally { await T.close(); }
+    const count = sys === 'evidence' ? 21 : 20;
+    const ok = d.opened.open && d.opened.focus && d.searchOk && resetOk(d.wide, count) && d.phoneOpen.open && d.phoneOpen.arrangement === 'compact' && resetOk(d.phone, count) &&
+      d.wideErrors === 0 && d.phoneErrors === 0;
+    return { ok, planted: !!plant, d };
+  },
+  /* E15, V20: in-page checks on a page in the given scheme (dark by default), each followed by the theme in force: the document's own
+     theme state and its --fg-1 against the value it takes with the light theme forced, so a dark run is shown to be dark. A stylesheet
+     plant, where given, goes into the page first */
+  async schemeRun(b, url, fns, scheme = 'dark', css = null) {
+    const P = await open(b, url, { scheme });
+    try {
+      if (css) await P.ev(`C.addStyle(${J(css)})`);
+      const out = {};
+      for (const fn of fns) { const r = await P.ev(`C.${fn}()`);
+        const th = await P.ev(`(() => { const h = document.documentElement, fg = (v) => { const s = document.createElement('span'); s.style.color = v; document.body.appendChild(s); const c = getComputedStyle(s).color; s.remove(); return c; };
+          const attr = h.getAttribute('data-theme'), now = fg('var(--fg-1)'); h.setAttribute('data-theme', 'light'); const light = fg('var(--fg-1)'); if (attr === null) h.removeAttribute('data-theme'); else h.setAttribute('data-theme', attr);
+          return { attr, media: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light', fg: now, lightFg: light, dark: now !== light }; })()`);
+        out[fn] = { ok: r.ok, d: r.d, theme: th }; }
+      const inForce = Object.values(out).every((x) => scheme === 'dark' ? x.theme.dark && x.theme.media === 'dark' && x.theme.attr !== 'light' : !x.theme.dark);
+      return { ok: Object.values(out).every((x) => x.ok) && inForce && P.errors.length === 0, inForce, d: out, errors: P.errors.slice(0, 2) };
+    } finally { await P.close(); }
+  },
+  /* V22: the record panel is no control. For a leaf of each outcome selected, DevTools' own list of the listeners on the inspector's
+     record box (the panel and the head that names its node) and on everything in it (DOMDebugger.getEventListeners, the whole
+     subtree) holds no click, key, pointer, mouse or touch listener. The same reading on the inspector's body finds the one click
+     listener that takes the reader's way back, references and show-all, so the reading reads */
+  async v22(P) {
+    const TYPES = ['click', 'dblclick', 'auxclick', 'contextmenu', 'mousedown', 'mouseup', 'pointerdown', 'pointerup', 'keydown', 'keyup', 'keypress', 'touchstart', 'touchend'];
+    const listeners = async (expr, depth) => { const h = await P.call('Runtime.evaluate', { expression: expr });
+      if (!h.result || !h.result.objectId) return null;
+      try { const l = await P.call('DOMDebugger.getEventListeners', { objectId: h.result.objectId, depth, pierce: true }); return l.listeners.filter((x) => TYPES.includes(x.type)).map((x) => x.type); }
+      finally { await P.call('Runtime.releaseObject', { objectId: h.result.objectId }); } };
+    await P.ev(`(() => { FX.mode('one'); if (FX.inst.D) { try { FX.inst.D.destroy(); } catch (e) {} } FX.mount('D', 'review', { modules: FX.ALL.filter((x) => x !== 'export') }); return true; })()`);
+    const out = {};
+    for (const o of ['proposed', 'correction-requested', 'open', 'accepted', 'declined']) {
+      await P.ev(`(() => { const m = FX.inst.D; m.select(m.layout.nodes.find((x) => x.kind === 'leaf' && x.state === ${J(o)}).id); return true; })()`); await P.frames();
+      out[o] = { panel: await P.ev(`!!document.querySelector('#D .radial-insp-record .review-record')`), listeners: await listeners(`document.querySelector('#D .radial-insp-record')`, -1) };
+    }
+    const body = await listeners(`document.querySelector('#D .radial-insp-body')`, 0);
+    await P.ev(`(FX.inst.D.select(null), true)`);
+    return { ok: Object.values(out).every((x) => x.panel && Array.isArray(x.listeners) && x.listeners.length === 0) && J(body) === J(['click']), d: { out, body } };
+  },
+  /* V15: every published expression still mounts, as its gallery preview serves it in this repository (the pattern folder's examples
+     read a consumer's vendored foundation mirror, which the repository does not carry, and each view host frames its preview), at
+     1280x800 with no page error; and the works-plan preview on a compact canvas, 390x844 by touch, where the inspector starts
+     collapsed: the mount holds, the slot carries no hidden, inert or aria-hidden, and a decided leaf selected by the API opens the
+     sheet on its record */
+  async v15(b, base) {
+    const pages = ['', '.neutral', '.facilities', '.access', '.review'].map((n) => '/patterns/_preview/diagram-interactive-radial' + n + '.html');
+    const wide = [], compact = [];
+    for (const p of pages) {
+      const P = await open(b, base + p, { width: 1280, height: 800 });
+      const m = await P.ev(`!!window.RADIAL_MAP && typeof RADIAL_MAP.state === 'function' && !!RADIAL_MAP.state().inspector`);
+      wide.push([p, m, P.errors.length]); await P.close();
+    }
+    for (const p of pages.filter((x) => x.indexOf('.review.html') >= 0)) {
+      const P = await open(b, base + p, { width: 390, height: 844, touch: true });
+      const r = await P.ev(`(async () => { const M = window.RADIAL_MAP, frames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        if (!M) return { mounted: false };
+        const slot = document.querySelector('[data-radial-slot="inspector"]'), s0 = M.state().inspector;
+        const shut = ['hidden', 'inert', 'aria-hidden'].filter((a) => slot.hasAttribute(a));
+        const n = M.layout.nodes.find((x) => x.kind === 'leaf' && x.state === 'open'); M.select(n.id); await frames();
+        const s1 = M.state().inspector, panel = slot.querySelector('.review-record');
+        return { mounted: true, start: [s0.arrangement, s0.expanded], shut, after: [s1.arrangement, s1.expanded], panel: !!panel && !panel.closest('[hidden]') }; })()`);
+      compact.push([p, r, P.errors.length]); await P.close();
+    }
+    return { ok: wide.length === 5 && wide.every(([, m, e]) => m === true && e === 0) && compact.length === 1 &&
+                 compact.every(([, r, e]) => r.mounted && J(r.start) === J(['compact', false]) && r.shut.length === 0 && J(r.after) === J(['compact', true]) && r.panel && e === 0),
+             d: { wide: wide.filter(([, m, e]) => !(m === true && e === 0)), compact } };
   }
 });
 
@@ -2120,7 +3105,7 @@ async function run() {
     console.log('# A  Criterion Assessment');
     {
       const Pa = await open(b, url);
-      const A = async (name, fn) => { const r = await at(Pa, fn); check(name, r.ok, J(r.d).slice(0, 400)); return r; };
+      const A = async (name, fn, ...a) => { const r = await at(Pa, fn, ...a); check(name, r.ok, J(r.d).slice(0, 400)); return r; };
       await A('A1 the key: the color heading, the owner words Favorable, Caution and Adverse on swatches of their own --assessment-* tokens with no meaning line and no unassessed row, then the heading Criterion Assessment and its five declarations, each label over its value; the legend model carries the system and the declarations', 'critLegend');
       await A('A2 the default announcements carry the owner word: the start message ends with Color is Criterion Assessment and the criterion, and a focus, a selection and the inspector\'s default for an assessed leaf end with its word, an unassessed leaf\'s with none', 'critSay');
       { const r = await KEYED.a3(Pa); check('A3 the chooser, by a real click where an assessed and an unassessed leaf meet: each item\'s sub line is its parent · its owner word, its parent alone for the unassessed leaf, beside a swatch of its own token or the wash', r.ok, J(r.d).slice(0, 400)); }
@@ -2131,9 +3116,71 @@ async function run() {
       await A('A8 the swatch facet takes the owner words: an adapter\'s label on it, or a value that is no Criterion Assessment role, is HOOK_MISSING in the system\'s words, the host left as it was', 'critFacetErrors');
       await A('A9 under Criterion Assessment a structured field\'s tone is muted only: a role tone is SECTION in the system\'s words, and muted draws with var(--fg-3)', 'critTone');
       await A('A10 the export, keyed: one control, PNG page; the page plate at 3840x2880 carries the base tokens and the three --assessment-* tokens and no --state- token, and its legend column draws the three words, then CRITERION ASSESSMENT and each declaration\'s label then value; the diagram profile and a page plate with its legend off are refused at mount, the diagram plate is no profile, and a plate whose legend model carries no declarations fails as key missing', 'critExport');
+      await A('A12 the assessment facet counts each place by its assessment: an adapter that gives the unassessed places Favorable is refused HOOK_MISSING, naming the first such place, both values and the system, the host left as it was; the published adapter mounts', 'critFacetRoles');
+      await A('A13 Criterion Assessment declaring no declarations, as the pattern README allows (its resolver giving an empty list): the mount succeeds, the start message ends "Color is Criterion Assessment." with no declaration clause, the key draws its three words with no Criterion Assessment heading and no declaration row, the page plate is made with its three words and no such heading or label, and a favorable leaf\'s inspector shows its word with no declaration', 'zeroDecl', 'facilities');
       check('A11 no uncaught error on the Criterion Assessment page', Pa.errors.length === 0, J(Pa.errors.slice(0, 3)));
       await Pa.close();
     }
+
+    /* E on a page of its own, as A: no pointer presses before E2 */
+    console.log('# E  Evidence State');
+    {
+      const Pe = await open(b, url);
+      const E = async (name, fn, ...a) => { const r = await at(Pe, fn, ...a); check(name, r.ok, J(r.d).slice(0, 400)); return r; };
+      await E('E1 the key: the color heading, the six owner words, each with its meaning as evidence-state.md states it, on swatches of their own --evidence-* tokens, the five chromatic roles filled and Not yet testable a round dashed lavender-gray edge with nothing inside it, its row alone carrying a 2px dashed lavender-gray rail, no unrecorded row; then the heading Evidence State, its three declarations, each label over its value, and the owner note; the legend model carries the system, the declarations and the note', 'evLegend');
+      await E('E2 the default announcements carry the owner word: the start message ends with Color is Evidence State and the claim, and a focus, a selection and the inspector\'s default for a not-yet-testable leaf end with Not yet testable, an unrecorded leaf\'s with none', 'evSay');
+      { const r = await KEYED.e3(Pe); check('E3 the chooser, by a real click where a not-yet-testable leaf meets another: each item\'s sub line is its parent · its owner word, its parent alone where it has none, beside a swatch of its own token drawn as its mark draws, Not yet testable\'s hollow', r.ok, J(r.d).slice(0, 400)); }
+      await E('E4 the evidence facet offers exactly the six owner words in the owner\'s order, 16, 73, 42, 29, 23 and 21 of the 220 places, on swatches of their own tokens, Not yet testable\'s hollow, and no option for the 16 unrecorded; a filter by Not yet testable bounds the places to 21, and with Supported to 37', 'evFacets');
+      await E('E5 the inspector: each role\'s section shows its swatch and owner word, the owner\'s meaning, then Claim, Scope and Basis with their values, tinted var(--evidence-<role>); only Not yet testable\'s carries the 2px dashed lavender-gray rail; an unrecorded leaf shows No evidence recorded in --fg-3, with no swatch or declaration, and the var(--fg-1) tint, a group and the root show no state, and a record takes no tint', 'evInspector');
+      await E('E6 KEY_REQUIRED: with every module but the legend listed, or none, the mount is refused in the system\'s words (an Evidence State instance) and leaves the host as it was', 'evKeyRequired');
+      await E('E7 TOKENS: where a host style sets --evidence-not-yet-testable to an empty value, the mount is refused naming that token and leaves the host as it was; without the style the same mount succeeds', 'evTokens');
+      await E('E8 the swatch facet takes the owner words: an adapter\'s label on it, or a value that is no Evidence State role, is HOOK_MISSING in the system\'s words, the host left as it was', 'evFacetErrors');
+      await E('E9 under Evidence State a structured field\'s tone is muted only: a role tone is SECTION in the system\'s words, and muted draws with var(--fg-3)', 'evTone');
+      await E('E10 the export, keyed: one control, PNG page; the page plate at 3840x2880 carries the base tokens and the six --evidence-* tokens and no --state- token or unrecorded word; its legend column draws the six words, each followed by its meaning exactly as evidence-state.md gives it and then the next row, Not yet testable\'s swatch a dashed circle with no fill and its row alone a 2px dashed lavender-gray rail at the column\'s edge beside it, then EVIDENCE STATE, each declaration\'s label then value, and the owner note; its 21 not-yet-testable marks keep their class and a rule with no fill and a dashed edge for each element, polygon, rect and circle, and a ring\'s chip its own, every dash and gap there and on the key\'s swatch longer than nothing; the diagram profile and a page plate with its legend off are refused at mount, the diagram plate is no profile, and a plate whose legend model carries no declarations fails as key missing', 'evExport');
+      await E('E12 the evidence facet counts each place by its evidence: an adapter that gives the unrecorded places Not yet testable, or that drops Not yet testable, is refused HOOK_MISSING, naming the first such place, both values and the system, the host left as it was; the published adapter mounts', 'evFacetRoles');
+      await E('E13 each place\'s evidence is read as validated: with the data changed after the mount, a not-yet-testable place to supported and an unrecorded one to contradicted, each selected keeps the role it was drawn with in its mark, its inspector and its announcements', 'evFrozen');
+      await E('E17 Evidence State declaring no declarations, as the pattern README allows (its resolver giving an empty list): the mount succeeds, the start message ends "Color is Evidence State." with no declaration clause, the key draws its six words and the owner note with no Evidence State heading and no declaration row, the page plate is made with its six words and no such heading or label, and a not-yet-testable leaf\'s inspector shows Not yet testable with no declaration under it', 'zeroDecl', 'access');
+      { const r = await KEYED.washChooser(Pe, 'access'); check('E16 the chooser, by a real click where an unrecorded leaf meets another: the unrecorded leaf\'s item shows the wash, neither filled nor hollow: its swatch the wash class on var(--fg-1), no background of its own, no dashed edge, a 1.5px inset line and a 15% layer of --fg-1; the other items filled or hollow as their roles draw', r.ok, J(r.d).slice(0, 400)); }
+      check('E11 no uncaught error on the Evidence State page', Pe.errors.length === 0, J(Pe.errors.slice(0, 3)));
+      await Pe.close();
+    }
+
+    /* V on a page of its own, as A and E: no pointer presses before V2 */
+    console.log('# V  Review State');
+    {
+      const Pv = await open(b, url);
+      const V = async (name, fn) => { const r = await at(Pv, fn); check(name, r.ok, J(r.d).slice(0, 400)); return r; };
+      await V('V1 the key: the color heading, the five owner words Proposed, Correction requested, Open question, Accepted and Declined on filled swatches of their own --review-* tokens, Correction requested on Proposed\'s magenta, with no meaning line and no none row; then the heading Review State, its subject, and the owner note; the legend model carries the system, the subject and the note', 'rvLegend');
+      await V('V2 the default announcements name the recorded decision, never an act: the start message ends with Color is Review State and the subject, a focus and a selection of a decided leaf and the inspector\'s default end with recorded decision and its word, and no selection is announced as selected with a word; a leaf with none carries no decision', 'rvSay');
+      { const r = await KEYED.v3(Pv); check('V3 the chooser, by a real click where a Correction requested leaf and a Proposed one meet: each item\'s sub line is its parent · its own owner word, beside a filled swatch of its token, the two words apart on Proposed\'s one magenta', r.ok, J(r.d).slice(0, 400)); }
+      await V('V4 the review facet offers exactly the five owner words in the owner\'s order, 27, 20, 18, 114 and 12 of the 220 places, on filled swatches of their own tokens, and no option for the 29 with none; a filter by Correction requested bounds the places to 20, and with Proposed to 47', 'rvFacets');
+      await V('V5 the inspector: a leaf of each outcome shows its whole record as Review Semantics\' decision panel, headed by the node\'s name and identifier: the separate surface with its perimeter in the role\'s value, data-review its paint role (Correction requested proposed), no presentation attribute, its outcome label first with the owner word, then Object, Actor, Scope and any Condition with the data\'s values, and nothing in it or around it that makes it a control; the slot tinted by the role. A leaf with none says No decision recorded in --fg-3 with no panel; a group, the root and a record show none; an adapter whose sections hold no state section still shows the record first', 'rvInspector');
+      await V('V6 selection reads a record and changes nothing, through the page\'s own calls: all 220 leaves selected by the API, an Enter dispatched on the stage for 12 focused leaves, every reference one leaf\'s inspector offers followed by click(), a record opened and closed, each review facet option toggled: the data the page gave the mount is byte-identical, every ninth decided leaf\'s record still shows as the data gave it, and the inspector\'s only controls are its way back, references and show-all, none inside the panel', 'rvUnchanged');
+      { const r = await KEYED.v18(Pv); check('V18 selection under real input changes no record: on data the page keeps, a real mouse over a decided leaf\'s mark previews it, a real click selects it, real clicks land on its record\'s panel, outcome label, each field\'s label and value and the head naming its node, and a real click on another leaf\'s chooser item selects it; after each the data\'s records are their JSON and their very objects before, no data-review value has changed and the panel shows the record as the data first gave it, its text kept through the clicks on it', r.ok, J(r.d).slice(0, 400)); }
+      await V('V8 KEY_REQUIRED: without the legend module, beside every other module or the inspector alone, the mount is refused in the system\'s words (a Review State instance) and leaves the host as it was', 'rvKeyRequired');
+      await V('V9 TOKENS: where a host style sets --review-accepted to an empty value, the mount is refused naming that token and its stylesheet, review-semantics.css, and leaves the host as it was; without the style the same mount succeeds', 'rvTokens');
+      await V('V10 a whole record: the export module listed, beside every module or alone, is refused RECORD_WHOLE before any check of its own, whatever its section: a page or a diagram profile, none (the published adapter), with its module loaded or not, or a malformed profile; the inspector unlisted is refused RECORD_WHOLE, and that refusal is the one reported where the export is listed too; each in the system\'s words and leaving the host as it was; the instance as published mounts with no export control, no export service and no ignored section', 'rvWhole');
+      await V('V14 the inspector open to every reader: its slot, or a wrapper of it, carrying hidden, inert or aria-hidden="true", a closed <dialog> wrapper, a popover wrapper not showing and a closed <details> wrapper, which a selection does not open, are each refused RECORD_WHOLE naming the inspector, before the export where that is listed too, the host left as it was; open, the same mount succeeds, a <details> wrapper standing open included, and the key folded in a closed <details> still passes by the key\'s own rule; collapsed by the reader\'s toggle, its slot carries none of those, and a selection by the API and a keyboard Enter each open it on the record', 'rvInspectorOpen');
+      await V('V11 the swatch facet takes the owner words: an adapter\'s label on it, or a value that is no Review State role, is HOOK_MISSING in the system\'s words, the host left as it was', 'rvFacetErrors');
+      await V('V12 under Review State a structured field\'s tone is muted only: a role tone is SECTION in the system\'s words, and muted draws with var(--fg-3)', 'rvTone');
+      await V('V16 the works plan shows one state in decision words: the inspector names a place\'s own status the park status, and the search finds a place by its recorded decision\'s owner word, never by its park status, Proposed, Accepted, Correction requested, Open question and Declined each exactly the 27, 114, 20, 18 and 12 places that record it; the parks composition still says status and finds no place by such a word', 'rvSearch');
+      await V('V17 the review facet counts each place by its recorded decision: an adapter that gives the places with none Accepted is refused HOOK_MISSING, naming the first such place, both values and the system, the host left as it was; the published adapter mounts', 'rvFacetRoles');
+      { const r = await KEYED.washChooser(Pv, 'review'); check('V21 the chooser, by a real click where a leaf with none meets another: the leaf with none\'s item shows the wash, neither filled nor hollow: its swatch the wash class on var(--fg-1), no background of its own, no dashed edge, a 1.5px inset line and a 15% layer of --fg-1; the other items filled as their outcomes draw', r.ok, J(r.d).slice(0, 400)); }
+      { const r = await KEYED.v22(Pv); check('V22 the record panel is no control: for a leaf of each outcome, DevTools\' own list of the listeners on the inspector\'s record box, the panel and its head, and on everything in it holds no click, key, pointer, mouse or touch listener; the same reading finds the inspector body\'s one click listener', r.ok, J(r.d).slice(0, 400)); }
+      await V('V23 the live key lists its five rows whatever the data records: the works plan with only two outcomes recorded (Open question and Declined; Accepted beside none) mounts, and the key\'s word rows on the page are Proposed, Correction requested, Open question, Accepted and Declined, in the owner\'s order, with no none row', 'rvKeySparse');
+      await V('V24 the decision panel\'s rows stand apart: for a leaf of each outcome and an accepted leaf with a condition, measured on the page, the outcome label ends at least 4px above the first field\'s label, each field\'s value at least 4px above the next field\'s label, each label at or above its value, every part inside the panel\'s box, and the outcome label as wide as its words, narrower than the panel\'s content box', 'rvRows');
+      check('V13 no uncaught error on the Review State page', Pv.errors.length === 0, J(Pv.errors.slice(0, 3)));
+      await Pv.close();
+    }
+    { const r = await KEYED.v7(b, base); check('V7 C18 on the inspector\'s decision panel, on the works-plan shell as published: with a leaf of each outcome selected, tools/role-conformance.js over the inspector passes, one decision record governed and no finding; planted on the page, the panel without its actor fails C18.fields, with a button in it C18.inert, and with its outcome label moved last C18.label', r.ok, J(r.d).slice(0, 500)); }
+    /* E15, V20: the key's and the inspector's Evidence State treatment, and Review State's record panel, in the dark scheme */
+    { const r = await KEYED.schemeRun(b, url, ['evLegend', 'evInspector']); check('E15 dark: E1 and E5 hold in the dark scheme, the theme in force dark (its --fg-1 not the light theme\'s): the key\'s six words with their meanings on their own swatches, Not yet testable\'s round dashed lavender-gray edge with nothing inside and its key row\'s 2px dashed rail; the inspector\'s section for each role, the rail on Not yet testable\'s only, and No evidence recorded in --fg-3', r.ok, J({ inForce: r.inForce, theme: r.d.evLegend && r.d.evLegend.theme, legend: r.d.evLegend && r.d.evLegend.ok, inspector: r.d.evInspector && r.d.evInspector.ok, errors: r.errors }).slice(0, 400)); }
+    { const r = await KEYED.schemeRun(b, url, ['rvInspector']); check('V20 dark: V5 holds in the dark scheme, the theme in force dark: each outcome\'s decision panel on its separate surface, its perimeter in its role\'s value, its outcome label and fields, no control, and No decision recorded in --fg-3 with no dot and no panel for a leaf with none', r.ok, J({ inForce: r.inForce, theme: r.d.rvInspector && r.d.rvInspector.theme, inspector: r.d.rvInspector && r.d.rvInspector.ok, errors: r.errors }).slice(0, 400)); }
+    { const r = await KEYED.kc(b, base, 'evidence'); check('E14 the keyboard and the chooser on the step-free-access preview, by real input: Tab reaches the stage, ArrowDown and ArrowRight walk to a not-yet-testable leaf, its focus announced with its position and Not yet testable, and Enter selects it, announced "<label> selected, Not yet testable" then "<label>, Not yet testable"; a real click where marks overlap opens the chooser and a real click on an item past the first, a not-yet-testable leaf, selects it, announced the same way', r.ok, J(r.d).slice(0, 500)); }
+    { const r = await KEYED.kc(b, base, 'review'); check('V19 the keyboard and the chooser on the works-plan preview, by real input: Tab reaches the stage, ArrowDown and ArrowRight walk to a Correction requested leaf, its focus announced with its position and recorded decision: Correction requested, and Enter selects it, announced "<label>, recorded decision: Correction requested" by the engine and the inspector, never selected; a real click where marks overlap opens the chooser and a real click on an item past the first selects it, announced with its recorded decision the same way', r.ok, J(r.d).slice(0, 500)); }
+    { const r = await KEYED.findReset(b, base, 'evidence'); check('Q17 search and reset on the step-free-access preview, by real input: a real press opens the drawer with focus in the search, typing a not-yet-testable place\'s name finds it, and a real press on its result selects it, its inspector saying Not yet testable; with the Not yet testable filter chosen by a real press (21 of 220), a real press on the drawer\'s reset clears every option and the membership, the census back to 220 of 220 places, the readout empty, and says filters reset, 220; on a phone (390x844, compact), by touch, the drawer\'s reset does the same', r.ok, J(r.d).slice(0, 500)); }
+    { const r = await KEYED.findReset(b, base, 'review'); check('Q18 search and reset on the works-plan preview, by real input: typing each decision word, Proposed, Correction requested, Open question, Accepted and Declined, lists only places that record it, as many as do up to the search\'s limit (27, 20, 18, 40 of 114, 12), never a place whose park status alone says it; a real press on an Accepted result selects that place, its record saying Accepted and its own status under park status, with no plain status; the filtered reset by a real press (20 of 220 under Correction requested) and the phone\'s drawer reset by touch as in Q17', r.ok, J(r.d).slice(0, 500)); }
+    { const r = await KEYED.v15(b, base); check('V15 every published expression still mounts: its five gallery previews at 1280x800 with no page error; on a compact canvas, 390x844 by touch, the works-plan preview mounts with the inspector collapsed, its slot carrying no hidden, inert or aria-hidden, and a decided leaf selected by the API opens the sheet on its record', r.ok, J(r.d).slice(0, 500)); }
 
     /* compact */
     P = await open(b, url, { width: 390, height: 844, touch: true });
@@ -2473,8 +3520,147 @@ async function run() {
        "      word: function (role) { return asserts(role) ? ASSESSMENT_WORDS[role] : role === 'unassessed' ? 'Unassessed' : null; },", KEYED.a3, {},
        (r) => !!r.d.got && r.d.got.some((x) => / · Unassessed$/.test(x.sub || ''))],
       ['X70 the export planted to accept the diagram profile under Criterion Assessment fails A10: an adapter that declares it mounts', 'diagrams-radial-export.js',
-       "      if (model.system.keyed && name === 'diagram') throw ExportError('export.profiles.diagram is refused: a ' + model.system.title + ' instance exports the page plate with its key');\n", '', 'critExport', {},
+       "      if (model.system.keyed && name === 'diagram') throw ExportError('export.profiles.diagram is refused: ' + an(model.system.title) + ' instance exports the page plate with its key');\n", '', 'critExport', {},
        (r) => r.d.refuseDiagram.code === 'mounted']);
+    /* the Evidence State controls: not yet testable filled, washed, dropped from the key or relabeled, each read by the check
+       written for it by name */
+    plants.push(
+      ['X71 the resolver planted to fill not yet testable fails E1: its key swatch is drawn filled, not hollow and dashed', 'diagrams-radial-contract.js',
+       "  var EVIDENCE_FILLED = ['supported', 'partially-supported', 'weakened', 'contradicted', 'unresolved'];",
+       "  var EVIDENCE_FILLED = ['supported', 'partially-supported', 'weakened', 'contradicted', 'unresolved', 'not-yet-testable'];", 'evLegend', {},
+       (r) => r.d.words.length === 6 && r.d.words[5].draw === 'fill' && r.d.words[5].edge.indexOf('dashed') !== 0],
+      ['X72 the resolver planted to wash not yet testable fails E1: its key swatch is the structural wash', 'diagrams-radial-contract.js',
+       "role === 'not-yet-testable' ? 'hollow' : 'wash'; },", "role === 'not-yet-testable' ? 'wash' : 'wash'; },", 'evLegend', {},
+       (r) => r.d.words.length === 6 && r.d.words[5].draw === 'wash'],
+      ['X73 the key planted without not yet testable fails E1: five word rows stand under the color heading', 'diagrams-radial-contract.js',
+       '    var rows = EVIDENCE_SHOWN.map(', '    var rows = EVIDENCE_FILLED.map(', 'evLegend', {},
+       (r) => r.d.words.length === 5 && !r.d.words.some((w) => w.label === 'Not yet testable')],
+      ['X74 the owner word planted as Untested fails E1: the sixth row is relabeled', 'diagrams-radial-contract.js',
+       "'unresolved': 'Unresolved', 'not-yet-testable': 'Not yet testable' };", "'unresolved': 'Unresolved', 'not-yet-testable': 'Untested' };", 'evLegend', {},
+       (r) => r.d.words.length === 6 && r.d.words[5].label === 'Untested'],
+      ['X75 the same word planted fails E4: the facet offers Untested', 'diagrams-radial-contract.js',
+       "'unresolved': 'Unresolved', 'not-yet-testable': 'Not yet testable' };", "'unresolved': 'Unresolved', 'not-yet-testable': 'Untested' };", 'evFacets', {},
+       (r) => !!r.d.opts && r.d.opts.some((o) => o[1] === 'Untested')],
+      ['X76 the same word planted fails E2: the not-yet-testable leaf is announced as Untested', 'diagrams-radial-contract.js',
+       "'unresolved': 'Unresolved', 'not-yet-testable': 'Not yet testable' };", "'unresolved': 'Unresolved', 'not-yet-testable': 'Untested' };", 'evSay', {},
+       (r) => r.d.said.some((x) => / selected, Untested$/.test(x))]);
+    /* the Review State controls: selection planted to write the record, the panel planted without its actor or with a control in it,
+       the selection announced as an act, Correction requested worded as Proposed, each read by the check written for it by name */
+    plants.push(
+      ['X79 the inspector planted to write the record as it draws it fails V6: the data the page gave the mount changes', 'diagrams-radial-inspector.js',
+       '      var r = M.system.recordOf(t.node);\n', "      var r = M.system.recordOf(t.node);\n      if (t.node.review) t.node.review.object = 'rewritten';\n", 'rvUnchanged', {},
+       (r) => r.d.same === false],
+      ['X80 the inspector planted to drop the actor fails V5: the panel names no actor', 'diagrams-radial-inspector.js',
+       '      r.fields.forEach(function (f) {', "      r.fields.filter(function (f) { return f.field !== 'actor'; }).forEach(function (f) {", 'rvInspector', {},
+       (r) => !!r.d.accepted && r.d.accepted.fields.indexOf('actor') < 0],
+      ['X81 the inspector planted with a control in the panel fails V5: the panel holds a button', 'diagrams-radial-inspector.js',
+       '      box.appendChild(panel);\n', "      box.appendChild(panel);\n      panel.appendChild(Object.assign(document.createElement('button'), { type: 'button', textContent: 'Accept' }));\n", 'rvInspector', {},
+       (r) => !!r.d.accepted && r.d.accepted.controls > 0],
+      ['X82 the engine planted to announce a selection as an act fails V2: a decided leaf is announced selected, with its decision', 'diagrams-radial-engine.js',
+       'if (nid) announce(SYS.record && !ownSelect && word(nid) ?', 'if (nid) announce(false ?', 'rvSay', {},
+       (r) => r.d.said.some((x) => / selected, recorded decision: /.test(x))],
+      ['X83 the resolver planted to word Correction requested as Proposed fails V1: two key rows read Proposed', 'diagrams-radial-contract.js',
+       "'correction-requested': 'Correction requested', 'open': 'Open question',", "'correction-requested': 'Proposed', 'open': 'Open question',", 'rvLegend', {},
+       (r) => r.d.words.length === 5 && r.d.words[1].label === 'Proposed'],
+      ['X84 the same word planted fails V4: the facet offers Proposed twice', 'diagrams-radial-contract.js',
+       "'correction-requested': 'Correction requested', 'open': 'Open question',", "'correction-requested': 'Proposed', 'open': 'Open question',", 'rvFacets', {},
+       (r) => !!r.d.opts && r.d.opts.filter((o) => o[1] === 'Proposed').length === 2]);
+    /* Review State's none and its record panel: a dot or a panel planted for a leaf with none, none planted as a key row, the panel
+       planted as a button, and a click listener planted on it */
+    plants.push(
+      ['X98 the inspector planted with a swatch dot for a leaf with none fails V5: No decision recorded stands beside a dot', 'diagrams-radial-inspector.js',
+       "          nr.appendChild(el('span', 'radial-insp-state-mean', ins.none));", "          nr.appendChild(el('span', 'radial-insp-dot radial-sw--wash'));\n          nr.appendChild(el('span', 'radial-insp-state-mean', ins.none));", 'rvInspector', {},
+       (r) => !!r.d.none && r.d.none.dots === 1 && r.d.none.panels === 0 && r.d.none.text === 'No decision recorded'],
+      ['X99 the inspector planted with a record panel for a leaf with none fails V5: a panel stands under No decision recorded', 'diagrams-radial-inspector.js',
+       "          frag.appendChild(nr);\n", "          frag.appendChild(nr);\n          if (M.system.record) { var np = el('div', 'review-record surface-separate surface-perimeter'); np.setAttribute('data-review', 'proposed'); frag.appendChild(np); }\n", 'rvInspector', {},
+       (r) => !!r.d.none && r.d.none.panels === 1 && r.d.none.dots === 0 && r.d.none.text === 'No decision recorded'],
+      ['X100 the resolver planted with a key row for none fails V1: a sixth row stands under the color heading', 'diagrams-radial-contract.js',
+       '    var rows = REVIEW_SHOWN.map(function (r) { return Object.freeze({ role: r, label: REVIEW_WORDS[r], meaning: null }); });',
+       "    var rows = REVIEW_SHOWN.concat(['none']).map(function (r) { return Object.freeze({ role: r, label: REVIEW_WORDS[r] || 'No decision recorded', meaning: null }); });", 'rvLegend', {},
+       (r) => !!r.d.words && r.d.words.length === 6 && r.d.words[5].label === 'No decision recorded'],
+      ['X101 the inspector planted to draw the record panel as a button fails V5: the panel itself is a control', 'diagrams-radial-inspector.js',
+       "      var panel = el('div', 'review-record surface-separate", "      var panel = el('button', 'review-record surface-separate", 'rvInspector', {},
+       (r) => !!r.d.accepted && r.d.accepted.self === true && r.d.accepted.controls === 1],
+      ['X102 the inspector planted with a click listener on the record panel fails V22: DevTools lists it on every outcome\'s panel', 'diagrams-radial-inspector.js',
+       '      box.appendChild(panel);\n', "      box.appendChild(panel);\n      panel.addEventListener('click', function () {});\n", KEYED.v22, {},
+       (r) => Object.values(r.d.out).every((x) => J(x.listeners) === J(['click'])) && J(r.d.body) === J(['click'])]);
+    /* V18's controls: the record written by a hover, a pointer selection, a chooser pick or a click on its panel, the panel's text
+       rewritten by a click and its data-review flipped by one, each in a copy of the inspector */
+    const SELECT_ON = "    api.on('select', function (ev) {\n      if (destroyed) return;\n", PANEL_IN = '      box.appendChild(panel);\n';
+    const wrote = (via, field) => SELECT_ON + "      if (ev.via === '" + via + "' && ev.id) { var pn = M.byId.get(ev.id); if (pn && pn.review) pn.review." + field + " = 'by a " + via + "'; }\n";
+    plants.push(
+      ['X103 the inspector planted to write the record a hover previews fails V18: after the hover the data\'s records differ', 'diagrams-radial-inspector.js',
+       "      else { if (ev.id !== target) showAll = false; view = 'node'; target = ev.id; origin = null; render(); }",
+       "      else { if (ev.id !== target) showAll = false; view = 'node'; target = ev.id; origin = null; var hv = M.byId.get(ev.id); if (hv && hv.review) hv.review.actor = 'by hover'; render(); }", KEYED.v18, {},
+       (r) => !!r.d.hover && r.d.hover.same === false],
+      ['X104 the inspector planted to write the record a real click selects fails V18: the hover leaves the records, the click changes them', 'diagrams-radial-inspector.js',
+       SELECT_ON, wrote('pointer', 'scope'), KEYED.v18, {}, (r) => !!r.d.click && r.d.hover.same === true && r.d.click.same === false],
+      ['X105 the inspector planted to write the record a chooser pick selects fails V18: the clicks on the panel leave the records, the pick changes them', 'diagrams-radial-inspector.js',
+       SELECT_ON, wrote('chooser', 'scope'), KEYED.v18, {}, (r) => !!r.d.chooser && r.d.parts2.same === true && r.d.chooser.same === false],
+      ['X106 the inspector planted to write the record on a click in its panel fails V18: the clicks on the panel change the records', 'diagrams-radial-inspector.js',
+       PANEL_IN, PANEL_IN + "      panel.addEventListener('click', function () { if (t.node.review) t.node.review.object = 'by a click on the panel'; });\n", KEYED.v18, {},
+       (r) => !!r.d.parts2 && r.d.click.same === true && r.d.parts2.same === false],
+      ['X107 the inspector planted to rewrite the panel\'s words on a click fails V18: the records hold, the panel\'s text does not', 'diagrams-radial-inspector.js',
+       PANEL_IN, PANEL_IN + "      panel.addEventListener('click', function () { var v = panel.querySelector('[data-record-field]'); v.textContent += ' (read)'; });\n", KEYED.v18, {},
+       (r) => !!r.d.parts2 && r.d.parts2.same === true && r.d.parts2.textKept === false],
+      ['X108 the inspector planted to flip the panel\'s data-review on a click fails V18: the records hold, and the watched slot sees data-review change', 'diagrams-radial-inspector.js',
+       PANEL_IN, PANEL_IN + "      panel.addEventListener('click', function () { panel.setAttribute('data-review', panel.getAttribute('data-review') === 'accepted' ? 'declined' : 'accepted'); });\n", KEYED.v18, {},
+       (r) => !!r.d.parts2 && r.d.parts2.same === true && r.d.parts2.flips.length > 0]);
+    /* E17's and A13's controls: a declaration read where there is none, by the start message, the live key and the page plate, each in a
+       copy of its module; each fails both readings, Evidence State's and Criterion Assessment's */
+    const zeroBoth = async (Q) => { const a = await Q.ev('C.zeroDecl("access")'), f = await Q.ev('C.zeroDecl("facilities")'); return { ok: a.ok && f.ok, d: { access: a.d, facilities: f.d } }; };
+    plants.push(
+      ['X122 the engine planted to read the first declaration whatever there is fails E17 and A13: each start message ends with an undefined declaration', 'diagrams-radial-engine.js',
+       "(SYS.declarations && SYS.declarations.length ? ': ' + SYS.declarations[0].value : '')", "(SYS.declarations ? ': ' + (SYS.declarations[0] || {}).value : '')", zeroBoth, {},
+       (r) => /Color is Evidence State: undefined\.$/.test(r.d.access.start) && /Color is Criterion Assessment: undefined\.$/.test(r.d.facilities.start)],
+      ['X123 the legend planted to head an empty declaration list fails E17 and A13: each live key carries its system heading over no declaration', 'diagrams-radial-legend.js',
+       '      if (m.declarations && m.declarations.length) {', '      if (m.declarations) {', zeroBoth, {},
+       (r) => r.d.access.headings.indexOf('Evidence State') >= 0 && r.d.access.decl === 0 && r.d.facilities.headings.indexOf('Criterion Assessment') >= 0],
+      ['X124 the export planted to head an empty declaration list fails E17 and A13: each page plate carries its system heading over no declaration', 'diagrams-radial-export.js',
+       '            if (m.declarations && m.declarations.length) {', '            if (m.declarations) {', zeroBoth, {},
+       (r) => r.d.access.plate.headings.indexOf('EVIDENCE STATE') >= 0 && r.d.facilities.plate.headings.indexOf('CRITERION ASSESSMENT') >= 0 && r.d.access.plate.labels.length === 0]);
+    /* V23's control: the legend's mount planted to draw, under Review State, only the rows whose outcome some node records, its model
+       left whole. The works plan records all five, so its key is unchanged and V1 still passes; the two-outcome compositions' keys drop
+       rows, which fails V23 */
+    const sparseBeside = async (Q) => { const s = await at(Q, 'rvKeySparse'), v1 = await at(Q, 'rvLegend'); return { ok: s.ok, d: Object.assign({ v1: v1.ok }, s.d) }; };
+    plants.push(['X125 the legend planted to draw under Review State only the rows whose outcome the data records fails V23 while V1 still passes on the works plan: the live key shows Open question and Declined, then Accepted alone', 'diagrams-radial-legend.js',
+       '      render(slot, m, api.model.system);',
+       "      var seen = {}; api.model.byId.forEach(function (n) { seen[api.model.system.roleOf(n)] = true; });\n" +
+       "      render(slot, api.model.system.record ? Object.assign({}, m, { states: m.states.filter(function (s) { return seen[s.role]; }) }) : m, api.model.system);",
+       sparseBeside, {},
+       (r) => r.d.v1 === true && !!r.d['open+declined'] && J(r.d['open+declined'].rows) === J(['Open question', 'Declined']) && !!r.d['accepted+none'] && J(r.d['accepted+none'].rows) === J(['Accepted'])]);
+    /* the key plate's rail planted out of a copy of the export */
+    plants.push(['X88 the page plate planted without the hollow row\'s rail fails E10: the plate\'s key draws no rail', 'diagrams-radial-export.js',
+       "              if (tr === 'hollow') gG.appendChild(el('line', {", "              if (false) gG.appendChild(el('line', {", 'evExport', {},
+       (r) => !!r.d.rails && r.d.rails.length === 0 && r.d.missing === null]);
+    /* the key plate's meanings and its swatch's dash, each planted in a copy of the export */
+    const MEANING_ROW = "              if (note(s.meaning)) rowText('meaning', s.meaning, 16, 12);";
+    plants.push(
+      ['X92 the page plate planted without Weakened\'s meaning fails E10: its row reads its word, then the next', 'diagrams-radial-export.js',
+       MEANING_ROW, "              if (note(s.meaning) && s.role !== 'weakened') rowText('meaning', s.meaning, 16, 12);", 'evExport', {},
+       (r) => r.d.rows === 'weakened' && /^material adverse evidence/.test(r.d.missing || '')],
+      ['X93 the page plate planted with a paraphrase of Weakened\'s meaning fails E10: its row reads another meaning', 'diagrams-radial-export.js',
+       MEANING_ROW, "              if (note(s.meaning)) rowText('meaning', s.role === 'weakened' ? 'material adverse evidence weakens the claim.' : s.meaning, 16, 12);", 'evExport', {},
+       (r) => r.d.rows === 'weakened' && /^material adverse evidence/.test(r.d.missing || '')],
+      ['X97 the page plate planted to draw the key\'s hollow swatch with the dash \'2.4px, 0px\' fails E10: the swatch alone is undashed', 'diagrams-radial-export.js',
+       "stroke-width: 2; stroke-dasharray: 2.4 1.53' })", "stroke-width: 2; stroke-dasharray: 2.4px, 0px' })", 'evExport', {},
+       (r) => J(r.d.undashed) === J(['swatch']) && r.d.missing === null && r.d.rows === null]);
+    /* the works plan's search planted out of a copy of its adapter */
+    plants.push(['X89 the works plan\'s search planted without the decision word fails V16: Accepted finds no place', 'diagram-interactive-radial.neutral.adapter.js',
+       'review ? decisionWord(e.node) : d && d.status].filter(Boolean)', 'review ? null : d && d.status].filter(Boolean)', 'rvSearch', {},
+       (r) => r.d.accepted.hits === 0 && r.d.labels.indexOf('park status') >= 0],
+      ['X118 the works plan\'s search planted to index the park status beside the decision word fails V16: Proposed also finds the 21 places whose park status alone says proposed, 18 recording an open question and 3 none', 'diagram-interactive-radial.neutral.adapter.js',
+       'review ? decisionWord(e.node) : d && d.status].filter(Boolean)', 'd && d.status, decisionWord(e.node)].filter(Boolean)', 'rvSearch', {},
+       (r) => r.d.proposed.hits === 48 && r.d.proposed.want === 27 && r.d.accepted.same && r.d.declined.same]);
+    /* Evidence State's roles read as validated, planted out of a copy of the contract */
+    plants.push(['X90 Evidence State planted to read a leaf\'s evidence live from the data fails E13: the hollow mark\'s inspector says Supported', 'diagrams-radial-contract.js',
+       "function roleOf(x) { var v = x && x.id !== undefined ? evidences.get(x.id) : undefined; return v === undefined ? 'unrecorded' : v; }",
+       "function roleOf(x) { return x && x.evidence !== undefined ? x.evidence : 'unrecorded'; }", 'evFrozen', {},
+       (r) => r.d.a.mark === 'hollow' && r.d.a.name === 'Supported']);
+    /* the strict facet's role check planted out of a copy of the facets */
+    plants.push(['X91 the facets planted without the strict facet\'s role check fail E12: the remapped and the dropped facets mount', 'diagrams-radial-facets.js',
+       "        if (strict(f) && f.family === 'items') {", '        if (false) {', 'evFacetRoles', {},
+       (r) => r.d.remap.code === 'mounted' && r.d.dropped.code === 'mounted' && r.d.control.code === 'mounted']);
     for (const [name, file, from, to, fn, opts, why] of plants) {
       const Q = await open(b, url, opts);
       const pl = await Q.ev(`C.plant(${J(file)}, ${J(from)}, ${J(to)})`);
@@ -2492,6 +3678,136 @@ async function run() {
         pl.dropped === 1 && !r.ok && r.d.fails.length === 3 && /in the record context, hover/.test(r.d.fails[0][0]) && /every linked leaf filtered out/.test(r.d.fails[1][0]) && /no recorded link/.test(r.d.fails[2][0]) && r.d.d.zero.hoverFrame === 'inline' && r.d.d.filtered.hoverFrame === 'inline' && r.d.d.ctx.hoverFrame === 'inline' && r.d.d.ctx.same === false && r.d.d.ctx.preview === null,
         pl.dropped === 1 ? J(r.d.fails || r.d).slice(0, 200) : 'the rule could not be dropped: ' + J(pl));
       await Q.close(); }
+    /* the Evidence State stylesheet controls: not yet testable's swatch planted with a solid edge, and its inspector rail
+       dropped from the page */
+    { const Q = await open(b, url); const pl = await Q.ev('C.solidHollow()');
+      let r = { ok: true, d: 'not run' }; if (pl.planted) { try { r = await at(Q, 'evLegend'); } catch (e) { r = { ok: false, d: 'threw: ' + String(e).slice(0, 120) }; } }
+      check('X77 not yet testable\'s swatch planted with a solid edge fails E1: the swatch is still hollow, but its edge is solid, not dashed',
+        pl.planted && !r.ok && !!r.d.words && r.d.words.length === 6 && r.d.words[5].draw === 'hollow' && r.d.words[5].edge.indexOf('solid') === 0, J(r.d).slice(0, 200));
+      await Q.close(); }
+    { const Q = await open(b, url); const pl = await Q.ev(`C.dropRule('radial-insp-state-sec--hollow')`);
+      let r = { ok: true, d: 'not run' }; if (pl.dropped === 1) { try { r = await at(Q, 'evInspector'); } catch (e) { r = { ok: false, d: 'threw: ' + String(e).slice(0, 120) }; } }
+      check('X78 the dashed rail planted out of the stylesheet fails E5: Not yet testable\'s section carries no rail',
+        pl.dropped === 1 && !r.ok && !!r.d['not-yet-testable'] && r.d['not-yet-testable'].rail[1] === 'none' && r.d['not-yet-testable'].name === 'Not yet testable',
+        pl.dropped === 1 ? J(r.d['not-yet-testable'] || r.d).slice(0, 200) : 'the rule could not be dropped: ' + J(pl));
+      await Q.close(); }
+    { const Q = await open(b, url); const pl = await Q.ev(`C.dropRule('radial-legend-row--hollow')`);
+      let r = { ok: true, d: 'not run' }; if (pl.dropped === 1) { try { r = await at(Q, 'evLegend'); } catch (e) { r = { ok: false, d: 'threw: ' + String(e).slice(0, 120) }; } }
+      check('X87 the key row\'s dashed rail planted out of the stylesheet fails E1: Not yet testable\'s key row carries no rail, its word and hollow swatch kept',
+        pl.dropped === 1 && !r.ok && !!r.d.words && r.d.words.length === 6 && r.d.words[5].rail[1] === 'none' && r.d.words[5].label === 'Not yet testable' && r.d.words[5].draw === 'hollow',
+        pl.dropped === 1 ? J(r.d.words ? r.d.words[5] : r.d).slice(0, 200) : 'the rule could not be dropped: ' + J(pl));
+      await Q.close(); }
+    /* the exact solid dash '2.4px, 0px', a dash with no gap, planted in the page's stylesheet before the click: on the polygon and
+       rect marks, on the circle marks, on a ring's chip; each fails E10 on that element alone */
+    for (const [id, what, sel, want] of [['X94', 'the polygon and rect marks', ':is(polygon, rect).radial-mark.radial-mark--hollow', ['polygon', 'rect']],
+      ['X95', 'the circle marks', 'circle.radial-mark.radial-mark--hollow', ['circle']], ['X96', 'a ring\'s chip', '.radial-chip.radial-chip--hollow', ['chip']]]) {
+      const Q = await open(b, url); const pl = await Q.ev(`C.addStyle(${J('.radial-node ' + sel + ' { stroke-dasharray: 2.4px 0px !important; }')})`);
+      let r = { ok: true, d: 'not run' }; if (pl.planted) { try { r = await at(Q, 'evExport'); } catch (e) { r = { ok: false, d: 'threw: ' + String(e).slice(0, 120) }; } }
+      check(`${id} ${what} planted with the dash '2.4px, 0px' fail E10: undashed on that element alone, the key whole`,
+        pl.planted && !r.ok && !!r.d.undashed && J(r.d.undashed.slice().sort()) === J(want.slice().sort()) && r.d.missing === null && r.d.rows === null,
+        J(r.d.undashed ? { undashed: r.d.undashed, rules: r.d.hollowRules.map((x) => x[3] + ' ' + x[1]), chips: r.d.chipRules.map((x) => x[1]) } : r.d).slice(0, 300));
+      await Q.close(); }
+    /* the export refusal, layered: the engine planted without its RECORD_WHOLE refusal of the export fails V10 for the reason the refusal
+       is checked first: a valid export section is still refused, at the export module's own refusal, in the same words, but the published
+       adapter with no export section, the export module not loaded and a malformed profile each reach the export's own checks and are
+       refused for them instead (HOOK_MISSING, MODULE_MISSING, HOOK_MISSING); the inspector's refusals hold. The module planted without
+       its refusal too, the export mounts and a plate is drawn, which fails V10 */
+    { const Q = await open(b, url);
+      const pe = await Q.ev(`C.plant('diagrams-radial-engine.js', "      if (listed.indexOf('export') >= 0) throw MountError('RECORD_WHOLE',", "      if (false) throw MountError('RECORD_WHOLE',")`);
+      let one = { ok: true, d: 'not run' }; if (pe.planted) { try { one = await at(Q, 'rvWhole'); } catch (e) { one = { ok: true, d: 'threw: ' + String(e).slice(0, 120) }; } }
+      const ex = 'radial mount RECORD_WHOLE: a Review State instance exports no image: a decision mark without its object, actor and scope would show a decision that is not a whole record; leave the export module unlisted';
+      const insp = 'radial mount RECORD_WHOLE: a Review State instance shows each decision whole in its inspector: list the inspector module';
+      const o = one.d || {}, layered = !!o.exportAll && [o.exportAll, o.exportOnly].every((r) => r && r.code === 'RECORD_WHOLE' && r.msg === ex && r.same);
+      const own = !!o.noSection && o.noSection.code === 'HOOK_MISSING' && o.noSection.msg === 'radial mount HOOK_MISSING: export.filenameBase' && o.noSection.same &&
+        !!o.noScript && o.noScript.code === 'MODULE_MISSING' && o.noScript.msg === 'radial mount MODULE_MISSING: export' && o.noScript.same &&
+        !!o.malformed && o.malformed.code === 'HOOK_MISSING' && /^radial mount HOOK_MISSING: export\.profiles\.page\.scale/.test(o.malformed.msg) && o.malformed.same &&
+        [o.noInspector, o.both].every((r) => !!r && r.code === 'RECORD_WHOLE' && r.msg === insp && r.same);
+      const px = await Q.ev(`C.plant('diagrams-radial-export.js', '    if (model.system.record) throw RecordError(', '    if (false) throw RecordError(')`);
+      let two = { ok: true, d: 'not run' }; if (px.planted) { try { two = await at(Q, 'rvWhole'); } catch (e) { two = { ok: true, d: 'threw: ' + String(e).slice(0, 120) }; } }
+      /* a refused mount (the engine's refusal still in place where its anchor moved) is reported as X85's failure, and the run goes on */
+      const plate = px.planted ? await Q.ev(`(async () => { FX.mode('one'); if (FX.inst.D) { try { FX.inst.D.destroy(); } catch (e) {} }
+        let m; try { m = FX.mount('D', 'review', { modules: FX.ALL, patch: { export: { filenameBase: 'radial-review', profiles: { page: true } } } }); }
+        catch (e) { return { ok: false, reason: 'mount refused: ' + (e.code || String(e)) }; }
+        try { const r = await m.service('export').run('page'); return { ok: r.ok, width: r.width, hasPanel: /review-record/.test(r.svg) }; } catch (e) { return { ok: false, reason: e.reason || String(e) }; }
+        finally { m.destroy(); FX.inst.D = null; } })()`) : null;
+      check('X85 the export refusal, layered and first: the engine planted without its refusal fails V10 for its intended reason: a valid export section is still refused at the export module, in the same words, but the published adapter with no export section, the export module not loaded and a malformed profile are refused by the export\'s own checks (HOOK_MISSING, MODULE_MISSING, HOOK_MISSING), and the inspector\'s refusals hold; the module planted without its own too, the export mounts, a page plate of the decision marks is drawn without their records, and V10 fails',
+        pe.planted && !one.ok && layered && own && px.planted && !two.ok && two.d.exportAll.code === 'mounted' && two.d.exportAll.exported === 'export service offered' && !!plate && plate.ok && plate.hasPanel === false,
+        J({ one: one.ok, layered, own, codes: ['noSection', 'noScript', 'malformed', 'both'].map((k) => o[k] && o[k].code), two: two.d && two.d.exportAll, plate }).slice(0, 400));
+      await Q.close(); }
+    /* the inspector's openness planted out of a copy of the engine: every closed slot and wrapper mounts, and the one listed with the
+       export is refused for the export instead, which fails V14 for its intended reason; the open control and the collapsed panel's
+       reopening still hold */
+    { const Q = await open(b, url);
+      const pl = await Q.ev(`C.plant('diagrams-radial-engine.js', '      for (var rw = recordSlot; rw && rw !== host && !rw.contains(stage); rw = rw.parentElement) {', '      for (var rw = null; rw; ) {')`);
+      let r = { ok: true, d: 'not run' }; if (pl.planted) { try { r = await at(Q, 'rvInspectorOpen'); } catch (e) { r = { ok: true, d: 'threw: ' + String(e).slice(0, 120) }; } }
+      const by = pl.planted && r.d && r.d.refused ? Object.fromEntries(r.d.refused.map(([k, x]) => [k, x && x.code])) : {};
+      const closed = ['hidden', 'inert', 'ariaHidden', 'hiddenWrap', 'inertWrap', 'ariaHiddenWrap', 'dialog', 'popover', 'details'];
+      check('X86 the inspector\'s openness planted out of a copy of the engine fails V14 for its intended reason: each closed slot or wrapper mounts, a closed <details> included, and the hidden slot listed with the export is refused for the export instead; the open control mounts and the collapsed panel still opens on a selection',
+        pl.planted && !r.ok && r.d.refused.length === 10 && closed.every((k) => by[k] === 'mounted') && by.withExport === 'RECORD_WHOLE' &&
+        /^radial mount RECORD_WHOLE: a Review State instance exports no image: /.test(r.d.refused.find(([k]) => k === 'withExport')[1].msg) &&
+        r.d.control.code === 'mounted' && r.d.col.api.expanded === true && r.d.col.key.expanded === true,
+        pl.planted ? J(by).slice(0, 300) : 'the fault could not be planted: the module text changed');
+      await Q.close(); }
+    /* Q17's and Q18's controls, each on its preview with a planted module copy mounted again: the drawer's reset planted to clear nothing,
+       a search result planted to select the first result whatever is pressed, and the works plan's search planted to index the park
+       status beside the decision word */
+    { const x = await KEYED.findReset(b, base, 'evidence', { file: 'diagrams-radial-facets.js', from: "    on(resetB, 'click', function (ev) { ev.stopPropagation(); reset('reader', true); });", to: "    on(resetB, 'click', function (ev) { ev.stopPropagation(); });" });
+      check('X119 the drawer\'s reset planted to clear nothing fails Q17: after the real press, on a wide canvas and on the phone, the filter, its option and the membership hold, 21 of 220',
+        x.planted && !x.ok && x.d.searchOk && [x.d.wide, x.d.phone].every((y) => y.off.membership && y.off.checked === 1 && y.off.visible === 21), J({ wide: x.d.wide && x.d.wide.off, phone: x.d.phone && x.d.phone.off }).slice(0, 300)); }
+    { const x = await KEYED.findReset(b, base, 'review', { file: 'diagrams-radial-facets.js', from: "        b.addEventListener('click', function (ev) { ev.stopPropagation(); activate(i); });", to: "        b.addEventListener('click', function (ev) { ev.stopPropagation(); activate(0); });" });
+      check('X120 a search result planted to select the first result whatever is pressed fails Q18: the real press on the third Accepted result selects another place',
+        x.planted && !x.ok && !!x.d.chosen && x.d.chosen.locked !== x.d.chosen.pressed && x.d.chosen.outcome === 'Accepted', J(x.d.chosen || x.d).slice(0, 300)); }
+    { const x = await KEYED.findReset(b, base, 'review', { file: 'diagram-interactive-radial.neutral.adapter.js', from: 'review ? decisionWord(e.node) : d && d.status].filter(Boolean)', to: 'd && d.status, decisionWord(e.node)].filter(Boolean)' });
+      check('X121 the works plan\'s search planted to index the park status beside the decision word fails Q18: typing Proposed lists places whose park status alone says proposed',
+        x.planted && !x.ok && !!x.d.words && x.d.words.Proposed.offCount > 0 && x.d.words.Proposed.off.every((o) => o[2] === 'proposed' && o[1] !== 'proposed') && x.d.words.Accepted.offCount === 0, J(x.d.words || x.d).slice(0, 300)); }
+    /* E15's and V20's controls: faults planted for the dark scheme alone, in the page's stylesheet under prefers-color-scheme: dark; each
+       fails the dark run for its reason, and the light run of the same check, under the same plant, still passes, so only the dark run
+       catches it */
+    for (const [id, what, css, fns, why] of [
+      ['X115', 'not yet testable\'s key row rail drawn solid in the dark scheme alone fails E15 on the key row', '@media (prefers-color-scheme: dark) { .radial-legend-row--hollow { border-left-style: solid !important; } }', ['evLegend'],
+        (r) => !!r.d.evLegend.d.words && r.d.evLegend.d.words[5].rail[1] === 'solid'],
+      ['X116', 'not yet testable\'s inspector rail dropped in the dark scheme alone fails E15 on the inspector', '@media (prefers-color-scheme: dark) { .radial-insp-state-sec--hollow { border-left-style: none !important; } }', ['evInspector'],
+        (r) => !!r.d.evInspector.d['not-yet-testable'] && r.d.evInspector.d['not-yet-testable'].rail[1] === 'none'],
+      ['X117', 'the decision panel\'s perimeter made transparent in the dark scheme alone fails V20 on every outcome\'s edge', '@media (prefers-color-scheme: dark) { .radial-insp-record .review-record { border-color: transparent !important; } }', ['rvInspector'],
+        (r) => ['proposed', 'accepted'].every((o) => !!r.d.rvInspector.d[o] && r.d.rvInspector.d[o].edge === 'rgba(0, 0, 0, 0)')]]) {
+      const dk = await KEYED.schemeRun(b, url, fns, 'dark', css), lt = await KEYED.schemeRun(b, url, fns, 'light', css);
+      let because = false; try { because = !!why(dk); } catch (e) { because = false; }
+      check(`${id} ${what}; the light run under the same plant passes`, !dk.ok && dk.inForce && because && lt.ok && lt.inForce, J({ dark: dk.ok, light: lt.ok, because }).slice(0, 300)); }
+    /* V24's control, in the same form: the decision panel planted back to the block layout its own sheets leave it in, in the page's
+       stylesheet; on every panel V24 measures, its outcome label then ends less than 4px above the first field's label, which fails V24
+       for that reason, and V5, which reads the panel's parts and not their layout, under the same plant passes */
+    { const css = '#D .radial-insp-record .radial-insp-panel { display: block !important; }', r = await KEYED.schemeRun(b, url, ['rvRows', 'rvInspector'], 'light', css);
+      const rows = r.d.rvRows, picks = rows.d && rows.d.picks ? Object.values(rows.d.picks) : [];
+      let because = false; try { because = picks.length === 6 && picks.every((x) => !!x && x.display === 'block' && x.outcome !== null && x.outcome < 4); } catch (e) { because = false; }
+      check('X126 the decision panel planted back to block layout in the page\'s stylesheet fails V24: on every panel it measures the outcome label ends less than 4px above the first field\'s label; V5 under the same plant passes',
+        !rows.ok && because && r.d.rvInspector.ok && r.inForce, J({ rows: rows.ok, min: rows.d && rows.d.min, inspector: r.d.rvInspector.ok, because }).slice(0, 300)); }
+    /* E16's and V21's controls: the chooser's swatch planted filled whatever its role draws, in a copy of the engine, and the wash
+       swatch planted with a solid background in the page's stylesheet */
+    { const Q = await open(b, url); const pl = await Q.ev(`C.plant('diagrams-radial-engine.js', ${J("var tr = treatment(n), sw = html('span', 'radial-chooser-sw' + (tr === 'fill' ? '' : ' radial-sw--' + tr));")}, ${J("var tr = treatment(n), sw = html('span', 'radial-chooser-sw');")})`);
+      let r = { ok: true, d: 'not run' }; if (pl.planted) { try { r = await KEYED.washChooser(Q, 'access'); } catch (e) { r = { ok: true, d: 'threw: ' + String(e).slice(0, 120) }; } }
+      check('X113 the chooser planted to draw every swatch filled fails E16: the unrecorded leaf\'s item is filled with --fg-1, not washed',
+        pl.planted && !r.ok && !!r.d.washed && r.d.washed.length > 0 && r.d.washed.every((x) => x.draw === 'fill' && x.bg === x.fg), J(r.d.washed || r.d).slice(0, 300));
+      await Q.close(); }
+    { const Q = await open(b, url); const pl = await Q.ev(`C.addStyle('.radial-chooser-sw.radial-sw--wash { background: var(--st) !important; }')`);
+      let r = { ok: true, d: 'not run' }; if (pl.planted) { try { r = await KEYED.washChooser(Q, 'review'); } catch (e) { r = { ok: true, d: 'threw: ' + String(e).slice(0, 120) }; } }
+      check('X114 the wash swatch planted with a solid background fails V21: the item for the leaf with none keeps the wash class, but is drawn filled',
+        pl.planted && !r.ok && !!r.d.washed && r.d.washed.length > 0 && r.d.washed.every((x) => x.draw === 'wash' && x.bg === x.fg), J(r.d.washed || r.d).slice(0, 300));
+      await Q.close(); }
+    /* E14's and V19's controls, each on its preview with a planted module copy mounted again: Enter planted not to select, the chooser
+       planted to select its first item, not yet testable relabeled Untested, and a selection announced as an act */
+    { const x = await KEYED.kc(b, base, 'evidence', { file: 'diagrams-radial-engine.js', from: "        else { select(cur, 'keyboard'); focusId = cur; reveal(cur); drawFocus(); }", to: '        else { focusId = cur; reveal(cur); drawFocus(); }' });
+      check('X109 the engine planted not to select on Enter fails E14: the walk reaches the not-yet-testable leaf, and Enter selects nothing and says nothing',
+        x.planted && !x.ok && x.d.focusOk && x.d.enter.locked === null && x.d.enter.said.length === 0, J(x.d.enter || x.d).slice(0, 300)); }
+    { const x = await KEYED.kc(b, base, 'review', { file: 'diagrams-radial-engine.js', from: "          select(k, 'chooser'); focusId = k; drawFocus();", to: "          select(shown[0], 'chooser'); focusId = shown[0]; drawFocus();" });
+      check('X110 the chooser planted to select its first item whatever is pressed fails V19: a real click on an item past the first selects another leaf',
+        x.planted && !x.ok && !!x.d.pick && x.d.pick.locked !== x.d.pick.id && x.d.pick.locked === x.d.chooser.shown[0], J(x.d.pick || x.d).slice(0, 300)); }
+    { const x = await KEYED.kc(b, base, 'evidence', { file: 'diagrams-radial-contract.js', from: "'unresolved': 'Unresolved', 'not-yet-testable': 'Not yet testable' };", to: "'unresolved': 'Unresolved', 'not-yet-testable': 'Untested' };" });
+      check('X111 not yet testable planted as Untested fails E14: the focus, the Enter and the chooser pick are each announced as Untested',
+        x.planted && !x.ok && !x.d.focusOk && / Untested$/.test(x.d.focusSaid) && x.d.enter.said[0] === x.d.want[0].replace('Not yet testable', 'Untested') && x.d.enter.locked === x.d.path[x.d.path.length - 1] &&
+        !!x.d.pick && / Untested$/.test(x.d.pick.said[0] || ''), J({ focus: x.d.focusSaid, enter: x.d.enter, pick: x.d.pick }).slice(0, 300)); }
+    { const x = await KEYED.kc(b, base, 'review', { file: 'diagrams-radial-engine.js', from: 'if (nid) announce(SYS.record && !ownSelect && word(nid) ?', to: 'if (nid) announce(false ?' });
+      check('X112 the engine planted to announce a selection as an act fails V19: the Enter and the chooser pick are each announced selected, with the decision',
+        x.planted && !x.ok && / selected, recorded decision: Correction requested$/.test(x.d.enter.said[0] || '') && / selected, recorded decision: /.test((x.d.pick && x.d.pick.said[0]) || ''), J(x.d.enter || x.d).slice(0, 300)); }
     /* the controls run on the public expressions: the sheet planted to stay open over the drawer, and the
        select handler planted without the deferred check */
     { const x = await KEYED.u34(b, base, EXPR['the Vellmark parks composition'], { file: 'diagrams-radial-inspector.js', from: "inspecting() && !api.othersOpen('inspector')", to: 'inspecting()' });

@@ -61,6 +61,10 @@ const EXCLUDED = [
   P + 'diagram-interactive-radial.neutral.adapter.js',  // the synthetic composition's full-stack adapter: example content
   P + 'diagram-interactive-radial.facilities.html',     // the visitor-facilities composition's shell: example content
   P + 'diagram-interactive-radial.facilities.source.js', // its data and adapter, generated: example content
+  P + 'diagram-interactive-radial.access.html',         // the step-free-access composition's shell: example content
+  P + 'diagram-interactive-radial.access.source.js',    // its data and adapter, generated: example content
+  P + 'diagram-interactive-radial.review.html',         // the works-plan composition's shell: example content
+  P + 'diagram-interactive-radial.review.source.js',    // its data and adapter, generated: example content
   P + 'README.md',                              // the contract's prose, which names its example
   P + 'diagrams-fit.js',                        // the shared Fit helper, byte-identical to its owner copy
   P + 'diagrams-pointer.js',                    // a generated mirror of the scanned canonical
@@ -123,6 +127,15 @@ semantic semanticspectral semanticcriterion topcriterion nodecriterion recordcri
 criterion assessment favorable caution adverse unassessed direction scope basis assignment
 cannot does exports refused resolve stylesheet words colors css
 inert popover open wrapper
+hollow floor
+semanticevidence topevidence nodeevidence recordevidence evidence supported partially weakened contradicted unresolved
+testable yet unrecorded recorded gray dashed filled
+available supports bounded part qualified extent material undermines without sufficient sufficiently grounds reject current
+provides as stated within conditions may new grounded disposition warranted meaningful test ordinary uncollected enough
+sec
+semanticreview topreview nodereview recordreview review outcome correction requested question accepted declined
+actor condition subject decision selecting opens changes whose draws so shows each would that leave unlisted semantics
+separate free elevation flush perimeter doc bordered
 `.split(/\s+/).filter(Boolean));
 
 const USAGE = `usage: check-radial-neutrality.mjs [--deny FILE] | --self-test`;

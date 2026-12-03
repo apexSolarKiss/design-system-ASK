@@ -65,9 +65,19 @@
         panels less than 72px, reopened with that room on the measure that restores it after a
         set-aside, and withdrawn with every trigger below 72px of canvas; its mount refused where
         the legend slot or a wrapper of it is closed to every reader, and open where a disclosure
-        folds it
+        folds it; and Evidence State's keyed legend, on the step-free-access shell, swept the same
+        way, its six word rows with their meanings and its three declarations each readable, and its
+        mount refused in its own words where a wrapper hides the slot; and Review State's keyed
+        legend, on the works-plan shell, swept the same way, its five word rows and its subject each
+        readable, kept open over the pill a decided selection opens, and its mount refused in its own
+        words where a wrapper hides the slot, or where the shell lists the export module; and the
+        inspector's evidence section the owner's: with the adapter's state section stripped, a
+        not-yet-testable leaf on the step-free-access shell still shows its word, meaning, claim, scope
+        and basis and its dashed rail, while under Criterion Assessment and Spectral State the owner
+        draws none, as before
      X  controls: the isolation, teardown, reach, relation, chrome-collision, press-focus,
-        keyed-legend, restored-legend and open-key checks each fail for their intended reason
+        keyed-legend, restored-legend, open-key and owned-evidence-section checks each fail for their
+        intended reason
 
    MEASUREMENTS (reported, not judged): per shape at 1280x800, the Fit, the names it defers, the
    pairs of marks whose shapes overlap, how the click resolution resolves at each mark's center,
@@ -210,6 +220,48 @@ const check = (name, ok, detail = '') => {
 };
 const J = (x) => JSON.stringify(x);
 const near = (a, b, eps = 0.5) => Math.abs(a - b) <= eps;
+/* a shell's own composition mounted again, its adapter's inspector sections stripped of any state section; then a leaf of
+   each named role selected, and what the inspector shows for it: the element first after the title, the state sections and
+   rows, the word, the meaning, the declarations, the dot and the section's left rail, the none line. `dropped` counts the
+   state sections the published adapter offered and the strip removed */
+const STATE_OMITTED = (global, roles) => `(async () => {
+  const S = window.${global}, N = window.RADIAL_NEUTRAL, a = N.adapterFor(S.data, S.adapter), own = a.inspector.sections, host = document.querySelector('[data-radial]');
+  let dropped = 0;
+  a.inspector.sections = (t, ctx) => { const all = own(t, ctx), kept = all.filter((s) => !(s && s.type === 'state')); dropped += all.length - kept.length; return kept; };
+  if (window.RADIAL_MAP) RADIAL_MAP.destroy();
+  window.RADIAL_MAP = DIAGRAM_RADIAL.mount({ host, data: S.data, adapter: a, modules: N.modules });
+  const M = window.RADIAL_MAP, wait = () => new Promise((r) => setTimeout(r, 150)), out = { roles: {} };
+  const rgb = (v) => { const s = document.createElement('span'); document.body.appendChild(s); s.style.color = v; const c = getComputedStyle(s).color; s.remove(); return c; };
+  await wait();
+  for (const role of ${J(roles)}) {
+    const leaf = M.layout.nodes.find((n) => n.kind === 'leaf' && n.state === role);
+    if (!leaf) { out.roles[role] = null; continue; }
+    M.select(leaf.id); await wait();
+    const slot = host.querySelector('[data-radial-slot="inspector"]'), title = slot.querySelector('.radial-insp-title'), next = title && title.nextElementSibling;
+    const sec = slot.querySelector('.radial-insp-state-sec'), cs = sec && getComputedStyle(sec), dot = slot.querySelector('.radial-insp-dot'), none = slot.querySelector('.radial-insp-state--none');
+    out.roles[role] = { first: next ? next.className : null, sections: slot.querySelectorAll('.radial-insp-state-sec').length, rows: slot.querySelectorAll('.radial-insp-state').length,
+      name: (slot.querySelector('.radial-insp-state-name') || {}).textContent || null,
+      mean: (slot.querySelector('.radial-insp-state:not(.radial-insp-state--none) .radial-insp-state-mean') || {}).textContent || null,
+      decl: [].map.call(slot.querySelectorAll('.radial-insp-decl'), (x) => [x.querySelector('.radial-insp-lbl').textContent, x.querySelector('.radial-insp-val').textContent]),
+      dot: dot ? dot.className : null, rail: cs ? [cs.borderLeftWidth, cs.borderLeftStyle, cs.borderLeftColor] : null, none: none ? none.textContent : null };
+  }
+  M.select(null); await wait();
+  out.dropped = dropped; out.lav = rgb('var(--evidence-not-yet-testable)');
+  out.semantic = S.data.semantic ? [S.data.semantic.claim, S.data.semantic.scope, S.data.semantic.basis] : null;
+  return out; })()`;
+/* the owner's meaning of each Evidence State role, read from evidence-state.md, The six roles */
+const EV_MEANING = (role) => { const x = new RegExp('^- \\*\\*`' + role + '`\\*\\* // (.+)$', 'm').exec(fs.readFileSync(path.join(ROOT, 'evidence-state.md'), 'utf8')); return x ? x[1] : null; };
+/* C44's reading: the not-yet-testable leaf's section first after the title, the only one, with the owner word and meaning, the
+   claim, scope and basis, each labeled, the hollow dot and the 2px dashed lavender-gray rail; a supported leaf's the same with no
+   rail; an unrecorded leaf's "No evidence recorded" first after the title; the strip having removed the adapter's own */
+const evStateOwned = (r) => {
+  const n = r.roles['not-yet-testable'], s = r.roles.supported, u = r.roles.unrecorded, want = r.semantic && [['Claim', r.semantic[0]], ['Scope', r.semantic[1]], ['Basis', r.semantic[2]]];
+  return r.dropped > 0 && !!n && !!s && !!u && !!want &&
+    n.first === 'radial-insp-state-sec radial-insp-state-sec--hollow' && n.sections === 1 && n.name === 'Not yet testable' && n.mean === EV_MEANING('not-yet-testable') &&
+    J(n.decl) === J(want) && /\bradial-sw--hollow\b/.test(n.dot || '') && J(n.rail) === J(['2px', 'dashed', r.lav]) &&
+    s.first === 'radial-insp-state-sec' && s.sections === 1 && s.name === 'Supported' && s.mean === EV_MEANING('supported') && J(s.decl) === J(want) && !!s.rail && s.rail[1] === 'none' &&
+    u.first === 'radial-insp-state radial-insp-state--none' && u.none === 'No evidence recorded' && u.sections === 0 && u.decl.length === 0;
+};
 /* the relation layer's state with nothing selected */
 const relationsAtRest = (r) => r.always.n > 0 && r.always.on === r.always.n && r.always.visible === r.always.n &&
   r.selection.on === 0 && r.selection.visible === 0 && r.never === 0;
@@ -361,7 +413,7 @@ async function run() {
       const shown = await p.ev(geo);
       check('M5 a map mounted in a hidden host and then shown measures and fits as one mounted visible', hidden === shown && p.errors.length === 0);
       const engine = await p.ev('DIAGRAM_RADIAL.VERSION');
-      check('M6 the engine reports its version: 2, the release that admits a declared semantic system', engine === 2, J(engine));
+      check('M6 the engine reports its version: 3, the release whose resolver gives each role its treatment', engine === 3, J(engine));
       await p.close();
     }
 
@@ -973,6 +1025,42 @@ async function run() {
       check('E a host with no stage slot fails as SLOT', r.slot.code === 'SLOT', J(r.slot));
       check('E a host that already carries an instance is refused', r.twice.code === 'HOST', J(r.twice));
       check('E an adapter section for an unlisted module is reported and ignored', J(r.ignored) === '["inspector"]', J(r.ignored));
+      /* the order of the mount's refusals with two faults at once: data the contract refuses, beside an unknown module, a module listed
+         twice, a listed module's hook missing, an unknown text key, or a theme owned with its module unlisted. The module, hook, adapter
+         or text fault is reported, as it was before the data could be read early, and the data's own error only where nothing else is
+         wrong; under Spectral State and under Criterion Assessment alike, each leaving the host as it was */
+      const TWO = `(() => { if (FX.inst.A) { try { FX.inst.A.destroy(); } catch (e) {} FX.inst.A = null; }
+        const snap = () => H.snapshot('A'), base = snap(), out = {};
+        const bad = { spectral: () => { const d = FX.DATA.base(); d.nodes[0].label = { t: 1 }; return d; },
+                      criterion: () => { const d = FX.G.facilities(FX.G.parks()), n = d.nodes.find((x) => x.assessment !== undefined); delete n.assessment; return d; } };
+        const legend = { legend: { headings: { state: 's', line: 'l', shape: 'h' } } };
+        const faults = { alone: [[], {}], unknownModule: [['bogus'], {}], twice: [['legend', 'legend'], legend], hook: [['legend'], {}],
+                         textKey: [[], { text: { foo: 'x' } }], theme: [[], { theme: 'own' }] };
+        for (const sys of Object.keys(bad)) for (const [k, [modules, adapter]] of Object.entries(faults)) {
+          let got; try { DIAGRAM_RADIAL.mount({ host: FX.host('A'), data: bad[sys](), adapter: JSON.parse(JSON.stringify(adapter)), modules }); got = 'mounted'; }
+          catch (e) { got = e.message; }
+          out[sys + '.' + k] = [got, snap() === base]; }
+        return out; })()`;
+      const two = await p.ev(TWO);
+      const ORDER = { unknownModule: 'radial mount MODULE_MISSING: bogus', twice: 'radial mount MOUNT: module listed twice: legend', hook: 'radial mount HOOK_MISSING: legend.headings',
+                      textKey: 'radial mount ADAPTER: unknown text key foo', theme: 'radial mount MODULE_MISSING: theme (adapter.theme is "own")' };
+      const ALONE = { spectral: /^radial contract NODE: node ".*"\.label must be a non-empty string, got an object$/, criterion: /^radial contract NODE_ASSIGNMENT: ".*": every leaf declares its assessment, one of favorable, caution, adverse, unassessed$/ };
+      for (const sys of ['spectral', 'criterion']) {
+        const off = Object.entries(ORDER).filter(([k, want]) => !(two[sys + '.' + k][0] === want && two[sys + '.' + k][1])).map(([k]) => [k, two[sys + '.' + k]]);
+        check(`E order, ${sys === 'spectral' ? 'Spectral State' : 'Criterion Assessment'}: with data the contract refuses beside an unknown module, a module listed twice, a missing hook, an unknown text key or a theme owned without its module, the mount reports that fault in its own words, as before the data was read early; the data alone reports the contract's error; the host is left as it was each time`,
+          off.length === 0 && ALONE[sys].test(two[sys + '.alone'][0]) && two[sys + '.alone'][1], J(off.length ? off : two[sys + '.alone']));
+      }
+      /* its control: an engine copy that throws the contract's error where it assembles the data, early, before the module checks, the
+         order this restores; every two-fault mount then reports the data's error instead, under both systems; the original engine
+         loaded back, the order holds again */
+      const early = await p.ev(`(async () => { const src = await (await fetch('/patterns/diagram-interactive-radial/diagrams-radial-engine.js')).text(),
+          from = '    catch (e) { contractError = e; }\\n'; if (src.split(from).length !== 2) return null;
+        let out; try { (0, eval)(src.replace(from, '    catch (e) { throw e; }\\n')); out = ${TWO}; } finally { (0, eval)(src); }
+        return { planted: out, back: ${TWO} }; })()`);
+      const contractFirst = !!early && ['spectral', 'criterion'].every((sys) => Object.keys(ORDER).every((k) => /^radial contract /.test(early.planted[sys + '.' + k][0])));
+      const restored = !!early && ['spectral', 'criterion'].every((sys) => Object.entries(ORDER).every(([k, want]) => early.back[sys + '.' + k][0] === want));
+      check('X E order control: an engine copy that throws the contract\'s error where it assembles the data fails E order for its reason: every two-fault mount, under both systems, reports the data\'s error instead of the module, hook, adapter or text fault; the original engine loaded back, the order holds again',
+        contractFirst && restored, early ? J({ planted: early.planted['spectral.unknownModule'], back: early.back['spectral.unknownModule'] }) : 'the fault could not be planted: the engine text changed');
       await p.close();
     }
 
@@ -1298,9 +1386,11 @@ async function run() {
       }
 
       /* C20: the shells themselves, opened directly as generated: the reference specimen, the synthetic
-         composition and the facilities composition, each with the complete module stack */
+         composition, the facilities composition, the step-free-access composition and the works-plan
+         composition, each with the complete module stack it lists (the works plan's has no export) */
       for (const [label, file] of [['the reference shell', 'diagram-interactive-radial.html'], ['the synthetic shell', 'diagram-interactive-radial.neutral.html'],
-                                   ['the facilities shell', 'diagram-interactive-radial.facilities.html']]) {
+                                   ['the facilities shell', 'diagram-interactive-radial.facilities.html'], ['the step-free-access shell', 'diagram-interactive-radial.access.html'],
+                                   ['the works-plan shell', 'diagram-interactive-radial.review.html']]) {
         const sh = await open(b, `${base}/patterns/_preview/${file}`, { width: 1600, height: 1000, ready: false });
         await sh.ev(`document.fonts.ready.then(() => new Promise((r) => setTimeout(r, 200)))`);
         const shellAt = async (w, h) => { await sh.size(w, h); await sh.frames(); await sh.ev('new Promise((r) => setTimeout(r, 120))');
@@ -1345,14 +1435,15 @@ async function run() {
       };`;
       const KEYED_ROWS = J(['Favorable', 'Caution', 'Adverse', 'Criterion', 'Direction', 'Scope', 'Basis', 'Rule']);
       const ASSESSED = `RADIAL_MAP.layout.nodes.find((n) => n.kind === 'leaf' && ['favorable', 'caution', 'adverse'].indexOf(n.state) >= 0).id`;
-      const keyedSweep = async (kp) => {
+      /* `want` names the rows the open legend must show, and `pick` an expression naming a leaf whose selection opens the sheet */
+      const keyedSweep = async (kp, want = KEYED_ROWS, pick = ASSESSED) => {
         const press = async () => { const t = await kp.ev('KL.at()'); if (t) await kp.click(t.x, t.y); await settleC(kp); return t; };
         const rows = [], short = [];
         for (const [w, h] of [[1024, 768], [390, 844], [393, 666], [844, 390], [568, 320]]) {
           await kp.size(w, h); await settleC(kp);
           const s0 = await kp.ev('KL.snap()'), t1 = await press(), s1 = await kp.ev('KL.snap()'), r1 = await kp.ev('KL.rows()');
           await press();                                                   /* closed by its trigger */
-          await kp.ev(`RADIAL_MAP.select(${ASSESSED}); true`); await settleC(kp);
+          await kp.ev(`RADIAL_MAP.select(${pick}); true`); await settleC(kp);
           const s2 = await kp.ev('KL.snap()'), t3 = await press();
           await kp.size(w, h + 1); await settleC(kp); await kp.size(w, h); await settleC(kp);   /* the next measure */
           const s3 = await kp.ev('KL.snap()'), r3 = await kp.ev('KL.rows()');
@@ -1363,12 +1454,12 @@ async function run() {
         for (const [w, h] of [[520, 190], [320, 170]]) {
           await kp.size(w, h); await settleC(kp);
           const a = await kp.ev('KL.snap()');
-          await kp.ev(`RADIAL_MAP.select(${ASSESSED}); true`); await settleC(kp);
+          await kp.ev(`RADIAL_MAP.select(${pick}); true`); await settleC(kp);
           const z = await kp.ev('KL.snap()');
           await kp.ev('RADIAL_MAP.select(null); true'); await settleC(kp);
           short.push({ w, h, a, z });
         }
-        const readable = (r) => !!r && r.box >= 72 && J(r.rows.map((x) => x.k)) === KEYED_ROWS && r.rows.every((x) => x.whole && x.canvas && x.onTop);
+        const readable = (r) => !!r && r.box >= 72 && J(r.rows.map((x) => x.k)) === want && r.rows.every((x) => x.whole && x.canvas && x.onTop);
         const unread = (r) => r ? { box: r.box, rows: r.rows.filter((x) => !(x.whole && x.canvas && x.onTop)) } : null;
         const c27 = [], c28 = [], c29 = [];
         rows.forEach((x) => {
@@ -1432,6 +1523,101 @@ async function run() {
         const r = await restoredKey(kp);
         check('C31 the facilities shell at 568x320, the camera away from the Fit, a selection\'s pill under the legend a real press opened: shrunk to 520x190 the legend is set aside, and restored to 568x320, where the pill still leaves the panels less than 72px, it reopens on that first settled measure with the room it first opened with, its three words and five declarations each readable',
           r.ok && kp.errors.length === 0, J(r.d).slice(0, 400));
+        await kp.close();
+      }
+      /* C34-C38: Evidence State's keyed legend, on the step-free-access shell, swept as C27-C29 sweep the
+         facilities shell: offered and opened by a real press, its six word rows (each with the owner's meaning)
+         and three declarations each scrolled whole into the panel and the canvas, on top; withdrawn with every
+         other trigger where the canvas gives no 72px; kept open over the inspector's pill. A wrapper that hides
+         its slot refuses the mount in the system's own words */
+      const ACC = 'diagram-interactive-radial.access.html';
+      {
+        const kp = await open(b, `${base}/patterns/_preview/${ACC}`, { width: 1600, height: 1000, ready: false });
+        await kp.ev(`document.fonts.ready.then(() => new Promise((r) => setTimeout(r, 200)))`);
+        await kp.ev(KL); await settleC(kp);
+        const k = await keyedSweep(kp, J(['Supported', 'Partially supported', 'Weakened', 'Contradicted', 'Unresolved', 'Not yet testable', 'Claim', 'Scope', 'Basis']),
+          `RADIAL_MAP.layout.nodes.find((n) => n.kind === 'leaf' && n.state === 'not-yet-testable').id`);
+        measures.evidenceLegend = k.table;
+        check('C34 the step-free-access shell, keyed, at 1024x768, 390x844, 393x666, 844x390 and 568x320: the legend\'s trigger is offered, a real press opens the legend, and each of its six word rows, with the owner\'s meaning, and its three declarations scrolls whole into the panel and the canvas, on top',
+          k.c27.ok, J(k.c27.fails).slice(0, 400));
+        check('C35 the step-free-access shell at 520x190 and 320x170, with nothing selected and with a selection: every trigger is withdrawn, the trigger row hidden and nothing open',
+          k.c28.ok, J(k.c28.fails).slice(0, 400));
+        check('C36 the step-free-access shell at the same compact sizes, with a not-yet-testable leaf selected: a real press on the legend\'s trigger folds the sheet to its pill and opens the legend, which stays open through the next measure, not set aside, and as readable, where the pill leaves the panels\' own room below 72px at one size at least',
+          k.c29.ok, J({ tight: k.c29.tight, fails: k.c29.fails }).slice(0, 400));
+        /* its slot wrapped in a hidden element: the mount is refused in Evidence State's words, the host left as it was */
+        const door = await kp.ev(`(() => { const host = document.querySelector('[data-radial]'), slot = host.querySelector('[data-radial-slot="legend"]');
+          RADIAL_MAP.destroy(); window.RADIAL_MAP = null;
+          const w = document.createElement('div'); w.setAttribute('hidden', ''); slot.parentNode.insertBefore(w, slot); w.appendChild(slot);
+          const before = host.outerHTML, S = window.RADIAL_ACCESS, N = window.RADIAL_NEUTRAL; let r;
+          try { DIAGRAM_RADIAL.mount({ host, data: S.data, adapter: N.adapterFor(S.data, S.adapter), modules: N.modules }).destroy(); r = { code: 'mounted' }; }
+          catch (e) { r = { code: e.code, msg: e.message, same: host.outerHTML === before }; }
+          w.parentNode.insertBefore(slot, w); w.remove(); return r; })()`);
+        check('C37 the step-free-access shell\'s legend slot in a hidden wrapper: the mount is refused KEY_REQUIRED in Evidence State\'s words, the host left as it was',
+          door.code === 'KEY_REQUIRED' && door.msg === 'radial mount KEY_REQUIRED: an Evidence State instance is drawn keyed only: its legend must be open to every reader, and a wrapper of its legend slot carries hidden' && door.same, J(door));
+        check('C38 no uncaught error on the step-free-access shell through the sweep', kp.errors.length === 0, kp.errors.join(' | '));
+        /* C44: the evidence section is the owner's. The composition mounted again with an adapter whose inspector sections hold
+           no state section: a not-yet-testable leaf still shows, first after its title, its owner word and meaning, the claim,
+           scope and basis, each labeled, and the dashed rail; a supported leaf the same with no rail; an unrecorded leaf No
+           evidence recorded */
+        const owned = await kp.ev(STATE_OMITTED('RADIAL_ACCESS', ['not-yet-testable', 'supported', 'unrecorded']));
+        check('C44 the step-free-access shell with an adapter whose inspector sections hold no state section: the owner draws it first, so a not-yet-testable leaf shows Not yet testable, the owner\'s meaning, Claim, Scope and Basis each labeled, the hollow dot and the 2px dashed lavender-gray rail; a supported leaf the same with no rail; an unrecorded leaf No evidence recorded; no error',
+          evStateOwned(owned) && kp.errors.length === 0, J(Object.assign({}, owned, { errors: kp.errors })).slice(0, 600));
+        await kp.close();
+      }
+      /* C45: under Criterion Assessment and Spectral State nothing changes: an adapter whose sections hold no state section
+         gets none, on the facilities shell and on the synthetic shell */
+      {
+        const got = {};
+        for (const [file, global, role] of [['diagram-interactive-radial.facilities.html', 'RADIAL_FACILITIES', 'favorable'], ['diagram-interactive-radial.neutral.html', 'RADIAL_SPECIMEN', 'earned']]) {
+          const sp = await open(b, `${base}/patterns/_preview/${file}`, { width: 1600, height: 1000, ready: false });
+          await sp.ev(`document.fonts.ready.then(() => new Promise((r) => setTimeout(r, 200)))`);
+          got[global] = Object.assign(await sp.ev(STATE_OMITTED(global, [role])), { role, errors: sp.errors.length });
+          await sp.close();
+        }
+        const none = (r) => r.dropped > 0 && r.errors === 0 && !!r.roles[r.role] && r.roles[r.role].rows === 0 && r.roles[r.role].sections === 0 && r.roles[r.role].name === null;
+        check('C45 under Criterion Assessment (the facilities shell, a favorable leaf) and Spectral State (the synthetic shell, an earned leaf), an adapter whose inspector sections hold no state section gets none from the owner, as before; no error',
+          none(got.RADIAL_FACILITIES) && none(got.RADIAL_SPECIMEN), J(got).slice(0, 400));
+      }
+      /* C39-C43: Review State's keyed legend, on the works-plan shell, swept as C34-C36 sweep the step-free-access shell: its five
+         word rows and its subject each scrolled whole into the panel and the canvas, on top; withdrawn with every other trigger where
+         the canvas gives no 72px; kept open over the pill a decided selection opens. A wrapper that hides its slot refuses the mount in
+         the system's own words, and so does the shell's module list with the export added, its module loaded for the attempt */
+      const REV = 'diagram-interactive-radial.review.html';
+      {
+        const kp = await open(b, `${base}/patterns/_preview/${REV}`, { width: 1600, height: 1000, ready: false });
+        await kp.ev(`document.fonts.ready.then(() => new Promise((r) => setTimeout(r, 200)))`);
+        await kp.ev(KL); await settleC(kp);
+        const k = await keyedSweep(kp, J(['Proposed', 'Correction requested', 'Open question', 'Accepted', 'Declined', 'Subject']),
+          `RADIAL_MAP.layout.nodes.find((n) => n.kind === 'leaf' && n.state === 'correction-requested').id`);
+        measures.reviewLegend = k.table;
+        check('C39 the works-plan shell, keyed, at 1024x768, 390x844, 393x666, 844x390 and 568x320: the legend\'s trigger is offered, a real press opens the legend, and each of its five word rows and its subject scrolls whole into the panel and the canvas, on top',
+          k.c27.ok, J(k.c27.fails).slice(0, 400));
+        check('C40 the works-plan shell at 520x190 and 320x170, with nothing selected and with a selection: every trigger is withdrawn, the trigger row hidden and nothing open',
+          k.c28.ok, J(k.c28.fails).slice(0, 400));
+        check('C41 the works-plan shell at the same compact sizes, with a decided leaf selected: a real press on the legend\'s trigger folds the sheet to its pill and opens the legend, which stays open through the next measure, not set aside, and as readable, where the pill leaves the panels\' own room below 72px at one size at least',
+          k.c29.ok, J({ tight: k.c29.tight, fails: k.c29.fails }).slice(0, 400));
+        /* its slot wrapped in a hidden element, then the shell's own modules with the export added: each mount is refused in Review
+           State's words, the host left as it was */
+        const door = await kp.ev(`(async () => { const host = document.querySelector('[data-radial]'), slot = host.querySelector('[data-radial-slot="legend"]');
+          /* the shell loads no export module: it is loaded here, so a list naming it reaches the refusal */
+          await new Promise((res, rej) => { const s = document.createElement('script'); s.src = '../diagram-interactive-radial/diagrams-radial-export.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+          RADIAL_MAP.destroy(); window.RADIAL_MAP = null;
+          const S = window.RADIAL_REVIEW, N = window.RADIAL_NEUTRAL, mods = N.modules.filter((m) => m !== 'export'), out = {};
+          const attempt = (adapter, modules) => { const before = host.outerHTML;
+            try { DIAGRAM_RADIAL.mount({ host, data: S.data, adapter, modules }).destroy(); return { code: 'mounted' }; }
+            catch (e) { return { code: e.code, msg: e.message, same: host.outerHTML === before }; } };
+          const w = document.createElement('div'); w.setAttribute('hidden', ''); slot.parentNode.insertBefore(w, slot); w.appendChild(slot);
+          out.hidden = attempt(N.adapterFor(S.data, S.adapter), mods);
+          w.parentNode.insertBefore(slot, w); w.remove();
+          const a = N.adapterFor(S.data, S.adapter); a.export = { filenameBase: 'radial-review', profiles: { page: true } };
+          out.exported = attempt(a, N.modules);
+          out.control = attempt(N.adapterFor(S.data, S.adapter), mods);
+          window.RADIAL_MAP = DIAGRAM_RADIAL.mount({ host, data: S.data, adapter: N.adapterFor(S.data, S.adapter), modules: mods });
+          return out; })()`);
+        check('C42 the works-plan shell\'s legend slot in a hidden wrapper is refused KEY_REQUIRED, and its modules with the export added RECORD_WHOLE, each in Review State\'s words and leaving the host as it was; as published it mounts',
+          door.hidden.code === 'KEY_REQUIRED' && door.hidden.msg === 'radial mount KEY_REQUIRED: a Review State instance is drawn keyed only: its legend must be open to every reader, and a wrapper of its legend slot carries hidden' && door.hidden.same &&
+          door.exported.code === 'RECORD_WHOLE' && /^radial mount RECORD_WHOLE: a Review State instance exports no image: /.test(door.exported.msg) && door.exported.same && door.control.code === 'mounted', J(door));
+        check('C43 no uncaught error on the works-plan shell through the sweep', kp.errors.length === 0, kp.errors.join(' | '));
         await kp.close();
       }
       /* C32-C33: the key is open to every reader, or the mount is refused. The same shell, its legend slot
@@ -1583,6 +1769,22 @@ async function run() {
         check('X13 control: an open-key check that walks past the element holding the map fails C33 for its intended reason: the hidden canvas is refused KEY_REQUIRED; C32 still passes',
           planted && x.c32.ok && !x.c33.ok && fails.length === 1 && fails[0][0] === 'the canvas, which holds the stage, hidden with the key' && fails[0][1] === 'KEY_REQUIRED',
           planted ? J(fails).slice(0, 400) : 'the fault could not be planted: the module text changed');
+        await kx.close();
+      }
+      /* X14: the owner's state section planted back to Review State alone, out of a copy of the inspector */
+      {
+        const kx = await open(b, `${base}/patterns/_preview/diagram-interactive-radial.access.html`, { width: 1600, height: 1000, ready: false });
+        await kx.ev(`document.fonts.ready.then(() => new Promise((r) => setTimeout(r, 200)))`);
+        const planted = await kx.ev(`(async () => { const src = await (await fetch('/patterns/diagram-interactive-radial/diagrams-radial-inspector.js')).text();
+          const from = "        if (t.type === 'item' && (M.system.record || (M.system.inspect && M.system.inspect.declarations)) &&";
+          if (src.split(from).length !== 2) return false;
+          (0, eval)(src.replace(from, "        if (t.type === 'item' && M.system.record &&"));
+          return true; })()`);
+        const x = planted ? await kx.ev(STATE_OMITTED('RADIAL_ACCESS', ['not-yet-testable', 'supported', 'unrecorded'])) : null;
+        const gone = (r) => !!r && r.first !== null && !/radial-insp-state/.test(r.first) && r.sections === 0 && r.rows === 0 && r.name === null && r.decl.length === 0 && r.rail === null && r.none === null;
+        check('X14 control: an inspector copy that draws the state section itself under Review State alone fails C44 for its intended reason: with the adapter\'s state section stripped, no leaf shows its evidence, not yet testable no word, meaning, declaration or rail, unrecorded no line',
+          planted && !evStateOwned(x) && x.dropped > 0 && ['not-yet-testable', 'supported', 'unrecorded'].every((role) => gone(x.roles[role])),
+          planted ? J(x).slice(0, 400) : 'the fault could not be planted: the module text changed');
         await kx.close();
       }
     }

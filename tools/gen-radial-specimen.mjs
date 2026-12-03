@@ -2,7 +2,7 @@
 /* gen-radial-specimen.mjs — the deterministic content of the interactive radial pattern's
    specimen and of its owner tests.
 
-     node tools/gen-radial-specimen.mjs           write the two sources
+     node tools/gen-radial-specimen.mjs           write the four sources
      node tools/gen-radial-specimen.mjs --check   exit 1 when a written source differs
 
    SYNTHETIC CONTENT. A fictional city's park system, Vellmark: district > kind of place > place.
@@ -19,6 +19,25 @@
    unassessed. The facilities lists are the generator's own, declared exhaustive for the exercise,
    so a facility a place does not list is absent rather than unrecorded. No draw is added: the
    assessment is derived from the data the seed already makes, and the parks geometry is untouched.
+
+   STEP-FREE ACCESS. The same specimen again, unchanged, under Evidence State, on one claim: the place
+   can be entered and crossed step-free from its main entrance. Each place's evidence is derived from
+   its generated status and surface, with no new draw: a proposed place is not yet testable, since it is
+   not built; a closed place was not surveyed and records no evidence (unrecorded, the structural wash);
+   one under renovation is unresolved; otherwise a paved place is supported, a lawn or a waterside place
+   partially supported, a wooded one weakened and a structure-led one, entered by steps, contradicted.
+   Every one of the six roles occurs, and unrecorded too. The survey is synthetic, written for the
+   exercise; it records evidence on a claim and is no verdict on any place.
+
+   WORKS PLAN. The same specimen once more, unchanged, under Review State: each place's recorded
+   decision on whether it enters a synthetic 2027 works plan that adds a toilet or a drinking-water
+   fountain where a place lacks one. Each record is derived from the place's generated facilities and
+   status, with no new draw: a place with both has nothing to add, so no decision is recorded (none,
+   the structural wash); otherwise an open place's request is accepted (with a condition where it lacks
+   both), a seasonal one's proposed, one under renovation's sent back with a correction requested, a
+   proposed place's left an open question until it is built, and a closed place's declined. All five
+   outcomes occur, and none too. The plan, its decisions and their actors are synthetic, written for
+   the exercise; a record reports a decision and authorizes nothing.
 
    SHAPES. Besides the specimen, the same content is cut into hierarchy shapes the owner tests
    run through one layout: base (district > kind > place), shallow (no middle tier), ragged
@@ -327,6 +346,73 @@ export const FACILITIES_ADAPTER = Object.assign(JSON.parse(JSON.stringify(ADAPTE
   }
 });
 
+/* step-free access: the specimen under Evidence State, derived and never drawn again. The role follows
+   a place's status first, then its surface: a proposed place is not built, so no meaningful test is
+   available; a closed place was not surveyed, so no evidence is recorded; works under way leave the claim
+   unresolved; otherwise the surface decides */
+export const ACCESS_SEMANTIC = {
+  system: 'evidence-state',
+  claim: 'the place can be entered and crossed step-free from its main entrance',
+  scope: 'every place in the fictional Vellmark park system, built or proposed; groups take no evidence',
+  basis: 'a synthetic route survey derived from each place\u2019s generated surface and status, with no new draw; closed places were not surveyed'
+};
+const ACCESS_SURFACE = { paved: 'supported', lawn: 'partially-supported', water: 'partially-supported', wooded: 'weakened', built: 'contradicted' };
+export function evidenceFor(n) {
+  const status = (n.data || {}).status;
+  if (status === 'proposed') return 'not-yet-testable';
+  if (status === 'closed') return 'unrecorded';
+  if (status === 'under renovation') return 'unresolved';
+  return ACCESS_SURFACE[n.kind];
+}
+export function access(D = parks()) {
+  const c = JSON.parse(JSON.stringify(specimen(D)));
+  delete c.states;
+  c.semantic = Object.assign({}, ACCESS_SEMANTIC);
+  c.nodes.forEach((n) => { if (n.kind !== undefined) { delete n.state; n.evidence = evidenceFor(n); } });
+  return c;
+}
+export const ACCESS_ADAPTER = Object.assign(JSON.parse(JSON.stringify(ADAPTER)), {
+  legend: {
+    headings: { state: 'color = evidence on step-free access', line: 'line = link kind', shape: 'shape = surface' },
+    bound: 'Distance from the center is depth and wedge width is size; position and adjacency encode nothing. Color is the evidence on the declared claim only, never a verdict on what is true. A proposed place cannot be tested until it is built; a closed place was not surveyed and keeps the structural wash.'
+  }
+});
+
+/* the works plan: the specimen under Review State, derived and never drawn again. A place's record
+   follows what it lacks first, then its status; each names the request it concerns, who decided or
+   decides, the plan as its scope, and a condition where one is material */
+export const REVIEW_SEMANTIC = {
+  system: 'review-state',
+  subject: 'which places enter the synthetic 2027 works plan, which adds a toilet or a drinking-water fountain where a place lacks one'
+};
+const REVIEW_SCOPE = 'the 2027 works plan';
+const WORKS = { toilets: 'a toilet', 'water fountain': 'a drinking-water fountain' };
+export function reviewFor(n) {
+  const d = n.data || {}, lacks = ['toilets', 'water fountain'].filter((f) => !(d.facilities || []).includes(f));
+  if (!lacks.length) return { outcome: 'none' };
+  const object = 'works request for ' + lacks.map((f) => WORKS[f]).join(' and ') + ', v1';
+  if (d.status === 'open') return lacks.length === 2
+    ? { outcome: 'accepted', object, actor: 'parks board', scope: REVIEW_SCOPE, condition: 'the toilet is built first; the fountain waits for the 2028 plan' }
+    : { outcome: 'accepted', object, actor: 'parks board', scope: REVIEW_SCOPE };
+  if (d.status === 'seasonal') return { outcome: 'proposed', object, actor: 'district facilities officer', scope: REVIEW_SCOPE };
+  if (d.status === 'under renovation') return { outcome: 'correction-requested', object, actor: 'renovation project lead', scope: REVIEW_SCOPE };
+  if (d.status === 'proposed') return { outcome: 'open', object, actor: 'parks board decides', scope: REVIEW_SCOPE, condition: 'until the place is built' };
+  return { outcome: 'declined', object, actor: 'parks board', scope: REVIEW_SCOPE };
+}
+export function review(D = parks()) {
+  const c = JSON.parse(JSON.stringify(specimen(D)));
+  delete c.states;
+  c.semantic = Object.assign({}, REVIEW_SEMANTIC);
+  c.nodes.forEach((n) => { if (n.kind !== undefined) { delete n.state; n.review = reviewFor(n); } });
+  return c;
+}
+export const REVIEW_ADAPTER = Object.assign(JSON.parse(JSON.stringify(ADAPTER)), {
+  legend: {
+    headings: { state: 'color = decision on the 2027 works plan', line: 'line = link kind', shape: 'shape = surface' },
+    bound: 'Distance from the center is depth and wedge width is size; position and adjacency encode nothing. Color is the recorded decision on the declared subject only, never an approval of a place. Select a place to read its whole record: what it concerns, who decided and its scope.'
+  }
+});
+
 export function source() {
   const head = '/* diagram-interactive-radial.source.js — GENERATED by tools/gen-radial-specimen.mjs. Do not edit.\n' +
     '   The specimen: a fictional city park system (synthetic, seed ' + SEED + ') and its adapter.\n' +
@@ -339,6 +425,18 @@ export function facilitiesSource() {
     '   DOWNSTREAM: replace this file with your own data and adapter; the contract is in README.md. */\n';
   return head + 'window.RADIAL_FACILITIES = ' + JSON.stringify({ data: facilities(), adapter: FACILITIES_ADAPTER }) + ';\n';
 }
+export function accessSource() {
+  const head = '/* diagram-interactive-radial.access.source.js — GENERATED by tools/gen-radial-specimen.mjs. Do not edit.\n' +
+    '   Step-free access: the specimen park system (synthetic, seed ' + SEED + ') under Evidence State, and its adapter.\n' +
+    '   DOWNSTREAM: replace this file with your own data and adapter; the contract is in README.md. */\n';
+  return head + 'window.RADIAL_ACCESS = ' + JSON.stringify({ data: access(), adapter: ACCESS_ADAPTER }) + ';\n';
+}
+export function reviewSource() {
+  const head = '/* diagram-interactive-radial.review.source.js — GENERATED by tools/gen-radial-specimen.mjs. Do not edit.\n' +
+    '   The works plan: the specimen park system (synthetic, seed ' + SEED + ') under Review State, and its adapter.\n' +
+    '   DOWNSTREAM: replace this file with your own data and adapter; the contract is in README.md. */\n';
+  return head + 'window.RADIAL_REVIEW = ' + JSON.stringify({ data: review(), adapter: REVIEW_ADAPTER }) + ';\n';
+}
 
 /* ------------------------------------------------------------ command line -- */
 const isMain = typeof process !== 'undefined' && process.argv && process.argv[1] &&
@@ -349,7 +447,9 @@ if (isMain) {
   const { fileURLToPath } = await import('node:url');
   const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
   const OUTS = [['patterns/diagram-interactive-radial/diagram-interactive-radial.source.js', source],
-                ['patterns/diagram-interactive-radial/diagram-interactive-radial.facilities.source.js', facilitiesSource]];
+                ['patterns/diagram-interactive-radial/diagram-interactive-radial.facilities.source.js', facilitiesSource],
+                ['patterns/diagram-interactive-radial/diagram-interactive-radial.access.source.js', accessSource],
+                ['patterns/diagram-interactive-radial/diagram-interactive-radial.review.source.js', reviewSource]];
   const args = process.argv.slice(2);
   if (args.some((a) => a !== '--check')) { console.error('usage: gen-radial-specimen.mjs [--check]'); process.exit(2); }
   if (args.includes('--check')) {

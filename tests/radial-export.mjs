@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 /* radial-export.mjs — the export harness of the interactive radial pattern: the export module's
    page and diagram plates, on the synthetic specimen, and the page plate with its key on the
-   visitor-facilities composition, the specimen under Criterion Assessment (E23-E28).
+   visitor-facilities composition, the specimen under Criterion Assessment (E23-E28), and on the
+   step-free-access composition, the specimen under Evidence State (E29-E34); and, on the works-plan
+   composition, the specimen under Review State, the refusal of every image export (E35-E37).
 
      node tests/radial-export.mjs              run every check; exit 1 on any failure
      node tests/radial-export.mjs --out DIR    and keep the review PNGs and test-results.json in DIR
@@ -518,6 +520,215 @@ try {
                  state: (pageL.svg.match(/--state-/g) || []).length, tokens: plateTokens(pageL.svg).filter((t) => /^--state-/.test(t)).length };
   check('E28b', 'negative control: E26\'s reading fails on the specimen\'s page plate, for its reasons: no Favorable, no Criterion Assessment heading, --state- tokens',
     ctlK.missing === 'Favorable' && !ctlK.heading && ctlK.state > 0 && ctlK.tokens > 0, ctlK);
+
+  /* ---------------------------------------- E29-E34 Evidence State -- */
+  /* The step-free-access composition, the specimen under Evidence State: keyed too, and exported with its key.
+     Its refusals are the keyed system's, in its own words; its plate carries the six words, the system's name,
+     the claim, scope and basis and the owner note, and not yet testable keeps its contract in the plate: its
+     key swatch a dashed circle with no fill, and its marks hollow and dashed. */
+  const WHYE = 'an Evidence State instance';
+  const refusedE = await ev(`(() => { const out = {}, B = { diagram: { profiles: { page: true, diagram: true } }, diagramOnly: { profiles: { diagram: true } },
+      legendOff: { profiles: { page: { legend: false } } } };
+    for (const k of Object.keys(B)) { try { FX.mount(B[k], 'access'); out[k] = 'mounted'; } catch (e) { out[k] = [e.name, e.code, e.message, FX.host.outerHTML === FX.pristine]; } }
+    FX.map = null; return out; })()`);
+  const wantE = { diagram: mk(`export.profiles.diagram is refused: ${WHYE} exports the page plate with its key`),
+                  diagramOnly: mk(`export.profiles.diagram is refused: ${WHYE} exports the page plate with its key`),
+                  legendOff: mk(`export.profiles.page.legend cannot be off: ${WHYE} exports its key`) };
+  check('E29', 'Evidence State: the diagram plate and a page plate with its legend off fail the mount (MountError HOOK_MISSING, in the system\'s words) and leave the host as it was',
+    JSON.stringify(refusedE) === JSON.stringify(wantE), refusedE);
+  const keylessE = await ev(`(() => { if (FX.map) { FX.map.destroy(); FX.map = null; }
+    const S = window.RADIAL_ACCESS, a = JSON.parse(JSON.stringify(S.adapter)), out = {};
+    a.export = Object.assign(FX.section(), { filenameBase: 'radial-access', profiles: { page: true } });
+    const attempt = (modules) => { try { window.DIAGRAM_RADIAL.mount({ host: FX.host, data: S.data, adapter: a, modules }).destroy(); return 'mounted'; }
+      catch (e) { return [e.name, e.code, e.message, FX.host.outerHTML === FX.pristine]; } };
+    out.noLegend = attempt(['chrome', 'export']);
+    const sheet = Array.from(document.styleSheets).find((s) => s.href && /evidence-state\\.css$/.test(s.href));
+    sheet.disabled = true; out.noSheet = attempt(['legend', 'chrome', 'export']); sheet.disabled = false;
+    out.restored = attempt(['legend', 'chrome', 'export']);
+    return out; })()`);
+  check('E30', 'Evidence State: a plate without its key is impossible at the mount: no legend module (MountError KEY_REQUIRED), no Evidence State stylesheet (MountError TOKENS), each before anything is drawn; with both it mounts',
+    JSON.stringify(keylessE.noLegend) === JSON.stringify(['MountError', 'KEY_REQUIRED', `radial mount KEY_REQUIRED: ${WHYE} is drawn keyed only: list the legend module`, true]) &&
+    JSON.stringify(keylessE.noSheet) === JSON.stringify(['MountError', 'TOKENS', 'radial mount TOKENS: --evidence-supported does not resolve in the host; load colors_and_type.css and the Evidence State stylesheet', true]) &&
+    keylessE.restored === 'mounted', keylessE);
+  await ev(`(FX.mount({}, 'access'), true)`);
+  const ec = await ev(`Array.from(document.querySelectorAll('.radial-export-control')).map((b) => [b.type, b.textContent, b.parentNode.getAttribute('data-radial-slot')])`);
+  const ed = await run('diagram');
+  check('E31', 'Evidence State: one control, "PNG page"; run("diagram") is refused as no such profile',
+    JSON.stringify(ec) === JSON.stringify([['button', 'PNG page', 'export']]) && ed.ok === false && ed.reason === 'no such profile', { controls: ec, diagram: ed });
+  /* the page plate: the six words, then the system's name and each declaration's label then value, then the owner note;
+     the base tokens and the six evidence tokens only; no Spectral State token and no word for unrecorded. Not yet
+     testable's key swatch is a dashed circle with no fill, and its marks keep their class and a rule with no fill and
+     a dashed edge */
+  const SEME = await ev('window.RADIAL_ACCESS.data.semantic');
+  const EVW = ['Supported', 'Partially supported', 'Weakened', 'Contradicted', 'Unresolved', 'Not yet testable'];
+  const EVR = ['supported', 'partially-supported', 'weakened', 'contradicted', 'unresolved', 'not-yet-testable'];
+  /* each role's meaning as evidence-state.md states it, read from the owner file, never from the resolver */
+  const EVMD = fs.readFileSync(path.join(ROOT, 'evidence-state.md'), 'utf8');
+  const EVM = EVR.map((r) => (new RegExp('^- \\*\\*`' + r + '`\\*\\* // (.+)$', 'm').exec(EVMD) || [])[1] || null);
+  const NOTEE = 'A gray mark records no evidence. Not yet testable is drawn hollow and dashed, never filled.';
+  const keyOrderE = [...EVW.flatMap((w, i) => [w, EVM[i]]), 'EVIDENCE STATE', ...[['claim', 'Claim'], ['scope', 'Scope'], ['basis', 'Basis']].flatMap(([f, l]) => [l, SEME[f]]), NOTEE];
+  const missingE = (s) => { const t = legendText(s); let at = 0; for (const w of keyOrderE) { const i = t.indexOf(' ' + w + ' ', at); if (i < 0) return w; at = i + w.length + 1; } return null; };
+  /* every role's row whole: its owner word, then its owner meaning exactly, then the next row's word (the system's
+     heading after the last), nothing between; the first role whose row is not, or null */
+  const rowsE = (s) => { const t = legendText(s); const i = EVR.findIndex((r, j) => !EVM[j] || t.indexOf(' ' + EVW[j] + ' ' + EVM[j] + ' ' + (EVW[j + 1] || 'EVIDENCE STATE') + ' ') < 0); return i < 0 ? null : EVR[i]; };
+  const TOKE = ['--fg-1', '--fg-2', '--fg-3', '--bg-from', '--bg-to', ...EVR.map((r) => '--evidence-' + r)];
+  /* the key's six swatches, in order, by element and style; and every rule the plate gives a hollow mark, by element,
+     and a hollow ring's chip */
+  const swatchesE = (s) => (s.slice(s.indexOf('radial-plate-legend'), s.indexOf('radial-plate-caption-block')).match(/<(rect|circle)\b[^>]*style="[^"]*--evidence-[^"]*"/g) || []).map((x) => [/^<(\w+)/.exec(x)[1], /style="([^"]*)"/.exec(x)[1]]);
+  const plateRulesE = (s, cls) => s.slice(0, Math.max(0, s.indexOf('</style>'))).split('}').filter((x) => new RegExp(cls + '[^{]*\\{').test(x)).map((x) => { const b = x.slice(x.indexOf('{') + 1);
+    return [(/(?:^|;)fill:([^;]*)/.exec(b) || [])[1], (/stroke-dasharray:([^;]*)/.exec(b) || [])[1], (/ ([a-z]+)\.radial-(?:mark|chip)\b/.exec(x) || [])[1]]; });
+  const hollowRulesE = (s) => plateRulesE(s, 'radial-mark--hollow'), chipRulesE = (s) => plateRulesE(s, 'radial-chip--hollow');
+  /* a dash, not a solid edge: a dasharray whose every dash and gap is longer than nothing ('2.4px, 0px' draws a solid edge) */
+  const dashed = (v) => { const xs = String(v || '').split(/[\s,]+/).filter(Boolean).map((x) => /^[\d.]+(px)?$/.test(x) ? parseFloat(x) : NaN); return xs.length > 0 && xs.every((x) => x > 0); };
+  const swatchDash = (st) => (/stroke-dasharray: ([^;]*)/.exec(st || '') || [])[1];
+  const hollowMarksE = (s) => (s.match(/<[a-z]+ class="radial-mark radial-mark--hollow"/g) || []).length;
+  /* the key's rails: each line in the legend column, its style and ends; and not yet testable's swatch, a dashed circle, by its center */
+  const railsE = (s) => { const leg = s.slice(s.indexOf('radial-plate-legend'), s.indexOf('radial-plate-caption-block'));
+    return (leg.match(/<line\b[^>]*>/g) || []).map((x) => [(/style="([^"]*)"/.exec(x) || [])[1], ...['x1', 'y1', 'x2', 'y2'].map((k) => +(new RegExp(' ' + k + '="([-\\d.]+)"').exec(x) || [])[1])]); };
+  const nytAtE = (s) => { const c = /<circle\b[^>]*style="[^"]*--evidence-not-yet-testable[^"]*"[^>]*>/.exec(s.slice(s.indexOf('radial-plate-legend'))); return c ? [+/ cx="([-\d.]+)"/.exec(c[0])[1], +/ cy="([-\d.]+)"/.exec(c[0])[1]] : null; };
+  const railOk = (x) => x.rails.length === 1 && x.rails[0][0] === 'fill: none; stroke: var(--evidence-not-yet-testable); stroke-width: 2; stroke-dasharray: 4 3' && !!x.nytAt &&
+    x.rails[0][1] === x.rails[0][3] && x.rails[0][1] < x.nytAt[0] - 5 && x.rails[0][2] < x.nytAt[1] - 5 && x.rails[0][4] > x.nytAt[1] + 5;
+  const readE = (r) => { const s = r.svg || ''; const d = r.png ? ihdr(save(r, r.filename)) : null;
+    return { ok: r.ok, reason: r.reason, filename: r.filename, theme: r.theme, png: d && `${d.width}x${d.height}`, missing: missingE(s), rows: rowsE(s),
+             heading: /class="radial-plate-heading"[^>]*>(?:<tspan>)?EVIDENCE STATE</.test(s), tokens: plateTokens(s), swatches: swatchesE(s),
+             hollow: hollowMarksE(s), rules: hollowRulesE(s), chips: chipRulesE(s), state: (s.match(/--state-/g) || []).length, unrecorded: (s.match(/Unrecorded|No evidence recorded/g) || []).length,
+             rails: railsE(s), nytAt: nytAtE(s) }; };
+  const keyPlateE = async (scheme) => { await theme(scheme); return readE(await run('page')); };
+  /* the 21 marks hollow and dashed, by every rule the plate gives them, polygon, rect and circle, and a hollow ring's chip by
+     its own: no fill, and every dash and gap longer than nothing */
+  const hollowOk = (x) => x.hollow === 21 && JSON.stringify(x.rules.map((r) => r[2]).sort()) === JSON.stringify(['circle', 'polygon', 'rect']) &&
+    x.rules.every(([f, da]) => f === 'rgba(0, 0, 0, 0)' && dashed(da)) && x.chips.length > 0 && x.chips.every(([f, da]) => f === 'rgba(0, 0, 0, 0)' && dashed(da));
+  /* which of them is not dashed: each rule's element, the chip, the key's swatch */
+  const undashedE = (x) => [...x.rules.filter(([, da]) => !dashed(da)).map((r) => r[2]), ...(x.chips.some(([, da]) => !dashed(da)) ? ['chip'] : []),
+    ...(x.swatches[5] && !dashed(swatchDash(x.swatches[5][1])) ? ['swatch'] : [])];
+  const plateOkE = (x, t) => x.ok && x.theme === t && x.filename === `radial-access-page-3840x2880-${t}.png` && x.png === '3840x2880' && x.missing === null && x.rows === null && x.heading &&
+    JSON.stringify(x.tokens) === JSON.stringify(TOKE) && x.state === 0 && x.unrecorded === 0 && x.swatches.length === 6 &&
+    x.swatches.slice(0, 5).every(([el, st], i) => el === 'rect' && st === 'fill: var(--evidence-' + EVR[i] + ')') &&
+    x.swatches[5][0] === 'circle' && /^fill: none; stroke: var\(--evidence-not-yet-testable\);/.test(x.swatches[5][1]) && dashed(swatchDash(x.swatches[5][1])) && hollowOk(x) && railOk(x);
+  const shortE = (x) => Object.assign({}, x, { rules: x.rules.map((r) => r[2] + ' ' + r[1]), chips: x.chips.map((r) => r[1]) });
+  const epL = await keyPlateE('light'), epD = await keyPlateE('dark');
+  await theme(null);
+  check('E32', 'Evidence State, the page plate, light: the six words, each followed by its meaning exactly as evidence-state.md gives it, then the heading "Evidence State", each declaration\'s label and value and the owner note in the legend column; the base and --evidence-* tokens only; Not yet testable\'s swatch a dashed circle with no fill, every dash and gap of it longer than nothing, and its row alone a 2px dashed lavender-gray rail at the column\'s edge, beside its swatch and words; its 21 marks hollow and dashed, the plate\'s rule for each element (polygon, rect, circle) and a ring\'s chip every dash and gap longer than nothing; no --state- and no unrecorded word anywhere',
+    plateOkE(epL, 'light'), shortE(epL));
+  check('E33', 'Evidence State, the page plate, dark: the same key, each word with its meaning and its rail included, declarations, note, tokens and hollow marks, no --state- and no unrecorded word', plateOkE(epD, 'dark'), shortE(epD));
+  /* planted before the click: not yet testable's marks drawn with a solid edge; E32's reading of the plate then fails on
+     its hollow marks alone; the plant removed, it passes again */
+  const planted = async (css) => ev(`(async () => { const st = document.createElement('style');
+    st.textContent = ${JSON.stringify(css)}; document.head.appendChild(st);
+    let r; try { r = await FX.exp.run('page'); } catch (e) { r = { ok: false, reason: e.reason }; } finally { st.remove(); }
+    return { ok: r.ok, svg: r.svg || '' }; })()`);
+  const solid = await planted('.radial-node .radial-mark.radial-mark--hollow:not(.surface-fill) { stroke-dasharray: none !important; }');
+  const solidRead = { ok: solid.ok, hollow: hollowMarksE(solid.svg), rules: hollowRulesE(solid.svg), chips: chipRulesE(solid.svg), missing: missingE(solid.svg) };
+  check('E34a', 'negative control: not yet testable\'s marks planted with a solid edge before the click fail E32\'s reading of their plate rules, every one undashed, with the key intact',
+    solidRead.ok && !hollowOk(solidRead) && solidRead.hollow === 21 && solidRead.rules.length > 0 && solidRead.rules.every(([, da]) => da === 'none') && solidRead.missing === null,
+    { hollow: solidRead.hollow, rules: solidRead.rules.slice(0, 3), missing: solidRead.missing });
+  /* planted before the click, the exact solid dash '2.4px, 0px' (a dash with no gap): on the polygon and rect marks, on the
+     circle marks, on a ring's chip; each fails E32's reading on that element alone, the key intact */
+  const zeroGap = [['E34d', 'the polygon and rect marks', ':is(polygon, rect).radial-mark.radial-mark--hollow', ['polygon', 'rect']],
+                   ['E34e', 'the circle marks', 'circle.radial-mark.radial-mark--hollow', ['circle']],
+                   ['E34f', 'a ring\'s chip', '.radial-chip.radial-chip--hollow', ['chip']]];
+  for (const [id, what, sel, want] of zeroGap) {
+    const z = await planted('.radial-node ' + sel + ' { stroke-dasharray: 2.4px 0px !important; }'), zr = readE(Object.assign({}, z, { png: null }));
+    check(id, `negative control: ${what} planted with the dash '2.4px, 0px' before the click fail E32's reading, undashed on that element alone, with the key whole`,
+      z.ok && !hollowOk(zr) && JSON.stringify(undashedE(zr).sort()) === JSON.stringify(want.slice().sort()) && zr.missing === null && zr.rows === null && railOk(zr),
+      { undashed: undashedE(zr), rules: zr.rules.map((r) => r[2] + ' ' + r[1]), chips: zr.chips.map((r) => r[1]) });
+  }
+  /* a copy of the export module planted to draw the key's hollow swatch with the dash '2.4px, 0px', loaded into the page and
+     mounted: E32's reading fails on the swatch alone; loaded back, the swatch is dashed again */
+  const zeroSwatch = await ev(`(async () => { const src = await (await fetch('../patterns/diagram-interactive-radial/diagrams-radial-export.js')).text(),
+      from = "stroke-width: 2; stroke-dasharray: 2.4 1.53' })"; if (src.split(from).length !== 2) return { anchor: false };
+    const out = { anchor: true }; try { (0, eval)(src.replace(from, "stroke-width: 2; stroke-dasharray: 2.4px, 0px' })")); FX.mount({}, 'access');
+      const r = await FX.exp.run('page'); out.svg = r.svg; } finally { (0, eval)(src); FX.mount({}, 'access'); }
+    out.back = (await FX.exp.run('page')).svg; return out; })()`);
+  const zsr = zeroSwatch.anchor ? readE({ svg: zeroSwatch.svg, ok: true }) : null, zsb = zeroSwatch.anchor ? readE({ svg: zeroSwatch.back, ok: true }) : null;
+  check('E34g', 'negative control: the export module planted to draw the key\'s hollow swatch with the dash \'2.4px, 0px\' fails E32\'s reading on the swatch alone, the marks dashed and the key\'s words whole; loaded back, the swatch is dashed again',
+    !!zsr && JSON.stringify(undashedE(zsr)) === '["swatch"]' && zsr.missing === null && zsr.rows === null && hollowOk(zsr) && undashedE(zsb).length === 0,
+    zeroSwatch.anchor ? { planted: zsr.swatches[5], undashed: undashedE(zsr), back: zsb.swatches[5] } : 'the fault could not be planted: the module text changed');
+  /* at the click, one role's meaning dropped from the legend model, then replaced with a paraphrase: E32's reading of each
+     plate fails on that row; restored, the plate carries every meaning again */
+  const meant = await ev(`(async () => { const m = FX.map.service('legend').model, s = m.states[2], kept = s.meaning, out = {};
+    try { s.meaning = null; out.dropped = (await FX.exp.run('page')).svg; s.meaning = 'material adverse evidence weakens the claim.'; out.replaced = (await FX.exp.run('page')).svg; }
+    finally { s.meaning = kept; }
+    out.back = (await FX.exp.run('page')).svg; out.role = s.role; return out; })()`);
+  const md = readE({ svg: meant.dropped, ok: true }), mr = readE({ svg: meant.replaced, ok: true }), mb = readE({ svg: meant.back, ok: true });
+  check('E34h', 'negative control: at the click, Weakened\'s meaning dropped from the legend model fails E32\'s reading on that row, its meaning missing; replaced with a paraphrase, it fails on that row again; restored, every row is whole',
+    meant.role === 'weakened' && md.rows === 'weakened' && md.missing === EVM[2] && mr.rows === 'weakened' && mr.missing === EVM[2] && mb.rows === null && mb.missing === null,
+    { role: meant.role, dropped: [md.rows, md.missing], replaced: [mr.rows, mr.missing], back: [mb.rows, mb.missing] });
+  /* E32's reading of a plate, on the specimen's light page plate (E1): no key words, no heading, Spectral State tokens, no hollow mark */
+  const ctlE = readE(Object.assign({}, pageL, { png: null }));
+  check('E34b', 'negative control: E32\'s reading fails on the specimen\'s page plate, for its reasons: no Supported, no Evidence State heading, --state- tokens, no hollow mark',
+    ctlE.missing === 'Supported' && !ctlE.heading && ctlE.state > 0 && ctlE.hollow === 0 && ctlE.swatches.length === 0, { missing: ctlE.missing, heading: ctlE.heading, state: ctlE.state, hollow: ctlE.hollow });
+  /* a copy of the export module planted without the hollow row's rail, loaded into the page and mounted: E32's reading of its plate fails
+     on the rail alone, the key's words, swatches and hollow marks intact; the original module loaded back, the plate carries it again */
+  const unrailed = await ev(`(async () => { const src = await (await fetch('../patterns/diagram-interactive-radial/diagrams-radial-export.js')).text(),
+      from = "              if (tr === 'hollow') gG.appendChild(el('line', {"; if (src.split(from).length !== 2) return { anchor: false };
+    const out = { anchor: true }; try { (0, eval)(src.replace(from, "              if (false) gG.appendChild(el('line', {")); FX.mount({}, 'access');
+      const r = await FX.exp.run('page'); out.svg = r.svg; } finally { (0, eval)(src); FX.mount({}, 'access'); }
+    const back = await FX.exp.run('page'); out.back = back.svg; return out; })()`);
+  const unrailedRead = unrailed.anchor ? { rails: railsE(unrailed.svg), nytAt: nytAtE(unrailed.svg), missing: missingE(unrailed.svg), hollow: hollowMarksE(unrailed.svg), swatches: swatchesE(unrailed.svg).length } : null;
+  const backRead = unrailed.anchor ? { rails: railsE(unrailed.back), nytAt: nytAtE(unrailed.back) } : null;
+  check('E34c', 'negative control: the export module planted without the hollow row\'s rail fails E32\'s reading of its plate on the rail alone, the key\'s words, six swatches and 21 hollow marks intact; loaded back, the plate carries the rail again',
+    !!unrailedRead && !railOk(unrailedRead) && unrailedRead.rails.length === 0 && unrailedRead.missing === null && unrailedRead.hollow === 21 && unrailedRead.swatches === 6 && railOk(backRead),
+    unrailed.anchor ? { unrailed: unrailedRead, back: backRead } : 'the fault could not be planted: the module text changed');
+
+  /* ---------------------------------------- E35-E37 Review State -- */
+  /* The works-plan composition, the specimen under Review State: a decision mark is shown only with its whole record, which the
+     inspector shows, so no image of the map is exported. The mount refuses the export module, whatever its profiles, before anything
+     is drawn (RECORD_WHOLE), and refuses an instance that lists no inspector; without the export the same instance mounts and offers no
+     control. The refusal is layered: the export module refuses itself where the engine's refusal is planted out, and only with both
+     planted out is a plate drawn, which E35's reading then fails. */
+  const WHYR = 'radial mount RECORD_WHOLE: a Review State instance exports no image: a decision mark without its object, actor and scope would show a decision that is not a whole record; leave the export module unlisted';
+  const NOINSP = 'radial mount RECORD_WHOLE: a Review State instance shows each decision whole in its inspector: list the inspector module';
+  /* each attempt mounts the works-plan composition with a temporary inspector slot and a minimal inspector section, and reports
+     whether it was refused, in which words, with the host as it was, and, where it mounted, whether an export ran */
+  const ATTEMPTS = `(async () => { if (FX.map) { FX.map.destroy(); FX.map = null; }
+    const S = window.RADIAL_REVIEW, R = window.DIAGRAM_RADIAL, canvas = FX.host.querySelector('[data-radial-slot="canvas"]');
+    const slot = document.createElement('div'); slot.className = 'radial-inspector radial-glass'; slot.setAttribute('data-radial-slot', 'inspector');
+    canvas.appendChild(slot); const pristine = FX.host.outerHTML, out = {};
+    const attempt = async (modules, profiles) => { const a = JSON.parse(JSON.stringify(S.adapter));
+      a.inspector = { header: (t) => ({ title: t.node.label }), sections: () => [{ type: 'state' }] };
+      if (profiles) a.export = Object.assign(FX.section(), { filenameBase: 'radial-review', profiles });
+      let m; try { m = R.mount({ host: FX.host, data: S.data, adapter: a, modules }); }
+      catch (e) { return [e.name, e.code, e.message, FX.host.outerHTML === pristine]; }
+      const ex = m.service('export'), controls = FX.host.querySelectorAll('.radial-export-control').length; let plate = null;
+      if (ex) { try { const r = await ex.run('page'); plate = { ok: r.ok, width: r.width, legend: /REVIEW STATE/.test(r.svg), record: /review-record|data-record-field/.test(r.svg) }; } catch (e) { plate = { ok: false, reason: e.reason }; } }
+      m.destroy(); return ['mounted', controls, plate]; };
+    out.page = await attempt(['legend', 'chrome', 'inspector', 'export'], { page: true });
+    out.diagram = await attempt(['legend', 'chrome', 'inspector', 'export'], { diagram: true });
+    out.both = await attempt(['legend', 'chrome', 'inspector', 'export'], { page: true, diagram: true });
+    out.noInspector = await attempt(['legend', 'chrome', 'export'], { page: true });
+    out.without = await attempt(['legend', 'chrome', 'inspector'], null);
+    slot.remove(); out.restored = FX.host.outerHTML === FX.pristine; return out; })()`;
+  const refusedR = await ev(ATTEMPTS);
+  const isRefused = (x, words) => JSON.stringify(x) === JSON.stringify(['MountError', 'RECORD_WHOLE', words, true]);
+  const readR = (o) => ['page', 'diagram', 'both'].every((k) => isRefused(o[k], WHYR)) && isRefused(o.noInspector, NOINSP);
+  check('E35', 'Review State: the export module listed, with a page profile, a diagram profile or both, fails the mount (MountError RECORD_WHOLE: no image of a decision mark without its record) before anything is drawn, the host as it was; an instance listing no inspector fails RECORD_WHOLE too',
+    readR(refusedR), refusedR);
+  check('E36', 'Review State: without the export module the same instance mounts, with no export control and no export service; the host is restored after the attempts',
+    JSON.stringify(refusedR.without) === JSON.stringify(['mounted', 0, null]) && refusedR.restored, { without: refusedR.without, restored: refusedR.restored });
+  /* the layered refusal: a copy of the engine without its refusal of the export loaded into the page, then a copy of the export module
+     without its own; the originals are loaded back afterwards */
+  const layered = await ev(`(async () => { const base = '../patterns/diagram-interactive-radial/', out = {};
+    const src = async (f) => (await fetch(base + f)).text();
+    const load = (text) => (0, eval)(text);
+    const engine = await src('diagrams-radial-engine.js'), exporter = await src('diagrams-radial-export.js');
+    const e1 = "      if (listed.indexOf('export') >= 0) throw MountError('RECORD_WHOLE',", x1 = '    if (model.system.record) throw RecordError(';
+    out.anchors = [engine.split(e1).length, exporter.split(x1).length];
+    if (out.anchors[0] !== 2 || out.anchors[1] !== 2) return out;
+    try {
+      load(engine.replace(e1, "      if (false) throw MountError('RECORD_WHOLE',"));
+      out.engineOnly = await ${ATTEMPTS};
+      load(exporter.replace(x1, '    if (false) throw RecordError('));
+      out.both = await ${ATTEMPTS};
+    } finally { load(engine); load(exporter); }
+    return out; })()`);
+  const one = layered.engineOnly, two = layered.both;
+  check('E37a', 'the refusal is layered: with the engine\'s refusal of the export planted out, the export module refuses itself, in the same words, and E35\'s reading holds',
+    JSON.stringify(layered.anchors) === '[2,2]' && !!one && ['page', 'diagram', 'both'].every((k) => isRefused(one[k], WHYR)) && readR(one), { anchors: layered.anchors, one });
+  check('E37b', 'negative control: with both refusals planted out the export mounts, its control is drawn and a page plate of the decision marks is produced, with no record in it, and E35\'s reading fails',
+    !!two && !readR(two) && two.page[0] === 'mounted' && two.page[1] === 1 && !!two.page[2] && two.page[2].ok === true && two.page[2].width === 3840 && two.page[2].record === false, { page: two && two.page, diagram: two && two.diagram });
+  const backR = await ev(ATTEMPTS);
+  check('E37c', 'the original modules loaded back: E35\'s reading holds again', readR(backR), backR);
   await ev('(FX.mount(), true)');
 
   check('E17', 'no page error or console error during the run', p.errors.length === 0, p.errors.slice(0, 5));

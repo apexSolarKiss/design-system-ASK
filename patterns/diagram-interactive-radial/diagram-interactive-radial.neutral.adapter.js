@@ -5,9 +5,15 @@
    DEVELOPMENT AND TEST COMPOSITION. It shows the owner modules running on content that shares
    nothing with the reference specimen: other identifiers, other fields, another hierarchy. It
    derives everything from the data it is given, so the same function serves every hierarchy
-   shape the owner tests use (base, shallow, ragged, deeper, flat), and the visitor-facilities
-   composition, whose data declares Criterion Assessment: there the status facet becomes the
-   assessment facet, which takes the owner's words, and the export offers the page plate only.
+   shape the owner tests use (base, shallow, ragged, deeper, flat), the visitor-facilities
+   composition, whose data declares Criterion Assessment, the step-free-access composition,
+   whose data declares Evidence State, and the works-plan composition, whose data declares Review
+   State: there the status facet becomes the system's swatch facet, which takes the owner's words,
+   and the export offers the page plate only, or, under Review State, nothing: the adapter declares
+   no export section, and its page lists no export module. Under Review State the inspector names a
+   place's own status the park status, and the search finds a place by its recorded decision's owner
+   word, read through the declared system, in place of its park status, so a decision word never
+   finds a park whose status only says it.
    DOWNSTREAM: write your own; nothing here is part of the owner contract. */
 (function (root) {
   'use strict';
@@ -28,6 +34,17 @@
     }
     var groups = [];
     (data.nodes || []).forEach(function (n) { if (n.parent === undefined && n.container) groups.push(n.id); });
+    var review = !!(data.semantic && data.semantic.system === 'review-state');
+    /* under Review State a place's recorded decision is the one state its color shows: its owner word,
+       read through the declared system, as the search's text in place of the park's own status, and that
+       status named as the park's, so a reader never takes a park that is open, proposed or closed for a
+       decision, in the inspector or in a search */
+    var system = null;
+    function decisionWord(x) {
+      if (!review || !x || !x.review) return null;
+      if (!system) system = root.DIAGRAM_RADIAL.contract.assemble(data).system;
+      return system.word(x.review.outcome);
+    }
 
     var inspector = {
       name: 'details',
@@ -58,7 +75,7 @@
           { type: 'fields', fields: [
             { label: 'identifier', value: t.id, mono: true },
             { label: 'group', value: g ? g.label : null },
-            { label: 'status', value: d.status },
+            { label: review ? 'park status' : 'status', value: d.status },
             { label: 'area', value: d.area_ha === undefined || d.area_ha === null ? null : d.area_ha + ' ha' },
             { label: 'opened', value: d.opened === undefined || d.opened === null ? null : String(d.opened) },
             { label: 'facilities', value: d.facilities, format: 'list' }
@@ -71,11 +88,19 @@
       }
     };
 
-    /* a Criterion Assessment declaration: the assessment facet in place of the status facet */
+    /* a Criterion Assessment declaration: the assessment facet in place of the status facet; an
+       Evidence State declaration: the evidence facet, its six roles in the owner's order */
     var criterion = !!(data.semantic && data.semantic.system === 'criterion-assessment');
+    var evidence = !!(data.semantic && data.semantic.system === 'evidence-state');
     var colorFacet = criterion
       ? { id: 'assessment', title: 'visitor facilities', family: 'items', value: function (x) { return x.assessment; },
           order: ['favorable', 'caution', 'adverse'], swatch: true }
+      : evidence
+      ? { id: 'evidence', title: 'Evidence State', family: 'items', value: function (x) { return x.evidence; },
+          order: ['supported', 'partially-supported', 'weakened', 'contradicted', 'unresolved', 'not-yet-testable'], swatch: true }
+      : review
+      ? { id: 'review', title: 'Review State', family: 'items', value: function (x) { return x.review ? x.review.outcome : undefined; },
+          order: ['proposed', 'correction-requested', 'open', 'accepted', 'declined'], swatch: true }
       : { id: 'status', title: 'status', family: 'items', value: function (x) { return x.state; },
           label: function (r) { return states.has(r) ? states.get(r).label : r; },
           order: (data.states || []).map(function (s) { return s.role; }), swatch: true };
@@ -96,11 +121,11 @@
       search: {
         label: 'search places, groups and records',
         placeholder: 'name or identifier',
-        text: function (e) { var d = e.node && e.node.data; return [e.key, e.label, d && d.status].filter(Boolean).join(' '); }
+        text: function (e) { var d = e.node && e.node.data; return [e.key, e.label, review ? decisionWord(e.node) : d && d.status].filter(Boolean).join(' '); }
       }
     };
 
-    return Object.assign({}, base, {
+    var out = Object.assign({}, base, {
       text: Object.assign({}, base.text || {}, {
         census: { complete: '{visible} of {total} places', filtered: '{visible} of {total} places \u00B7 {relations} links \u00B7 {active} filter{s}' },
         filtered: { on: '{visible} of {total}', off: '' },
@@ -109,8 +134,8 @@
       inspector: inspector,
       facets: facets,
       export: {
-        filenameBase: criterion ? 'radial-facilities' : 'radial-specimen',
-        profiles: criterion ? { page: true } : { page: true, diagram: true },
+        filenameBase: criterion ? 'radial-facilities' : evidence ? 'radial-access' : 'radial-specimen',
+        profiles: criterion || evidence ? { page: true } : { page: true, diagram: true },
         mark: 'required',
         fonts: 'carrier',
         header: { subtitle: 'specimen \u00B7 synthetic data' },
@@ -120,6 +145,10 @@
       },
       theme: 'own'
     });
+    /* a Review State instance exports no image: its page lists no export module, and the adapter
+       declares none */
+    if (review) delete out.export;
+    return out;
   }
 
   root.RADIAL_NEUTRAL = { adapterFor: adapterFor, modules: ['inspector', 'facets', 'legend', 'chrome', 'export', 'theme'] };
