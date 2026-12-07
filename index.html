@@ -120,6 +120,13 @@
   .example { margin-top: var(--space-6); }
   .example .surface-panel-support { color: var(--fg-2); }
   .example-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .examples { margin-top: var(--space-7); }
+  .examples :is(h2, h3) { scroll-margin-block-start: var(--space-5); }
+  :root[data-surface-nav-mode="desktop"] .examples :is(h2, h3) {
+    scroll-margin-block-start: calc(var(--surface-nav-top-depth) + var(--space-6));
+  }
+  .examples > .small { max-width: 70ch; margin-bottom: 0; color: var(--fg-2); }
+  .examples-siblings, .example-comparison { margin-top: var(--space-6); }
 </style>
 </head>
 <body>
@@ -178,38 +185,84 @@
     downstream copy to re-synchronize. The style guide and the pattern previews also open directly via <code>file://</code> from a clean clone.
   </p>
 
-  <!-- WORKED EXAMPLES: consumers' applications of the system under an identity
-       other than ASK's. They are not patterns, so they stay out of the pattern
-       previews, and they are not this repository's surfaces, so they sit after
-       the note, which describes those: each example's repository keeps pinned
-       copies and re-syncs them, and a sealed release keeps the copies it was
-       sealed with. CONSUMERS.md records what each consumes;
-       each panel names the relationship briefly and links that record. -->
-  <article class="example surface-panel" aria-labelledby="worked-example">
-    <h2 class="surface-panel-title" id="worked-example">worked example // Voltaire</h2>
-    <p class="surface-panel-support">A design prototype under Voltaire's own identity: an application of design-system-ASK, not a pattern.</p>
-    <p class="surface-panel-support">Inherits // pinned, unmodified copies of the tokens and fonts, the page shell, the compact actions, the document register with its comparison tables, and the semantic stylesheets the page uses.</p>
-    <p class="surface-panel-support">Supplies // its symbol, wordmark and browser icon, its content and figures, a stylesheet for local layout, and its deployment.</p>
-    <p class="surface-panel-support">Demonstrates // the shell's expanded identity, filled with Voltaire's symbol and wordmark: the page opens on the full lockup and keeps the symbol alone as the navigation control.</p>
-    <div class="example-actions">
-      <a class="surface-action" href="https://voltaire.a-s-k.studio/" target="_blank" rel="noopener">live prototype</a>
-      <a class="surface-action surface-action--secondary" href="https://github.com/apexSolarKiss/voltaire-ds-demo" target="_blank" rel="noopener">repository</a>
-      <a class="surface-action surface-action--secondary" href="CONSUMERS.md#public-consumers">consumer registry</a>
-    </div>
-  </article>
+  <!-- Consumer applications follow the DS-owned routes. Their shared
+       materials come from DS, and each example supplies its own composition. -->
+  <section class="examples" aria-labelledby="worked-examples">
+    <h2 id="worked-examples">Worked examples</h2>
+    <p class="small">These five examples draw on one visual system. Tier 1 supplies foundations such as spacing, type scale and motion. Tier 2 brings ASK’s palette and typefaces. Tier 3 is each site’s identity, visible in its name, mark and browser icon. Each site chooses the shared modules it needs.</p>
 
-  <article class="example surface-panel" aria-labelledby="worked-example-rqwst">
-    <h2 class="surface-panel-title" id="worked-example-rqwst">worked example // RQWST</h2>
-    <p class="surface-panel-support">An evolving design prototype under RQWST's own identity: an ASK-authored application of design-system-ASK to RQWST's public landing-page copy and an illustrative concept example written for the public demo. Its concept samples are fictional. It is not a pattern, a product specification or an official RQWST publication.</p>
-    <p class="surface-panel-support">Inherits // pinned, unmodified copies of the tokens and fonts, the page shell with its navigation, the compact actions, and the document register with its tables.</p>
-    <p class="surface-panel-support">Supplies // its wordmark, plume and browser icon; its composition of public landing-page copy, demo-authored concept material and fictional samples; its declared presentation assignment; a stylesheet for local layout and print; and its deployment.</p>
-    <p class="surface-panel-support">Demonstrates // a branded output artifact: its initial page is the output-artifact template sealed into one self-contained page, whose presentation assignment binds the light field to RQWST's own lavender while ASK's palette is unchanged and every other role stays the design system's.</p>
-    <div class="example-actions">
-      <a class="surface-action" href="https://rqwst.a-s-k.studio/" target="_blank" rel="noopener">live prototype</a>
-      <a class="surface-action surface-action--secondary" href="https://github.com/apexSolarKiss/rqwst-ds-demo" target="_blank" rel="noopener">repository</a>
-      <a class="surface-action surface-action--secondary" href="CONSUMERS.md#public-consumers">consumer registry</a>
-    </div>
-  </article>
+    <article class="example surface-panel" aria-labelledby="worked-example">
+      <h3 class="surface-panel-title" id="worked-example">Voltaire</h3>
+      <p class="surface-panel-support">A design prototype under Voltaire’s own identity.</p>
+      <p class="surface-panel-support">Inherits // Pinned tokens and fonts, shell navigation, compact actions, document styles and optional assessment styles for comparison tables.</p>
+      <p class="surface-panel-support">Supplies // Its pyramid, wordmark, browser icon, figures, content, layout and deployment.</p>
+      <p class="surface-panel-support">Demonstrates // The shell’s expanded identity. The page opens on the full lockup and keeps the pyramid as the menu control.</p>
+      <div class="example-actions">
+        <a class="surface-action" href="https://voltaire.a-s-k.studio/" target="_blank" rel="noopener">live prototype</a>
+        <a class="surface-action surface-action--secondary" href="https://github.com/apexSolarKiss/voltaire-ds-demo" target="_blank" rel="noopener">repository</a>
+        <a class="surface-action surface-action--secondary" href="CONSUMERS.md#public-consumers">consumer registry</a>
+      </div>
+    </article>
+
+    <article class="example surface-panel" aria-labelledby="worked-example-rqwst">
+      <h3 class="surface-panel-title" id="worked-example-rqwst">RQWST</h3>
+      <p class="surface-panel-support">An ASK-authored design demo using RQWST’s public landing-page copy and fictional concept samples for illustration. It is not a product specification or an official RQWST publication.</p>
+      <p class="surface-panel-support">Inherits // Pinned tokens and fonts, shell navigation, compact actions and document styles with tables.</p>
+      <p class="surface-panel-support">Supplies // Its wordmark, plume, browser icon, demo material, layout, print styles and deployment.</p>
+      <p class="surface-panel-support">Demonstrates // A sealed, self-contained page. Its presentation assignment sets the light field to RQWST’s lavender and keeps the other design-system roles.</p>
+      <div class="example-actions">
+        <a class="surface-action" href="https://rqwst.a-s-k.studio/" target="_blank" rel="noopener">live prototype</a>
+        <a class="surface-action surface-action--secondary" href="https://github.com/apexSolarKiss/rqwst-ds-demo" target="_blank" rel="noopener">repository</a>
+        <a class="surface-action surface-action--secondary" href="CONSUMERS.md#public-consumers">consumer registry</a>
+      </div>
+    </article>
+
+    <p class="examples-siblings small"><strong>Close siblings // ASK, AP-ASK and pipeline.</strong> ASK is the reference identity. AP-ASK applies the system to its public architecture. Pipeline presents an AP-ASK edition through a different identity.</p>
+
+    <article class="example surface-panel" aria-labelledby="worked-example-ask">
+      <h3 class="surface-panel-title" id="worked-example-ask">ASK</h3>
+      <p class="surface-panel-support">The public front door for ASK, the identity the system was built to express.</p>
+      <p class="surface-panel-support">Inherits // Foundations and fonts, DS-maintained ASK artwork and icons, the page shell on content pages, compact actions, panels and document styles.</p>
+      <p class="surface-panel-support">Supplies // ASK’s originating identity, authored content, homepage composition and deployment.</p>
+      <p class="surface-panel-support">Demonstrates // A custom homepage and shared content-page shells within one visual family.</p>
+      <div class="example-actions">
+        <a class="surface-action" href="https://a-s-k.studio/" target="_blank" rel="noopener">live site</a>
+        <a class="surface-action surface-action--secondary" href="https://github.com/apexSolarKiss/ASK" target="_blank" rel="noopener">repository</a>
+        <a class="surface-action surface-action--secondary" href="CONSUMERS.md#public-consumers">consumer registry</a>
+      </div>
+    </article>
+
+    <article class="example surface-panel" aria-labelledby="worked-example-ap-ask">
+      <h3 class="surface-panel-title" id="worked-example-ap-ask">asset-pipeline-ASK</h3>
+      <p class="surface-panel-support">AP-ASK publishes an architecture for creative intent.</p>
+      <p class="surface-panel-support">Inherits // Foundations and fonts, shell navigation, document styles and diagram modules. It uses the ASK mark and browser icon by assignment.</p>
+      <p class="surface-panel-support">Supplies // Its architecture, technical documents, figures and AP-ASK social card.</p>
+      <p class="surface-panel-support">Demonstrates // A production publication whose reading pages and diagram viewers use different combinations of shared modules.</p>
+      <div class="example-actions">
+        <a class="surface-action" href="https://asset-pipeline.a-s-k.studio/" target="_blank" rel="noopener">live site</a>
+        <a class="surface-action surface-action--secondary" href="https://github.com/apexSolarKiss/asset-pipeline-ASK" target="_blank" rel="noopener">repository</a>
+        <a class="surface-action surface-action--secondary" href="CONSUMERS.md#public-consumers">consumer registry</a>
+      </div>
+    </article>
+
+    <article class="example surface-panel" aria-labelledby="worked-example-pipeline">
+      <h3 class="surface-panel-title" id="worked-example-pipeline" lang="fr">Ceci n’est pas une pipeline</h3>
+      <p class="surface-panel-support">An ASK-authored prototype identity built from a published AP-ASK edition.</p>
+      <p class="surface-panel-support">Inherits // The foundations, fonts, shell navigation, document styles and diagram modules carried by AP-ASK’s public build.</p>
+      <p class="surface-panel-support">Supplies // Its pipe, wordmark and icons, full-viewport opening, compact menu mark, social card and independent deployment.</p>
+      <p class="surface-panel-support">Demonstrates // A different identity around the published architecture, with its reading routes and working diagram viewers intact.</p>
+      <div class="example-actions">
+        <a class="surface-action" href="https://pipeline.a-s-k.studio/" target="_blank" rel="noopener">live prototype</a>
+        <a class="surface-action surface-action--secondary" href="https://github.com/apexSolarKiss/pipeline-ds-demo" target="_blank" rel="noopener">repository</a>
+        <a class="surface-action surface-action--secondary" href="CONSUMERS.md#public-consumers">consumer registry</a>
+      </div>
+    </article>
+
+    <nav class="example-actions example-comparison" aria-label="Compare the Architecture pages">
+      <a class="surface-action surface-action--secondary" href="https://asset-pipeline.a-s-k.studio/read/architecture.html" target="_blank" rel="noopener">AP-ASK Architecture</a>
+      <a class="surface-action surface-action--secondary" href="https://pipeline.a-s-k.studio/read/architecture.html" target="_blank" rel="noopener">pipeline Architecture</a>
+    </nav>
+  </section>
 
   </main>
 
