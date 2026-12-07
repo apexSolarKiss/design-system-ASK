@@ -10,6 +10,8 @@
 
      --tokens <file>        the foundation token file colors and type resolve from
                             (default: _dsa-tokens/colors_and_type.css beside this script)
+     --surface-treatments <file>   the neutral fill, edge and inside-ink owner
+                            (default: the named surface-treatments.css or the local surface mirror)
      --semantic-css <file>  a stylesheet a declared semantic example's role values resolve from, after
                             the token file; repeat in load order. Default, for the systems the run
                             exports: _dsa-surface/surface-treatments.css, then _dsa-tokens/spectral-state.css
@@ -24,7 +26,8 @@
    Each SVG is named <spec>_<plate|keyed>-<light|dark>.svg, and its element ids take a prefix of its
    own, so files exported together can be inlined on one page. Its colors, font family and weights are
    the values of --bg-from, --bg-to, --fg-1, --font-sans, --fw-extralight and --fw-regular in the token
-   file, for each theme, resolved now: the file records the token file's sha256 and freezes them. A
+   file, plus the neutral fill, edge and inside ink in surface-treatments.css. Each file records both
+   stylesheet hashes. A
    declared semantic example is written keyed only, with its explanation band, and its role values are
    resolved the same way from its system's stylesheets: --assessment-<role> and --assessment-<role>-ink
    through Criterion Assessment, or --function-<role> and --function-<role>-ink through Three
@@ -51,7 +54,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
 const sha256 = (b) => crypto.createHash('sha256').update(b).digest('hex');
 
-const USAGE = `usage: export-peer.mjs --out <dir> [--tokens <file>] [--semantic-css <file>]... [--source <file>]
+const USAGE = `usage: export-peer.mjs --out <dir> [--tokens <file>] [--surface-treatments <file>] [--semantic-css <file>]... [--source <file>]
                       [--spec <id>]... [--arrowheads target|midpoint] [--png] [--chrome <path>] [--scale <n>]`;
 function usage(message) { console.error(`${message}\n${USAGE}`); process.exit(2); }
 
@@ -64,6 +67,7 @@ function parseArgs(args) {
     const value = () => { const v = args[++i]; if (v === undefined || v.startsWith('--')) usage(`${a} needs a value`); return v; };
     if (a === '--out') o.out = value();
     else if (a === '--tokens') o.tokens = value();
+    else if (a === '--surface-treatments') o.treatments = value();
     else if (a === '--semantic-css') o.semanticCss.push(value());
     else if (a === '--source') o.source = value();
     else if (a === '--spec') o.specs.push(value());
@@ -154,14 +158,20 @@ const scopesOf = (light, dark, read = { light: new Set(), dark: new Set() }) => 
   light: resolver(light, read.light), dark: resolver(Object.assign(Object.create(null), light, dark), read.dark),
 });
 
-export function readThemes(css) {
+export function readThemes(css, treatments, treatmentsName = 'surface-treatments.css') {
   const light = Object.create(null), dark = Object.create(null);
   collect(css, light, dark, 'the token file');
   for (const n of DARK_DECLARES) if (!(n in dark)) throw new Error(`the dark theme does not declare ${n} on ${DARK_SELECTOR}`);
+  if (treatments !== undefined) collect(treatments, light, dark, treatmentsName);
   const scopes = scopesOf(light, dark);
   const theme = (name) => {
     const v = Object.fromEntries(NEEDED.map((n) => [n, scopes[name](n)]));
     return {
+      ...(treatments === undefined ? {} : {
+        neutralFill: scopes[name]('--surface-fill-neutral'),
+        neutralEdge: scopes[name]('--surface-fill-neutral-edge'),
+        neutralInk: scopes[name]('--surface-fill-ink-on-neutral'),
+      }),
       name, fieldFrom: v['--bg-from'], fieldTo: v['--bg-to'], ink: v['--fg-1'], fontFamily: v['--font-sans'],
       labelWeight: Number(v['--fw-extralight']), keyWeight: Number(v['--fw-regular']),
     };
@@ -189,6 +199,16 @@ export function readRoles(sheets, system, names = []) {
   for (const n of read.dark) used.add(n in from.dark ? from.dark[n] : from.light[n]);
   out.used = [...used].filter((i) => i !== undefined).sort((a, b) => a - b);
   return out;
+}
+
+/* Resolve paint from the donor the caller named, the vendored surface mirror, or the owner file
+   beside --tokens. The older --semantic-css invocation can already name the same donor. */
+function treatmentsPath(options) {
+  if (options.treatments) return options.treatments;
+  const named = options.semanticCss.find((file) => path.basename(file) === 'surface-treatments.css');
+  if (named) return named;
+  const mirror = path.join(here, '_dsa-surface', 'surface-treatments.css');
+  return fs.existsSync(mirror) ? mirror : path.join(path.dirname(options.tokens), 'surface-treatments.css');
 }
 
 /* The stylesheets each system's role values resolve from by default, in load order, beside this script:
@@ -242,7 +262,6 @@ function main() {
   const specs = require(path.resolve(o.source));
   if (!Array.isArray(specs)) throw new Error(`${o.source} does not export an array of specs`);
   const tokenBytes = fs.readFileSync(o.tokens);
-  const themes = readThemes(tokenBytes.toString('utf8'));
   const chosen = o.specs.length ? o.specs.map((id) => {
     const s = specs.find((x) => x && x.id === id);
     if (!s) throw new Error(`no spec "${id}" in ${o.source}`);
@@ -264,10 +283,15 @@ function main() {
   });
   if (problems.length) throw new Error(`nothing written; ${problems.join('; ')}`);
 
+  const donor = treatmentsPath(o);
+  const treatmentsBytes = fs.readFileSync(donor);
+  const themes = readThemes(tokenBytes.toString('utf8'), treatmentsBytes.toString('utf8'), donor);
+  const treatments = { file: donor, sha256: sha256(treatmentsBytes) };
+
   // Each system a chosen spec declares: its stylesheets, read in load order after the token file, and its
   // role values for each theme. A stylesheet that cannot be read, or a role that does not resolve, writes
   // nothing. A spec's system is read by the engine's own rule, so a spec the engine draws neutral (one
-  // whose semantic it only inherits) is exported neutral, and needs no stylesheet.
+  // whose semantic it only inherits) needs the neutral paint donor alone.
   const systems = [...new Set(chosen.map((s) => ENGINE.semanticSystem(s)).filter(Boolean))];
   const semantic = {};
   for (const name of systems) {
@@ -295,6 +319,7 @@ function main() {
         const kind = keyed ? 'keyed' : 'plate';
         const metadata = `design-system-ASK diagram-static-peer // ${spec.id} // ${kind} // ${name} // arrowheads at ${o.arrowheads}. `
           + `Colors and type resolved from ${path.basename(o.tokens)} (sha256 ${sha256(tokenBytes)}). `
+          + `Neutral fill, edge and inside ink resolved from ${path.basename(donor)} (sha256 ${treatments.sha256}). `
           + (sem ? `${ENGINE.SEMANTIC[system].name} role values resolved through it from `
             + `${sem.sheets.map((x) => `${path.basename(x.file)} (sha256 ${x.sha256})`).join(', ')}. ` : '')
           + `Letters and key set in ${FONT.family}, embedded as a subset of ${FONT.source.path} (subset sha256 ${FONT.subset.sha256}) `
@@ -352,7 +377,7 @@ function main() {
     }
   }
   const semanticReport = Object.fromEntries(Object.entries(semantic).map(([k, v]) => [k, { sheets: v.sheets, roles: v.roles }]));
-  console.log(JSON.stringify({ tokens: { file: o.tokens, sha256: sha256(tokenBytes) }, themes, semantic: semanticReport,
+  console.log(JSON.stringify({ tokens: { file: o.tokens, sha256: sha256(tokenBytes) }, treatments, themes, semantic: semanticReport,
     svg: written.map(({ height, ...w }) => w), png: pngs }, null, 2));
 }
 

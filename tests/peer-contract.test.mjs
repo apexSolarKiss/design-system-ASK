@@ -328,7 +328,7 @@ check('R4 rendering is deterministic', SPECS.every((s) => svgOf(s, { keyed: true
     && (m.match(/class="peer-head"/g) || []).length === 3 && [...m.matchAll(/<text[^>]*>/g)].join() === [...svgOf(base).matchAll(/<text[^>]*>/g)].join());
   const inherit = svgOf(base);
   const vars = [...new Set([...inherit.matchAll(/var\((--[a-z0-9-]+)\)/g)].map((x) => x[1]))].sort().join(',');
-  check('R12 a page plate takes only the foundation roles', vars === '--bg-from,--bg-to,--fg-1,--font-sans,--fw-extralight,--fw-regular' && !/#[0-9A-Fa-f]{3,6}\b/.test(inherit), vars);
+  check('R12 a page plate reads its foundation roles and neutral shape paints', vars === '--bg-from,--bg-to,--fg-1,--font-sans,--fw-extralight,--fw-regular,--surface-fill-ink-on-neutral,--surface-fill-neutral,--surface-fill-neutral-edge' && !/#[0-9A-Fa-f]{3,6}\b/.test(inherit), vars);
   const fixed = svgOf(base, { theme: { name: 'light', fieldFrom: '#D4C6E1', fieldTo: '#E2D3F0', ink: '#6A637F', fontFamily: 'Inter', labelWeight: 200, keyWeight: 400 } });
   check('R13 a standalone plate carries resolved values and no var()', !/var\(/.test(fixed) && /stop-color="#D4C6E1"/.test(fixed) && /fill:#6A637F/.test(fixed));
   check('R14 the description is derived from the relations, in their listed order', /<desc>Three equal nodes \(A, S, K\)\. A beats S; S beats K; K beats A\.<\/desc>/.test(inherit)
@@ -655,15 +655,15 @@ const styleOf = (svg) => svg.match(/<style>([\s\S]*?)<\/style>/)[1];
   check('S3 on a page each colored node fills its ring and its boundary with its role\'s token, and its letter takes the role\'s ink token',
     ['favorable', 'caution', 'adverse'].every((r) => paints(css, 'assessment', r, 'assessment')) && ['legislative', 'executive', 'judicial'].every((r) => paints(lcss, 'function', r, 'function')));
   const vars = (svg) => [...new Set([...svg.matchAll(/var\((--[a-z0-9-]+)\)/g)].map((x) => x[1]))].sort().join(',');
-  check('S3 a page example takes the foundation roles and its own system\'s role and ink tokens, and no other',
-    vars(aPlate) === '--assessment-adverse,--assessment-adverse-ink,--assessment-caution,--assessment-caution-ink,--assessment-favorable,--assessment-favorable-ink,--bg-from,--bg-to,--fg-1,--font-sans,--fw-extralight,--fw-regular'
-    && vars(svgOf(LEJ)) === '--bg-from,--bg-to,--fg-1,--font-sans,--function-executive,--function-executive-ink,--function-judicial,--function-judicial-ink,--function-legislative,--function-legislative-ink,--fw-extralight,--fw-regular', vars(svgOf(LEJ)));
+  check('S3 a page example takes the foundation roles, neutral shape paints and its own system\'s role and ink tokens, and no other',
+    vars(aPlate) === '--assessment-adverse,--assessment-adverse-ink,--assessment-caution,--assessment-caution-ink,--assessment-favorable,--assessment-favorable-ink,--bg-from,--bg-to,--fg-1,--font-sans,--fw-extralight,--fw-regular,--surface-fill-ink-on-neutral,--surface-fill-neutral,--surface-fill-neutral-edge'
+    && vars(svgOf(LEJ)) === '--bg-from,--bg-to,--fg-1,--font-sans,--function-executive,--function-executive-ink,--function-judicial,--function-judicial-ink,--function-legislative,--function-legislative-ink,--fw-extralight,--fw-regular,--surface-fill-ink-on-neutral,--surface-fill-neutral,--surface-fill-neutral-edge', vars(svgOf(LEJ)));
   const fixedA = svgOf(ASM, { theme: { ...RESOLVED, roles: ROLES['criterion-assessment'] } }), fixedL = svgOf(LEJ, { theme: { ...RESOLVED, roles: ROLES['three-functions'] } });
   check('S4 a standalone example carries its resolved roles and no var()', !/var\(/.test(fixedA) && !/var\(/.test(fixedL)
     && styleOf(fixedA).includes('.peer-ring[data-assessment="adverse"]{fill:#FA3838;stroke:#FA3838}') && styleOf(fixedA).includes(`.peer-glyph[data-assessment="adverse"]{fill:${INK.red}}`) && styleOf(fixedA).includes('.peer-glyph[data-assessment="caution"]{fill:hsl(255.0000 12.3894% 51.0988%)}')
     && styleOf(fixedL).includes('.peer-ring[data-function="executive"]{fill:#FFFFFF;stroke:#FFFFFF}'));
   const neutralPlates = SPECS.filter((x) => !x.semantic).flatMap((x) => [svgOf(x), svgOf(x, { keyed: true }), svgOf(x, { theme: RESOLVED })]);
-  check('S4 a neutral plate draws no assignment, fill rule, note or band, and refuses roles in its theme',
+  check('S4 a neutral plate draws no assignment, semantic paint rule, note or band, and refuses roles in its theme',
     neutralPlates.every((v) => !/data-(assessment|function)=|peer-note|peer-band|\[data-/.test(v)) && neutralPlates.every((v) => /viewBox="0 0 1000 1(000|150)"/.test(v))
     && SPECS.filter((x) => !x.semantic).every((x) => renderError(P, x, { glyphs: G, theme: { ...RESOLVED, roles: ROLES['criterion-assessment'] } }) === 'OPTION_THEME'));
 
@@ -689,12 +689,38 @@ const styleOf = (svg) => svg.match(/<style>([\s\S]*?)<\/style>/)[1];
     && css.includes('.peer-note{fill:var(--fg-1);'), JSON.stringify(byNode(aPlate)));
   check('S7 each role-bearing node shows its function\'s name', JSON.stringify(byNode(svgOf(LEJ))) === '{"l":["legislative"],"e":["executive"],"j":["judicial"]}');
   const un = asm((x) => { x.nodes[2].assessment = 'unassessed'; }), unPlate = svgOf(un), unRings = ringsOf(unPlate);
-  check('S8 an unassessed node keeps the neutral ring, no fill rule names it, and its known figure stays as plain text with no assessment word',
+  check('S8 an unassessed node takes the ordinary neutral fill, no role rule names it, and its known figure stays as plain text with no assessment word',
     /data-node="k"[^>]*data-assessment="unassessed"\/>/.test(unPlate) && !/\[data-assessment="unassessed"\]/.test(unPlate) && !/\[data-assessment="favorable"\]/.test(unPlate)
+    && unPlate.includes('.peer-ring{fill:var(--surface-fill-neutral);stroke:var(--surface-fill-neutral-edge);')
+    && unPlate.includes('.peer-glyph{fill:var(--surface-fill-ink-on-neutral);')
     && JSON.stringify(byNode(unPlate).k) === '["+0.25"]' && unRings.length === 3 && /K: unassessed, figure \+0\.25/.test(P.describe(un)), JSON.stringify(byNode(unPlate).k));
   const noneNode = lej((x) => { x.nodes[1].function = 'none'; delete x.nodes[1].does; }), nonePlate = svgOf(noneNode);
-  check('S8 a node of no function keeps the neutral ring and shows nothing beside it or in the band',
-    !byNode(nonePlate).e && !/\[data-function="executive"\]/.test(nonePlate) && !texts(nonePlate, 'peer-band').some((t) => /^E /.test(t.text)));
+  check('S8 a node of no function keeps a hollow outline and a foreground letter, with no note or band entry',
+    nonePlate.includes('.peer-ring[data-function="none"]{fill:none;stroke:var(--fg-1)}')
+    && nonePlate.includes('.peer-glyph[data-function="none"]{fill:var(--fg-1)}')
+    && !byNode(nonePlate).e && !/\[data-function="executive"\]/.test(nonePlate) && !texts(nonePlate, 'peer-band').some((t) => /^E /.test(t.text)));
+
+  // Keep the executive on this plate so its dark lavender body is compared directly with the hollow node.
+  const mixedFunction = lej((spec) => { spec.nodes[2].function = 'none'; delete spec.nodes[2].does; });
+  for (const name of ['light', 'dark']) {
+    const dark = name === 'dark';
+    const theme = { ...RESOLVED, name, ink: dark ? '#D4C6E1' : '#6A637F', neutralInk: '#6A637F',
+      neutralFill: dark ? '#D4C6E1' : '#BFB3D4', neutralEdge: dark ? '#D4C6E1' : 'rgba(255, 255, 255, 0.90)' };
+    const roles = APPROVED['three-functions'][name];
+    const fn = svgOf(mixedFunction, { theme: { ...theme, roles } });
+    check(`S8 ${name}: Executive retains its assigned paint beside an explicitly hollow no-function node`,
+      fn.includes('.peer-ring[data-function="executive"]{fill:' + roles.executive.fill + ';stroke:' + roles.executive.fill + '}')
+      && fn.includes('.peer-glyph[data-function="executive"]{fill:' + roles.executive.ink + '}')
+      && fn.includes('.peer-ring[data-function="none"]{fill:none;stroke:' + theme.ink + '}')
+      && fn.includes('.peer-glyph[data-function="none"]{fill:' + theme.ink + '}')
+      && /class="peer-ring"[^>]*data-node="j"[^>]*data-function="none"/.test(fn));
+    const assessment = svgOf(un, { theme: { ...theme, roles: APPROVED['criterion-assessment'][name] } });
+    check(`S8 ${name}: a sealed unassessed peer uses ordinary paint and its external figure uses plate ink`,
+      assessment.includes('.peer-ring{fill:' + theme.neutralFill + ';stroke:' + theme.neutralEdge + ';')
+      && assessment.includes('.peer-glyph{fill:' + theme.neutralInk + ';')
+      && !assessment.includes('[data-assessment="unassessed"]')
+      && assessment.includes('.peer-note{fill:' + theme.ink + ';') && JSON.stringify(byNode(assessment).k) === '["+0.25"]');
+  }
 
   // Fit: every note and band line in its slot, inside the plate and clear of every ring.
   const fits = (spec) => {

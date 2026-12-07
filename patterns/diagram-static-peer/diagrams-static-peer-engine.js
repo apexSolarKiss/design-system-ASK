@@ -39,8 +39,8 @@
    system and each assignment are strings from their closed sets. Every declaration, figure and does is
    a list of one or more lines of printable Basic Latin, each measured against its slot: the engine sets
    the lines as declared and wraps nothing. A colored node is filled at 100% of its role's value, its
-   ring in the same value, and its letter takes the role's ink; an unassessed or 'none' node keeps the
-   neutral ring, and a figure an unassessed node gives stays as plain text. The assignments are the
+   ring in the same value, and its letter takes the role's ink; an unassessed node keeps its
+   neutral filled body, while a 'none' function node stays hollow. An unassessed figure stays plain text. The assignments are the
    example's own: they change no relation, matrix, signature or symmetry. An example is drawn keyed
    only, with an explanation band under the key: its key and explanation are part of reading its color.
 
@@ -66,7 +66,8 @@
                  carrier is GLYPHS_MALFORMED
      theme       'inherit' (default): the page's foundation roles, so the plate follows the page's
                  theme; or a resolved theme object for a standalone file:
-                 { name, fieldFrom, fieldTo, ink, fontFamily, labelWeight, keyWeight, roles? },
+                 { name, fieldFrom, fieldTo, ink, fontFamily, labelWeight, keyWeight,
+                   neutralFill?, neutralEdge?, neutralInk?, roles? } (all three neutral values or none),
                  whose labelWeight must be the weight the glyph carrier measured. A declared
                  semantic example drawn with a resolved theme needs roles: its system's three
                  colored roles and no other, each { fill, ink }, resolved from the system's own
@@ -116,7 +117,29 @@
   var MEANING_KEYS = ['directed', 'neutral', 'verb', 'neutralPlain'];
   var OPTION_KEYS = ['glyphs', 'theme', 'keyed', 'arrowheads', 'idPrefix', 'fontFaceCSS', 'metadata'];
   var THEME_KEYS = ['name', 'fieldFrom', 'fieldTo', 'ink', 'fontFamily', 'labelWeight', 'keyWeight'];
-  var THEME_OPTIONAL = ['roles'];
+  var NEUTRAL_KEYS = ['neutralFill', 'neutralEdge', 'neutralInk'];
+  var THEME_OPTIONAL = ['roles'].concat(NEUTRAL_KEYS);
+  // Resolved DS paint is a hex, numeric RGB or HSL color. An unresolved CSS name or rule is invalid.
+  var COLOR_NUMBER = '[-+]?(?:\\d*\\.\\d+|\\d+)(?:e[-+]?\\d+)?';
+  var COLOR_CHANNEL = COLOR_NUMBER + '%?';
+  function colorChannels(a, b, c, separator, alpha) {
+    return [a, b, c].join(separator) + '(?:' + alpha + COLOR_CHANNEL + ')?';
+  }
+  var COLOR_SPACE = '[ \\t\\r\\n]';
+  var COLOR_COMMA = COLOR_SPACE + '*,' + COLOR_SPACE + '*';
+  var COLOR_SLASH = COLOR_SPACE + '*/' + COLOR_SPACE + '*';
+  var RGB_CHANNELS = [
+    colorChannels(COLOR_NUMBER, COLOR_NUMBER, COLOR_NUMBER, COLOR_COMMA, COLOR_COMMA),
+    colorChannels(COLOR_NUMBER + '%', COLOR_NUMBER + '%', COLOR_NUMBER + '%', COLOR_COMMA, COLOR_COMMA),
+    colorChannels(COLOR_CHANNEL, COLOR_CHANNEL, COLOR_CHANNEL, COLOR_SPACE + '+', COLOR_SLASH)
+  ].join('|');
+  var HUE = COLOR_NUMBER + '(?:deg|rad|grad|turn)?';
+  var HSL_CHANNELS = [
+    colorChannels(HUE, COLOR_NUMBER + '%', COLOR_NUMBER + '%', COLOR_COMMA, COLOR_COMMA),
+    colorChannels(HUE, COLOR_NUMBER + '%', COLOR_NUMBER + '%', COLOR_SPACE + '+', COLOR_SLASH)
+  ].join('|');
+  var RESOLVED_COLOR = new RegExp('^(?:#(?:[\\da-f]{3,4}|[\\da-f]{6}|[\\da-f]{8})|rgba?\\(' + COLOR_SPACE + '*(?:'
+    + RGB_CHANNELS + ')' + COLOR_SPACE + '*\\)|hsla?\\(' + COLOR_SPACE + '*(?:' + HSL_CHANNELS + ')' + COLOR_SPACE + '*\\))$', 'i');
 
   // The two opt-in systems a declared semantic example may apply, one per plate. Each names its
   // declarations (line lists, in the order the band shows them, with the band's label for each), the node
@@ -152,7 +175,7 @@
   var ROLE_KEYS = ['fill', 'ink'];
 
   // The plate's geometry, in viewBox units. Owned by the pattern; not an option.
-  // Each node is one outlined ring centered on its vertex. Every connector stops a fixed gap outside the
+  // Each node is a circle centered on its vertex. Every connector stops a fixed gap outside the
   // ring's outer edge, so clearance is derived from the ring rather than set beside it.
   var RING = { radius: 112, stroke: 3.6, gap: 14, padding: 18 };
   var GEOMETRY = freeze({
@@ -592,10 +615,21 @@
     if (o.arrowheads !== 'target' && o.arrowheads !== 'midpoint') err('OPTION_ARROWHEADS', 'options.arrowheads', '"target" or "midpoint"');
     o.theme = own(options, 'theme') ? options.theme : 'inherit';
     o.roles = null;
+    o.neutral = null;
     if (o.theme !== 'inherit') {
       if (!isObject(o.theme)) err('OPTION_THEME', 'options.theme', '"inherit" or a resolved theme object');
       else {
         closedKeys(o.theme, THEME_KEYS.concat(THEME_OPTIONAL), 'OPTION_THEME', 'options.theme', errors);
+        // A resolved theme with the entire group omitted reproduces its original hollow plates.
+        if (NEUTRAL_KEYS.some(function (k) { return own(o.theme, k); })) {
+          o.neutral = {};
+          NEUTRAL_KEYS.forEach(function (k) {
+            var v = own(o.theme, k) ? o.theme[k] : undefined;
+            if (typeof v !== 'string' || XML_UNSAFE.test(v) || !RESOLVED_COLOR.test(v))
+              err('OPTION_THEME', 'options.theme.' + k, 'supply all three resolved neutral colors');
+            o.neutral[k] = v;
+          });
+        }
         // A declared semantic example's resolved role values: each colored role a system names, as
         // { fill, ink }, resolved values like every other in the theme. Only the theme's own roles are
         // its roles: an inherited mapping is not the theme's, as an inherited semantic is not the spec's.
@@ -672,6 +706,11 @@
       ? { from: o.theme.fieldFrom, to: o.theme.fieldTo, ink: o.theme.ink, font: o.theme.fontFamily, lw: o.theme.labelWeight, kw: o.theme.keyWeight }
       : { from: 'var(--bg-from)', to: 'var(--bg-to)', ink: 'var(--fg-1)', font: 'var(--font-sans)', lw: 'var(--fw-extralight)', kw: 'var(--fw-regular)' };
 
+    var neutral = fixed ? o.neutral : {
+      neutralFill: 'var(--surface-fill-neutral)',
+      neutralEdge: 'var(--surface-fill-neutral-edge)',
+      neutralInk: 'var(--surface-fill-ink-on-neutral)'
+    };
     var out = [];
     out.push('<svg xmlns="http://www.w3.org/2000/svg" id="' + pid[0] + '" class="peer-plate" viewBox="0 0 ' + S + ' ' + H + '" width="' + S + '" height="' + H
       + '" role="img" aria-labelledby="' + pid[1] + '" data-spec="' + esc(spec.id) + '" data-arrowheads="' + o.arrowheads + '"' + (o.keyed ? ' data-keyed="true"' : '') + '>');
@@ -687,14 +726,16 @@
     // tests/peer-host-inheritance.mjs measures it in a browser.
     var s = '#' + id + ' ';
     out.push('<style>' + o.fontFaceCSS
-      + s + '.peer-ring{fill:none;stroke:' + c.ink + ';stroke-width:' + G.ring.stroke + '}'
-      + s + '.peer-glyph{fill:' + c.ink + ';font-family:' + c.font + ';font-weight:' + c.lw + ';font-size:' + G.fontSize + 'px;text-anchor:middle;font-optical-sizing:auto;' + TEXT_RULES + '}'
+      + s + '.peer-ring{fill:' + (neutral ? neutral.neutralFill : 'none') + ';stroke:' + (neutral ? neutral.neutralEdge : c.ink) + ';stroke-width:' + G.ring.stroke + '}'
+      + s + '.peer-glyph{fill:' + (neutral ? neutral.neutralInk : c.ink) + ';font-family:' + c.font + ';font-weight:' + c.lw + ';font-size:' + G.fontSize + 'px;text-anchor:middle;font-optical-sizing:auto;' + TEXT_RULES + '}'
       + s + '.peer-edge{fill:none;stroke:' + c.ink + ';stroke-width:' + G.stroke + ';stroke-linecap:butt}'
       + s + '.peer-head{fill:' + c.ink + ';stroke:none}'
       + s + '.peer-neutral{fill:none;stroke:' + c.ink + ';stroke-width:' + G.neutralStroke + ';stroke-linecap:butt}'
       + s + '.peer-key{fill:' + c.ink + ';font-family:' + c.font + ';font-weight:' + c.kw + ';font-size:' + G.keyFontSize + 'px;text-anchor:start;font-optical-sizing:auto;' + TEXT_RULES + '}'
       + s + '.peer-field{stroke:none}'
       + (fixed ? '' : s + '.peer-field-from{stop-color:' + c.from + '}' + s + '.peer-field-to{stop-color:' + c.to + '}')
+      + (neutral && sys && sys.assignment === 'function' && spec.nodes.some(function (node) { return node.function === 'none'; })
+        ? s + '.peer-ring[data-function="none"]{fill:none;stroke:' + c.ink + '}' + s + '.peer-glyph[data-function="none"]{fill:' + c.ink + '}' : '')
       + (sys ? semanticRules(spec, sys, s, c, fixed ? o.roles : null) : '')
       + '</style>');
 
@@ -764,8 +805,8 @@
 
   /** The paint of each colored role the plate's nodes carry: the ring filled at 100% of the role's
       value, its stroke in the same value, and the letter in the role's ink. A page plate reads the
-      system's tokens; a standalone file its resolved roles. An unassessed or 'none' node matches no
-      rule and keeps the neutral ring. Every rule is scoped to the plate. */
+      system's tokens; a standalone file its resolved roles. An unassessed node keeps the neutral body; the base style
+      makes the explicit no-function exception. Every rule is scoped to the plate. */
   function semanticRules(spec, sys, s, c, resolved) {
     var used = sys.colored.filter(function (r) { return spec.nodes.some(function (n) { return n[sys.assignment] === r; }); });
     var G = GEOMETRY, out = '';
