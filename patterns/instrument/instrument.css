@@ -3,18 +3,15 @@
 
    design-system-ASK surface pattern `instrument`; the contract is
    patterns/instrument/README.md. Everything here is something the root
-   modules do not provide: the instrument layout, a one-of-n selector, a
+   modules do not provide: the instrument layout, choice-group layout, a
    slider row, a status line.
 
    Rules it keeps:
      - DS tokens only (colors_and_type.css). No new color value, no redefined
        role, no root module edited.
      - Three objects, three jobs. An ACTION is a DS compact action
-       (.surface-action), unchanged in geometry. A SELECTOR is a native radio
-       group drawn as segments. A SLIDER is a native range input.
-     - Selected is a neutral step among existing roles: foreground, border,
-       fill and weight. Never magenta, which the DS reserves for hover and
-       focus attention on actions.
+       (.surface-action). Native radio and checkbox groups use the shared
+       .surface-choice face. A SLIDER is a native range input.
      - Chrome never sits on top of the artwork. In full window and fullscreen
        the controls sit under or beside the canvas, on the page field, so
        theme-colored chrome is never drawn over the artwork, whose colors
@@ -24,8 +21,7 @@
 
    Instrument-local departures from the root modules, kept by the owner and
    listed in the README: the stage drops its frame material and the panel its
-   shadow in full window; selector segments and slider rows are local control
-   roles; touch hit areas grow inside .inst only; [hidden] is forced; the save
+   shadow in full window; choice-group layout and slider rows are local; touch hit areas grow inside .inst only; [hidden] is forced; the save
    action has a local busy style; and the canvas focus ring is two-tone in
    fixed values, because the artwork beneath it may be light or dark.
 
@@ -319,42 +315,11 @@ html.inst-lock, html.inst-lock body { overflow: hidden; }
   text-overflow: ellipsis;
 }
 
-/* ---- Selector: a native radio group drawn as segments ------------------ */
+/* ---- Layout for native choices with the compact-control face ----------- */
 .inst-seg { display: flex; flex-wrap: wrap; gap: var(--space-1); min-width: 0; }
-.inst-seg > label { position: relative; display: inline-flex; flex: 0 1 auto; min-width: 0; }
+.inst-seg > label { flex: 0 1 auto; }
 /* Two equal columns: a pair in one row, four as two by two. */
 .inst-seg.inst-seg--two > label { flex: 1 1 calc(50% - var(--space-1)); }
-.inst-seg input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: pointer; }
-.inst-seg span {
-  flex: 1 1 auto;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  font-family: var(--font-mono);
-  font-size: var(--fs-caption);
-  font-weight: var(--fw-light);
-  line-height: var(--lh-tight);
-  padding: var(--space-2);
-  border: 1px solid var(--line-2);
-  border-radius: var(--radius-sm);
-  color: var(--fg-2);
-  transition: color var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out);
-}
-.inst-seg input:hover + span { color: var(--fg-1); border-color: var(--line-1); }
-.inst-seg input:checked + span {
-  color: var(--fg-1);
-  border-color: var(--fg-1);
-  background: var(--surface-glass-2);
-  font-weight: var(--fw-regular);
-}
-.inst-seg input:focus-visible + span { outline: 2px solid var(--fg-1); outline-offset: var(--space-1); }
-.inst-seg input:disabled { cursor: default; }
-.inst-seg input:disabled + span { opacity: 0.5; }
-@media (forced-colors: active) {
-  .inst-seg input:checked + span { background: Highlight; color: HighlightText; border-color: Highlight; forced-color-adjust: none; }
-}
-
 /* ---- Slider: a native range ------------------------------------------- */
 .inst-range { flex: 1 1 auto; min-width: 0; margin: 0; accent-color: var(--fg-1); }
 .inst-range:focus-visible { outline: 2px solid var(--fg-1); outline-offset: var(--space-1); }
@@ -367,8 +332,7 @@ html.inst-lock, html.inst-lock body { overflow: hidden; }
 .inst .surface-disclosure-trigger:focus-visible { outline: 2px solid var(--fg-1); outline-offset: var(--space-1); }
 
 /* Touch: targets grow. The compact action keeps the DS geometry and gains an
-   invisible margin to press; selector segments, which are local, grow
-   outright. A comfort choice of this layer, not a conformance claim and not a
+   invisible margin to press; native choice faces grow outright. A comfort choice of this layer, not a conformance claim and not a
    DS rule. */
 @media (pointer: coarse) {
   .inst .surface-action { position: relative; }
@@ -376,10 +340,6 @@ html.inst-lock, html.inst-lock body { overflow: hidden; }
   /* The DS disclosure trigger is 18 px tall; it gains the same kind of margin. */
   .inst .surface-disclosure-trigger { position: relative; }
   .inst .surface-disclosure-trigger::after { content: ""; position: absolute; inset: -13px 0; }
-  .inst-seg span { min-height: 44px; }
+  .inst-seg .surface-choice { min-height: 44px; }
   .inst-range { min-height: 44px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .inst-seg span { transition: none; }
 }

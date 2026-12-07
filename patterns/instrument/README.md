@@ -11,7 +11,7 @@ It is a **surface pattern**: a live component a page mounts ([`README.md` §Scop
 | File | Role | Vendored |
 | --- | --- | --- |
 | [`instrument.js`](instrument.js) | the machinery: frames, fitting, views, saves, the shared control wiring. Classic script, no build, no dependency; runs from a `file://` page | yes |
-| [`instrument.css`](instrument.css) | the layout and the controls the root modules do not have: selector segments, slider rows, value readouts, the status line | yes |
+| [`instrument.css`](instrument.css) | the layout for choice groups and the instrument-specific slider rows, value readouts and status line | yes |
 | [`instrument.template.html`](instrument.template.html) | the canonical markup, written from a consumer's layout (`_dsa-tokens/`, `_dsa-surface/`, the two files beside it) | as the starting markup |
 | [`instrument.example.js`](instrument.example.js) | the specimen's example product: a calibration chart. Example content, never vendored | no |
 
@@ -26,7 +26,7 @@ Load order: `colors_and_type.css`, `surface-action.css`, `surface-panel.css`, `s
 | the views: docked, full window, and fullscreen with full window as its fallback; Esc leaves full window | its generation and play loops, and undo |
 | the frames and their fitting; a canvas drawn at the screen's pixel ratio up to a cap (2 by default, and a pixel budget); a short settle after slow draws | every key other than Esc, and canvas input |
 | the saved sizes and the PNG save | its settings in the address and in storage |
-| the control presentation: actions, panel, disclosure, selector segments, slider rows, value readouts, status line, screen-reader line | all labels and copy, the filename suffix, and its Tier 3 |
+| the control presentation: actions, panel, disclosure, native choice groups, slider rows, value readouts, status line, screen-reader line | all labels and copy, the filename suffix, and its Tier 3 |
 | larger touch targets on a coarse pointer, and a `data-draw` hook for a product that draws with a finger | which canvas takes finger drawing, by setting `data-draw="true"` |
 
 Code two products happen to share beyond this (an announcer, a readout helper, a settings parser) stays in the products.
@@ -68,7 +68,7 @@ These are the instruments' size family, not a rule for other consumers. A save d
 
 ## Markup
 
-The template is the canonical markup. The root is `.inst` with `.inst-head`, `.inst-pin` (stage and action bar), `.inst-stage` holding `.inst-fit > canvas`, `.inst-bar` (status, screen-reader line, actions) and `.inst-panel`. The script sets `data-frame`, `data-view`, `data-expanded` and `data-panel` on the root, `--inst-pin-height` on the root when a pin is given, and `--inst-canvas-width` and `--inst-canvas-height` on the fit box. While expanded it adds `inst-lock` to the `html` element, which stops the page scrolling. Layout classes inside the panel: `.inst-panel-body`, `.inst-col` (`.inst-col--second` for the second group), `.inst-group`, `.inst-row`, `.inst-rule` and `.inst-span`. Controls: `.inst-field` (a caption over one control row), `.inst-seg` (a native radio group drawn as segments; `.inst-seg--two` for two equal columns), `.inst-range` with `.inst-value`, `.inst-note`, `.inst-status`, `.inst-sr`. `.inst-when-expanded` shows only when expanded, and `.inst-wide-only` hides on a phone-width expanded row. Actions are DS compact actions (`.surface-action`), and the panel toggle is the DS controlled disclosure trigger.
+The template is the canonical markup. The root is `.inst` with `.inst-head`, `.inst-pin` (stage and action bar), `.inst-stage` holding `.inst-fit > canvas`, `.inst-bar` (status, screen-reader line, actions) and `.inst-panel`. The script sets `data-frame`, `data-view`, `data-expanded` and `data-panel` on the root, `--inst-pin-height` on the root when a pin is given, and `--inst-canvas-width` and `--inst-canvas-height` on the fit box. While expanded it adds `inst-lock` to the `html` element, which stops the page scrolling. Layout classes inside the panel: `.inst-panel-body`, `.inst-col` (`.inst-col--second` for the second group), `.inst-group`, `.inst-row`, `.inst-rule` and `.inst-span`. Controls: `.inst-field` (a caption over one control row), `.inst-seg` (a wrapping native choice group, with `.inst-seg--two` for two equal columns), `.inst-range` with `.inst-value`, `.inst-note`, `.inst-status`, `.inst-sr`. `.inst-when-expanded` shows only when expanded, and `.inst-wide-only` hides on a phone-width expanded row. Actions use `.surface-action`. Each button-shaped radio or checkbox uses a `.surface-choice-label` wrapping the native input immediately followed by a `span.surface-choice`. The shared compact-control stylesheet owns the glass, checked mark, and focus on that span. The page keeps each input's group, checked value and change handler. The panel toggle uses the DS controlled disclosure trigger.
 
 ## Artwork and chrome
 
@@ -87,7 +87,7 @@ These differ from the root modules and stay local to `.inst`. They are not sanct
 | Departure | Why |
 | --- | --- |
 | Expanded, the stage drops its frame material and the panel its shadow | the canvas takes the window, and nothing is painted over the artwork's edge |
-| Selector segments and slider rows | control roles the root modules do not have; local to the pattern |
+| Choice-group layout and slider rows | Instrument arranges native choices in wrapping rows or equal columns and lays out continuous sliders with their values. |
 | On a coarse pointer, an invisible margin on actions (`inset: -5px 0`) and on the disclosure trigger (`inset: -13px 0`), and 44 px segments and sliders | larger touch targets without changing `surface-action.css` or `surface-treatments.css` for every consumer. A comfort choice, not a conformance claim |
 | `.inst [hidden]` forces `display: none` | a DS class that sets `display` would otherwise beat the browser's `[hidden]` rule |
 | A busy style on the save action, `opacity: 0.6` and the progress cursor | the same values as the radial pattern's export control |
@@ -101,4 +101,4 @@ These differ from the root modules and stay local to `.inst`. They are not sanct
 
 ## Consuming this pattern
 
-Vendor `instrument.js` and `instrument.css` byte-identical, with the four root modules and the fonts, at one pin, and re-sync when this contract changes. Start from the template's markup, replace the example script with the product's own, and keep the product's artwork, settings and copy in the product. A product that drew the same artwork before adopting the pattern keeps drawing it: adopting the pattern changes the frame, views and saves around the artwork, not the artwork.
+Vendor `instrument.js` and `instrument.css` byte-identical, with the four root modules and the fonts, at one pin, and re-sync when this contract changes. When updating an existing page, apply the choice classes in the canonical template to its authored native choice groups in the same change as the stylesheet re-sync. Start from the template's markup, replace the example script with the product's own, and keep the product's artwork, settings and copy in the product. A product that drew the same artwork before adopting the pattern keeps drawing it: adopting the pattern changes the frame, views and saves around the artwork, not the artwork.

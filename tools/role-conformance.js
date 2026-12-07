@@ -932,7 +932,7 @@
     'doc-label', 'doc-meta', 'doc-code', 'doc-quote', 'doc-pre', 'doc-pre-part', 'doc-toc-link', 'doc-table-cell', 'doc-entry-title',
     'doc-compare-head', 'doc-compare-cell', 'doc-compare-summary'];
   /* Classes whose owners are not this register: their text is governed elsewhere. */
-  const OTHER_OWNERS = ['surface-title', 'surface-lede', 'surface-nav-row', 'surface-badge', 'surface-action', 'surface-cta', 'surface-panel-title',
+  const OTHER_OWNERS = ['surface-title', 'surface-lede', 'surface-nav-row', 'surface-badge', 'surface-action', 'surface-choice', 'surface-select', 'surface-cta', 'surface-panel-title',
     'surface-panel-support', 'surface-emphasis-chip', 'surface-disclosure-label', 'surface-disclosure-indicator', 'caption'];
   /* Anchors that are shaped objects owning their own interaction (C7). */
   const SHAPED = ['surface-action', 'surface-cta', 'surface-panel', 'surface-nav-row'];

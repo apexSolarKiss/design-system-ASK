@@ -2289,6 +2289,15 @@ X  planted faults: the specimen without the ring's overlay keeps the outline and
    band, failing R; without the touch margin, T
 ```
 
+The same command runs the compact control checks in [compact-choices.mjs](compact-choices.mjs). The
+[working specimen](../preview/glass-choices.html) supplies grouped buttons, native radio and checkbox
+labels, a disabled selected frame, a native select and real commands on both backgrounds. Chrome
+checks light and dark material against the compact action, the reserved check slot and label positions,
+the visible attention edge, keyboard activation, and native popup/value behavior. It checks a 320px
+layout, forced colors and reduced motion, and inspects the final control styles on the generated
+Instrument specimen. The CX groups briefly plant individual bad states on the loaded page and verify
+that the corresponding check detects the fault before restoring the page.
+
 Headless Chrome only. Safari, Firefox, a physical device, a device's save or share flow, native
 fullscreen where this browser declines it, and a page opened from disk are not exercised; the standalone specimen is the page for
 those checks, not the gallery's framed host, whose frame does not allow fullscreen.

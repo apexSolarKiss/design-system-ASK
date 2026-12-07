@@ -25,6 +25,7 @@
         band's own color), docked in both chrome schemes (plum in light chrome only) and in full
         window in light chrome: an outer 2 px band of #6A637F and an inner 2 px band of #FFFFFF, at
         least one band well apart from the artwork beside it
+     C  compact control roles, selection, native focus and final cascade on the DS and Instrument specimens
      X  controls: a planted fault fails the check written for it
 
    LIMITS — a pass establishes no more than this. Headless Chrome only: Safari, Firefox, a
@@ -32,6 +33,7 @@
    declines it are not exercised, nor is a page opened from disk: the check serves the repository
    over HTTP. A frame that refuses fullscreen (the gallery host) is not tested here; the standalone
    specimen is the page for that. */
+import { checkCompactChoices } from './compact-choices.mjs';
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -83,7 +85,7 @@ function serve() {
   });
   return new Promise((r) => srv.listen(0, '127.0.0.1', () => r({ srv, base: `http://127.0.0.1:${srv.address().port}` })));
 }
-const KEYS = { Tab: 9, Escape: 27 };
+const KEYS = { Tab: 9, Escape: 27, ArrowRight: 39, ' ': 32, r: 82 };
 async function open(b, url, { width = 1280, height = 800, touch = false, scheme = 'light', css = null } = {}) {
   const tgt = await (await fetch(`http://127.0.0.1:${b.port}/json/new?about:blank`, { method: 'PUT' })).json();
   const ws = new WebSocket(tgt.webSocketDebuggerUrl);
@@ -122,8 +124,9 @@ async function open(b, url, { width = 1280, height = 800, touch = false, scheme 
     },
     async key(k) {
       const code = KEYS[k];
-      const base = { key: k, code: k, windowsVirtualKeyCode: code, nativeVirtualKeyCode: code };
-      await call('Input.dispatchKeyEvent', Object.assign({ type: 'rawKeyDown' }, base));
+      const printable=k.length===1;
+      const base = { key: k, code: k===' '?'Space':k==='r'?'KeyR':k, windowsVirtualKeyCode: code, nativeVirtualKeyCode: code };
+      await call('Input.dispatchKeyEvent', Object.assign(printable ? {type:'keyDown', text:k} : {type:'rawKeyDown'}, base));
       await call('Input.dispatchKeyEvent', Object.assign({ type: 'keyUp' }, base));
       await frames();
     },
@@ -316,6 +319,8 @@ try {
       await P.close();
     }
   }
+
+  await checkCompactChoices({openPage:(url,options)=>open(b,base+url,options),check});
 
   /* ---- X: planted faults ---- */
   {
