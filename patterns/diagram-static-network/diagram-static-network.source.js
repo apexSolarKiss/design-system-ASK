@@ -45,6 +45,7 @@
     {
       id: 'network.forward-backward',
       title: 'Layered networks // forward and backward passes',
+      layerOrder: 'top-down',
       layers: [
         { id: 'in', n: 3, label: 'Input units' },
         { id: 'h1', n: 4, label: 'Hidden units H1' },
@@ -63,24 +64,25 @@
         { from: 'h2.1', to: 'out.1', label: v('w', 'kl') },
       ],
       panels: [
-        { title: 'Forward pass', direction: 'up', signals: 'leaving', layerLabels: true, equations: forward },
-        { title: 'Backward pass', direction: 'down', signals: 'entering', equations: backward },
+        { title: 'Forward pass', direction: 'forward', signals: 'leaving', layerLabels: true, equations: forward },
+        { title: 'Backward pass', direction: 'backward', signals: 'entering', equations: backward },
       ],
       notes: [
         'Bias terms omitted. The displayed output derivative assumes squared-error loss.',
         'Undrawn connections are absent; weights for absent connections are zero in sums over a complete layer.',
       ],
-      credit: 'Topology and notation after LeCun, Bengio and Hinton, "Deep learning", Nature 521, 436–444 (2015), Fig. 1c–d. Redrawn by ASK.',
+      credit: 'Topology and notation after LeCun, Bengio and Hinton, "Deep learning", Nature 521, 436–444 (2015), Fig. 1c–d. Redrawn by ASK. Source-derived plate excluded from the Apache 2.0 grant.',
     },
     {
       id: 'network.sparse-5-2-3',
       title: 'Layered networks // a sparse network',
+      layerOrder: 'top-down',
       layers: [{ id: 'a', n: 5, label: 'Inputs' }, { id: 'b', n: 2, label: 'Hidden' }, { id: 'c', n: 3, label: 'Outputs' }],
       edges: [['a.0', 'b.0'], ['a.1', 'b.0'], ['a.2', 'b.0'], ['a.2', 'b.1'], ['a.3', 'b.1'], ['a.4', 'b.1'], ['b.0', 'c.0'], ['b.0', 'c.1'], ['b.1', 'c.1'], ['b.1', 'c.2']],
       marks: { 'a.2': 'p', 'b.1': 'q' },
       weights: [{ from: 'a.2', to: 'b.1', label: v('v', 'pq') }],
       panels: [{
-        title: 'One pass', direction: 'up', signals: 'leaving', layerLabels: true,
+        title: 'One pass', direction: 'forward', signals: 'leaving', layerLabels: true,
         equations: [{ layer: 'b', lines: [[...v('h', 'q'), R(' = '), I('g'), R('('), inSet('p', 'A'), ...v('v', 'pq'), R(' '), ...v('x', 'p'), R(')')]] }],
       }],
     },

@@ -37,7 +37,7 @@
   const ID_RE = /^[A-Za-z0-9._-]+$/;
   const NODE_ID_RE = /^[A-Za-z][A-Za-z0-9_-]*$/;
   const CONTROL_RE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/;
-  const SPEC_KEYS = ['id', 'title', 'role', 'layers', 'edges', 'marks', 'weights', 'panels', 'notes', 'credit'];
+  const SPEC_KEYS = ['id', 'title', 'role', 'layerOrder', 'layers', 'edges', 'marks', 'weights', 'panels', 'notes', 'credit'];
   const LAYER_KEYS = ['id', 'n', 'label'];
   const WEIGHT_KEYS = ['from', 'to', 'label'];
   const PANEL_KEYS = ['title', 'direction', 'signals', 'layerLabels', 'equations'];
@@ -220,6 +220,7 @@
       if (spec.title !== undefined) errors.push(...textErrors(spec.title, 'spec.title', 'SPEC_TITLE', null));
       if (spec.role !== undefined && typeof spec.role !== 'string') e('SPEC_ROLE', 'spec.role', 'free text');
       const g = ge.length ? null : glyphs;
+      if (spec.layerOrder !== undefined && !has(['top-down', 'bottom-up'], spec.layerOrder)) e('LAYER_ORDER', 'spec.layerOrder', '"top-down" or "bottom-up"');
       // layers
       if (!Array.isArray(spec.layers)) { e('LAYERS_NOT_ARRAY', 'spec.layers', 'the layers are an array, first layer first'); return stop(); }
       if (spec.layers.length < 2 || spec.layers.length > 8) e('LAYER_COUNT', 'spec.layers', 'two to eight layers');
@@ -274,7 +275,7 @@
         const P = spec.panels[i], p = 'spec.panels[' + i + ']';
         if (!P || typeof P !== 'object' || Array.isArray(P)) { e('PANEL_NOT_OBJECT', p, 'a panel is an object'); continue; }
         for (const k of Object.keys(P)) if (!has(PANEL_KEYS, k)) e('PANEL_KEY', p + '.' + k, 'not a panel field');
-        if (!has(['up', 'down'], P.direction)) e('PANEL_DIRECTION', p + '.direction', '"up" (forward, first layer to last) or "down"');
+        if (!has(['forward', 'backward', 'up', 'down'], P.direction)) e('PANEL_DIRECTION', p + '.direction', '"forward", "backward", "up" or "down"');
         if (P.signals !== undefined && !has(['leaving', 'entering', 'none'], P.signals)) e('PANEL_SIGNALS', p + '.signals', '"leaving", "entering" or "none"');
         if (P.layerLabels !== undefined && typeof P.layerLabels !== 'boolean') e('PANEL_KEY', p + '.layerLabels', 'true or false');
         if (P.title !== undefined) errors.push(...textErrors(P.title, p + '.title', 'PANEL_TITLE', g));
@@ -379,14 +380,21 @@
     return Math.max(0, best);
   }
 
+  // Logical directions follow the declared edges. Physical directions keep their compass meaning.
+  function followsEdges(direction, topDown) {
+    return direction === 'forward' || direction === (topDown ? 'down' : 'up');
+  }
+
   function layoutOf(spec, glyphs) {
     const panels = spec.panels.map((P) => ({ P }));
     const N = spec.layers.length, maxN = Math.max(...spec.layers.map((L) => L.n));
     const annotatedTop = G.top + (spec.panels.some((P) => P.title) ? G.titleBand : 0);
     const signalRoom = spec.panels.some((P) => P.signals && P.signals !== 'none') ? G.pitchY * G.signal + 6 : 0;
-    const lastY = annotatedTop + signalRoom + G.node + 8;          // the top layer's center
-    const firstY = lastY + (N - 1) * G.pitchY;                       // the first layer's center
-    const layerY = (li) => firstY - li * G.pitchY;
+    const topDown = spec.layerOrder === 'top-down';
+    const topY = annotatedTop + (topDown ? 0 : signalRoom) + G.node + 8;
+    const bottomY = topY + (N - 1) * G.pitchY;
+    const firstY = topDown ? topY : bottomY;
+    const layerY = (li) => firstY + (topDown ? li : -li) * G.pitchY;
     const netW = (maxN - 1) * G.pitchX + 2 * (G.node + G.nodeStroke);
     const tb = (items, x, base, size) => textBox(glyphs, items, x, base, size);
     let x = G.margin;
@@ -406,16 +414,18 @@
       spec.layers.forEach((L, li) => { for (let k = 0; k < L.n; k++) pan.pos[L.id + '.' + k] = { x: pan.cx + (k - (L.n - 1) / 2) * G.pitchX, y: layerY(li) }; });
       // the painted ink
       pan.paint = { lines: [], heads: [], rings: Object.values(pan.pos), dots: [], boxes: [] };
+      const forward = followsEdges(P.direction, topDown);
       pan.connectors = spec.edges.map(([a, b]) => {
-        const [P0, Q0] = P.direction === 'up' ? [pan.pos[a], pan.pos[b]] : [pan.pos[b], pan.pos[a]];
+        const [P0, Q0] = forward ? [pan.pos[a], pan.pos[b]] : [pan.pos[b], pan.pos[a]];
         const c = connector(P0, Q0, C, C);
         c.key = a + '>' + b; c.entry = [c.line[0], c.line[1], G.edge];
         pan.paint.lines.push(c.entry); pan.paint.heads.push(c.head); return c;
       });
-      const top = spec.layers[N - 1];
+      const output = spec.layers[N - 1];
+      const outward = (topDown ? 1 : -1) * G.pitchY * G.signal;
       pan.signals = [];
-      if (P.signals === 'leaving' || P.signals === 'entering') for (let k = 0; k < top.n; k++) {
-        const Q = pan.pos[top.id + '.' + k], far = { x: Q.x, y: Q.y - G.pitchY * G.signal };
+      if (P.signals === 'leaving' || P.signals === 'entering') for (let k = 0; k < output.n; k++) {
+        const Q = pan.pos[output.id + '.' + k], far = { x: Q.x, y: Q.y + outward };
         const c = P.signals === 'leaving' ? connector(Q, far, C, 0) : connector(far, Q, 0, C);
         pan.signals.push(c); pan.paint.lines.push([c.line[0], c.line[1], G.edge]); pan.paint.heads.push(c.head);
       }
@@ -456,7 +466,8 @@
     const weights = (spec.weights || []).map((W, index) => {
       const lw = measure(glyphs, W.label, G.weightSize);
       const per = panels.map((pan, pi) => {
-        const P0 = pan.pos[W.from], Q0 = pan.pos[W.to], len = Math.hypot(Q0.x - P0.x, Q0.y - P0.y);
+        const P0 = pan.pos[topDown ? W.to : W.from], Q0 = pan.pos[topDown ? W.from : W.to];
+        const len = Math.hypot(Q0.x - P0.x, Q0.y - P0.y);
         const lo = pan.x0, hi = pi === panels.length - 1 ? Infinity : pan.x1 + G.panelGap / 2;
         const ownLine = pan.connectors.find((c) => c.key === W.from + '>' + W.to).entry;
         const obstacles = { lines: pan.paint.lines, heads: pan.paint.heads, rings: pan.paint.rings, dots: placed[pi].dots,
@@ -488,7 +499,7 @@
       return { index, clear: Math.min(...per.map((q) => q.clear)), per };
     });
     // bands under the panels: the notes, then the credit, below every box and the network
-    const netBottom = firstY + G.node + G.nodeStroke;
+    const netBottom = bottomY + Math.max(G.node + G.nodeStroke, topDown ? signalRoom : 0);
     const boxesAbove = panels.flatMap((pan, pi) => pan.annotations.map((a) => a.box).concat(placed[pi].boxes));
     const bandTop = Math.max(netBottom, ...boxesAbove.map((b) => b.y1), ...placed.flatMap((p) => p.dots.map((d) => d.y + G.dot)));
     let y = bandTop + 34;
@@ -574,7 +585,13 @@
   }
   function describe(spec, mode) {
     const sizes = spec.layers.map((L) => L.n).join('-');
-    const dirs = spec.panels.map((P) => (P.title ? P.title + ': ' : '') + (P.direction === 'up' ? 'signals run from the first layer to the last' : 'signals run from the last layer back to the first'));
+    const topDown = spec.layerOrder === 'top-down';
+    const dirs = spec.panels.map((P) => {
+      const forward = followsEdges(P.direction, topDown);
+      const path = forward ? 'from the first layer to the last' : 'from the last layer back to the first';
+      const vertical = spec.layerOrder === undefined ? '' : (forward === topDown ? 'down ' : 'up ');
+      return (P.title ? P.title + ': ' : '') + 'signals run ' + vertical + path;
+    });
     return 'A layered network of ' + spec.layers.length + ' layers (' + sizes + ' nodes) and ' + spec.edges.length + ' connections between adjacent layers. ' + dirs.join('. ') + '.' + (mode !== 'art' ? (annotationText(spec) ? ' ' + annotationText(spec) : '') + (spec.notes && spec.notes.length ? ' ' + spec.notes.join(' ') : '') : '') + (spec.credit ? ' ' + spec.credit : '');
   }
   function render(spec, options) {

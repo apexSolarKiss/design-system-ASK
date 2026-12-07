@@ -31,7 +31,8 @@
 
   <section class="doc-section" id="reference">
     <h2 class="doc-section-title">Forward and backward passes</h2>
-    <p class="doc-body">A feed-forward network with two hidden layers. Forward, signals run from the input units to the outputs, and each unit's total input is a weighted sum of the outputs below it. Backward, error derivatives run from the outputs down. Each panel draws the same 23 connections; the marked units and weights carry the notation the equations use. The art view keeps the graph, the placement and the credit, and drops the annotation.</p>
+    <p class="doc-body"><strong>Forward.</strong> Start at the top left. Follow the arrows down as the network combines its inputs using the current weights to calculate two outputs.</p>
+    <p class="doc-body"><strong>Backward.</strong> Start at those same outputs at the bottom right. Follow the arrows up to see how a small change in an earlier value would affect the error against a target. These sensitivities can guide a later weight update.</p>
     <figure class="network-figure" data-spec="network.forward-backward">
       <div class="network-host"></div>
       <figcaption class="doc-labeled">
