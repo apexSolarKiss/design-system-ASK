@@ -27,7 +27,9 @@ wherever it appears, is excluded from the Apache License 2.0 grant above:
     forward and backward equation sets that entry uses, in the same file;
   - the restatement of its connections and marks in
     tests/network-contract.test.mjs;
-  - every rendering or export of the specimen.
+  - every rendering or export of the specimen, including the complete
+    Two room temperatures worked figure and its exports, which reuse the
+    same source-derived topology with ASK-authored synthetic values.
 
 No license to the underlying source material is granted. The rest of the
 pattern, its synthetic network.sparse-5-2-3 specimen and the rest of this

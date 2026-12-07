@@ -53,7 +53,8 @@ const SHELLS = [
   // theme; its register modules resolve through the `_dsa-surface/` branch like the other shells'.
   { src: 'diagram-static-peer/diagram-static-peer.html',           dir: 'diagram-static-peer',        out: 'diagram-static-peer.html' },
   // The network specimen, likewise: its plates from the canonical sources and engine, the system theme.
-  { src: 'diagram-static-network/diagram-static-network.html',     dir: 'diagram-static-network',     out: 'diagram-static-network.html' },
+  { src: 'diagram-static-network/diagram-static-network.html',     dir: 'diagram-static-network',     out: 'diagram-static-network.html', relatedHost: 'two-room-temperatures.html' },
+  { src: 'diagram-static-network/two-room-temperatures.html',      dir: 'diagram-static-network',     out: 'two-room-temperatures.html', relatedHost: 'diagram-static-network.html', localDirs: ['temperature-plates/'] },
   // The spine preview takes the canonical Fit unchanged: it shows what a consumer receives.
   { src: 'diagram-interactive-spine/diagram-interactive-spine.html', dir: 'diagram-interactive-spine', out: 'diagram-interactive-spine.html' },
   { src: 'diagram-interactive-network/diagram-interactive-network.html', dir: 'diagram-interactive-network', out: 'diagram-interactive-network.html' },
@@ -119,6 +120,7 @@ const SHELLS = [
 // learns where they live. rootRefs is checked before the bare pattern-local branch, so a pattern-local
 // sibling and a root module can share the same reference shape in the template.
 function rewriteRef(val, spec) {
+  if (val === spec.relatedHost) return `../view/${val}`; // keep a companion link inside the owner gallery shell
   if (/^(https?:|data:|#|mailto:)/.test(val)) return val;         // external / anchor — leave
   if (val.startsWith('./_dsa-tokens/')) return '../../' + val.slice('./_dsa-tokens/'.length); // DS-root tokens/fonts
   if (val.startsWith('_dsa-tokens/'))   return '../../' + val.slice('_dsa-tokens/'.length);
@@ -336,6 +338,7 @@ const HOST_SPECS = {
   'diagram-static-FLOW-interactive.html':    { stage: 'viewport', why: FIXED_APP, note: 'interactive view' },
   'diagram-static-peer.html':                { stage: 'flow', why: 'a complete document with its own main landmark, h1 and page script' },
   'diagram-static-network.html':             { stage: 'flow', why: 'a complete document with its own main landmark, h1 and page script' },
+  'two-room-temperatures.html':               { stage: 'viewport', why: 'the ring controls stay in reach while the reader scrolls between outputs and targets', note: 'Two room temperatures' },
   'diagram-interactive-spine.html':          { stage: 'viewport', why: FIXED_APP },
   'diagram-interactive-network.html':        { stage: 'flow', why: 'a document with its own controls, bounded interactive drawing and record inspector', note: 'Production flow' },
   'diagram-interactive-radial.html':         { stage: 'viewport', why: FIXED_APP, note: 'Consciousness + free will, the captured research reference' },
