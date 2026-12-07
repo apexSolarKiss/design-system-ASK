@@ -421,10 +421,12 @@ for (const [svg, spec, forward] of [[ann, FB, [true, false]], [spAnn, SP, [true]
 }
 const legacy = { id: 'probe.layer-order', layers: [{ id: 'input', n: 1 }, { id: 'output', n: 2 }],
   edges: [['input.0', 'output.0'], ['input.0', 'output.1']], panels: [{ direction: 'up', signals: 'leaving' }, { direction: 'down', signals: 'entering' }] };
-// The released renderer at 9602e216 generated these SVGs before layerOrder existed.
-check('L11 omitted layer order and physical directions preserve the legacy SVG bytes in both modes',
-  sha256(N.render(legacy, { glyphs: G })) === '1ab24ce86e891063b4b55640669c7a7c4514a9959cc40247dd2229fec11091da'
-  && sha256(N.render(legacy, { glyphs: G, mode: 'art' })) === '732cb1b48373c259514391d873e4d4985673b24801f9a424aeba0c257f25424a');
+// Rendered by 9602e216 before layerOrder or neutral paint existed. A foundation-only resolved
+// theme still selects the released outline. These hashes cover the whole SVG, including geometry.
+const legacyTheme = { name: 'light', fieldFrom: '#D4C6E1', fieldTo: '#E2D3F0', ink: '#6A637F', fontFamily: 'Inter', monoFamily: 'monospace' };
+check('L11 omitted layer order, physical directions and a legacy resolved theme preserve released SVG bytes in both modes',
+  sha256(N.render(legacy, { glyphs: G, theme: legacyTheme })) === 'fcdaaca4c5b355942b5f103f7600eda26c3b98ba0ef206cc9290bde00d4578b1'
+  && sha256(N.render(legacy, { glyphs: G, mode: 'art', theme: legacyTheme })) === 'fa50c58ef204f4d64e5be529653a43f3285b37d93c2971c1d0b03eb21dc79652');
 for (const layerOrder of ['top-down', 'bottom-up']) {
   const topDown = layerOrder === 'top-down';
   for (const direction of ['forward', 'backward', 'up', 'down']) {

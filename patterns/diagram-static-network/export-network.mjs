@@ -13,7 +13,7 @@
      --spec <id>        export only this spec; repeat for more
      --comparison <file> export the two keyed treatments of an output-fit comparison. Supply its source
                         factory and exactly one --spec naming the source network to pass it.
-     --surface-treatments <file>  fill-ink owner for a comparison (defaults to the surface mirror)
+     --surface-treatments <file>  node fill, edge and inside-ink owner (defaults to the surface mirror)
      --criterion-assessment <file> assessment role owner for a comparison (defaults to the surface mirror)
      --png              rasterize each SVG with headless Chrome or Chromium
      --chrome <path>    the browser to use (else $CHROME, else the platform's usual paths)
@@ -22,7 +22,7 @@
    Each SVG is named <spec>_<annotated|art>-<light|dark>.svg, and its element ids take a prefix of its own,
    so files exported together can be inlined on one page. Its colors and font families are the values of
    --bg-from, --bg-to, --fg-1, --font-sans and --font-mono in the token file, for each theme, resolved
-   now: the file records the token file's sha256 and freezes them. It embeds the three subsets from
+   alongside the three neutral node paints from surface-treatments.css. Each file records both owners' hashes. It embeds the three subsets from
    diagrams-static-network-font.js (Inter roman and italic, the italic l mapped to its tailed glyph, and
    JetBrains Mono for the set-membership sign) under private family names it names first, so an inlined
    file never replaces a host page's own fonts, and carries both families' copyright and SIL Open Font
@@ -110,7 +110,9 @@ function declarations(body, into) {
   }
 }
 
-export function readThemes(css, assessment = false) {
+// The default reads the original six fields. The ordinary exporter also requests the neutral node paints;
+// true requests the separate assessment palette for existing comparison callers.
+export function readThemes(css, treatment = false) {
   const light = Object.create(null), dark = Object.create(null);
   for (const r of topLevelRules(css)) {
     if (r.selector.startsWith('@')) continue;
@@ -130,7 +132,11 @@ export function readThemes(css, assessment = false) {
     const v = Object.fromEntries(NEEDED.map((n) => [n, resolve(n, scope)]));
     for (const [n, value] of Object.entries(v)) if (/var\(/.test(value)) throw new Error(`token ${n} keeps an unresolved reference: ${value}`);
     const resolved = { name, fieldFrom: v['--bg-from'], fieldTo: v['--bg-to'], ink: v['--fg-1'], fontFamily: v['--font-sans'], monoFamily: v['--font-mono'] };
-    if (assessment) {
+    if (treatment === 'neutral') {
+      resolved.neutralFill = resolve('--surface-fill-neutral', scope);
+      resolved.neutralEdge = resolve('--surface-fill-neutral-edge', scope);
+      resolved.neutralInk = resolve('--surface-fill-ink-on-neutral', scope);
+    } else if (treatment === true) {
       resolved.roles = Object.fromEntries(['favorable', 'caution', 'adverse'].map(role => [role, {
         fill: resolve('--assessment-' + role, scope), ink: resolve('--assessment-' + role + '-ink', scope),
       }]));
@@ -178,7 +184,7 @@ function pngSize(file) {
 
 // A comparison carries its complete numerical key in each output. Use full roman font files
 // for degree signs, matrix arrows and role words outside the neutral notation carrier's alphabet.
-function comparisonJobs(o, ownerSpecs, engine, glyphs, tokenBytes) {
+function comparisonJobs(o, ownerSpecs, engine, glyphs, owners) {
   if (o.specs.length !== 1) throw new Error('--comparison requires exactly one --spec for its underlying network');
   const network = ownerSpecs.find(spec => spec.id === o.specs[0]);
   if (!network) throw new Error('unknown comparison source network: ' + o.specs[0]);
@@ -186,13 +192,11 @@ function comparisonJobs(o, ownerSpecs, engine, glyphs, tokenBytes) {
   if (typeof make !== 'function') throw new Error('--comparison must name an example factory');
   const spec = make(network);
   const assessment = require(path.join(here, 'diagrams-static-network-assessment.js'));
-  const tokenDir = path.dirname(path.resolve(o.tokens));
-  const surfaceDir = path.basename(tokenDir) === '_dsa-tokens' ? path.join(tokenDir, '..', '_dsa-surface') : tokenDir;
-  const sheetPaths = [o.surfaceTreatments || path.join(surfaceDir, 'surface-treatments.css'),
-    o.criterionAssessment || path.join(surfaceDir, 'criterion-assessment.css')];
-  const sheets = [tokenBytes, ...sheetPaths.map(file => fs.readFileSync(file))];
+  const { tokenDir, surfaceDir, surfacePath, tokenBytes, surfaceBytes } = owners;
+  const criterionPath = o.criterionAssessment || path.join(surfaceDir, 'criterion-assessment.css');
+  const sheets = [tokenBytes, surfaceBytes, fs.readFileSync(criterionPath)];
   const themes = readThemes(sheets.map(bytes => bytes.toString('utf8')).join('\n'), true);
-  const sourceHashes = [o.tokens, ...sheetPaths].map((file,i) => path.basename(file) + ' ' + sha256(sheets[i])).join('; ');
+  const sourceHashes = [o.tokens, surfacePath, criterionPath].map((file,i) => path.basename(file) + ' ' + sha256(sheets[i])).join('; ');
   const fontDir = path.join(tokenDir, 'fonts');
   let fontFaceCSS = '', metadata = 'design-system-ASK Layered networks // ' + sourceHashes;
   const families = ['Inter', 'JetBrainsMono'].map((face,i) => {
@@ -224,9 +228,14 @@ export function exportAll(o) {
   const specs = require(path.resolve(o.source));
   if (!Array.isArray(specs)) throw new Error(`${o.source} does not export an array of specs`);
   const tokenBytes = fs.readFileSync(o.tokens);
-  const comparison = o.comparison ? comparisonJobs(o, specs, ENGINE, GLYPHS, tokenBytes) : null;
-  if (!comparison && (o.surfaceTreatments || o.criterionAssessment)) throw new Error('assessment stylesheets require --comparison');
-  const themes = comparison ? comparison.themes : readThemes(tokenBytes.toString('utf8'));
+  if (!o.comparison && o.criterionAssessment) throw new Error('--criterion-assessment requires --comparison');
+  const tokenDir = path.dirname(path.resolve(o.tokens));
+  const surfaceDir = path.basename(tokenDir) === '_dsa-tokens' ? path.join(tokenDir, '..', '_dsa-surface') : tokenDir;
+  const surfacePath = o.surfaceTreatments || path.join(surfaceDir, 'surface-treatments.css');
+  const surfaceBytes = fs.readFileSync(surfacePath);
+  const comparison = o.comparison ? comparisonJobs(o, specs, ENGINE, GLYPHS,
+    { tokenDir, surfaceDir, surfacePath, tokenBytes, surfaceBytes }) : null;
+  const themes = comparison ? comparison.themes : readThemes(tokenBytes.toString('utf8') + '\n' + surfaceBytes.toString('utf8'), 'neutral');
   const chosen = comparison ? [] : o.specs.length ? o.specs.map((id) => {
     const s = specs.find((x) => x && x.id === id);
     if (!s) throw new Error(`no spec "${id}" in ${o.source}`);
@@ -252,6 +261,7 @@ export function exportAll(o) {
       for (const name of ['light', 'dark']) {
         const metadata = `design-system-ASK diagram-static-network // ${spec.id} // ${mode} // ${name}. `
           + `Colors and type resolved from ${path.basename(o.tokens)} (sha256 ${sha256(tokenBytes)}). `
+          + `Neutral node paint resolved from ${path.basename(surfacePath)} (sha256 ${sha256(surfaceBytes)}). `
           + `Text set in Inter and JetBrains Mono, embedded as subsets (roman ${FONT.subsets.roman.sha256}, italic ${FONT.subsets.italic.sha256}, `
           + `mono ${FONT.subsets.mono.sha256}) under the SIL Open Font License 1.1; both licenses follow.\n\n`
           + `${FONT.copyright.inter}\n${FONT.licenses.inter}\n\n${FONT.copyright.mono}\n${FONT.licenses.mono}`;

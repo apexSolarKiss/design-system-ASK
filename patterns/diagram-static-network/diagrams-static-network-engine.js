@@ -49,6 +49,28 @@
   const FAMILY = "('[^'\\;{}<>&()/*]+'|-?[A-Za-z][A-Za-z0-9 -]*)";
   const FAMILY_RE = new RegExp('^\\s*' + FAMILY + '(\\s*,\\s*' + FAMILY + ')*\\s*$');
   const singleQuote = (v) => typeof v === 'string' ? v.replace(/"([^"']*)"/g, "'$1'") : v;
+  const NEUTRAL_KEYS = ['neutralFill', 'neutralEdge', 'neutralInk'];
+  // Resolved paints have no dependency on a host cascade. Accept literal hex, RGB and HSL colors.
+  const COLOR_NUMBER = '[-+]?(?:\\d*\\.\\d+|\\d+)(?:e[-+]?\\d+)?';
+  const COLOR_CHANNEL = COLOR_NUMBER + '%?';
+  const COLOR_SPACE = '[ \\t\\r\\n]';
+  const COLOR_COMMA = COLOR_SPACE + '*,' + COLOR_SPACE + '*';
+  const COLOR_SLASH = COLOR_SPACE + '*/' + COLOR_SPACE + '*';
+  function colorChannels(a, b, c, separator, alpha) {
+    return [a, b, c].join(separator) + '(?:' + alpha + COLOR_CHANNEL + ')?';
+  }
+  const RGB_CHANNELS = [
+    colorChannels(COLOR_NUMBER, COLOR_NUMBER, COLOR_NUMBER, COLOR_COMMA, COLOR_COMMA),
+    colorChannels(COLOR_NUMBER + '%', COLOR_NUMBER + '%', COLOR_NUMBER + '%', COLOR_COMMA, COLOR_COMMA),
+    colorChannels(COLOR_CHANNEL, COLOR_CHANNEL, COLOR_CHANNEL, COLOR_SPACE + '+', COLOR_SLASH),
+  ].join('|');
+  const HUE = COLOR_NUMBER + '(?:deg|rad|grad|turn)?';
+  const HSL_CHANNELS = [
+    colorChannels(HUE, COLOR_NUMBER + '%', COLOR_NUMBER + '%', COLOR_COMMA, COLOR_COMMA),
+    colorChannels(HUE, COLOR_NUMBER + '%', COLOR_NUMBER + '%', COLOR_SPACE + '+', COLOR_SLASH),
+  ].join('|');
+  const RESOLVED_COLOR = new RegExp('^(?:#(?:[\\da-f]{3,4}|[\\da-f]{6}|[\\da-f]{8})|rgba?\\(' + COLOR_SPACE + '*(?:'
+    + RGB_CHANNELS + ')' + COLOR_SPACE + '*\\)|hsla?\\(' + COLOR_SPACE + '*(?:' + HSL_CHANNELS + ')' + COLOR_SPACE + '*\\))$', 'i');
   const THEME_KEYS = ['name', 'fieldFrom', 'fieldTo', 'ink', 'fontFamily', 'monoFamily'];
   const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   const has = (list, v) => list.indexOf(v) >= 0;
@@ -554,7 +576,15 @@
       const t = o.theme;
       if (!t || typeof t !== 'object') errs.push({ code: 'OPTION_THEME', path: 'options.theme', message: '"inherit" or a resolved theme' });
       else {
-        for (const k of Object.keys(t)) if (!has(THEME_KEYS, k)) errs.push({ code: 'OPTION_THEME', path: 'options.theme.' + k, message: 'not a theme field' });
+        for (const k of Object.keys(t)) if (!has(THEME_KEYS, k) && !has(NEUTRAL_KEYS, k)) errs.push({ code: 'OPTION_THEME', path: 'options.theme.' + k, message: 'not a theme field' });
+        if (NEUTRAL_KEYS.some(k => own(t, k))) {
+          for (const k of NEUTRAL_KEYS) {
+            const v = t[k];
+            if (!own(t, k) || typeof v !== 'string' || CONTROL_RE.test(v) || !RESOLVED_COLOR.test(v)) {
+              errs.push({ code: 'OPTION_THEME', path: 'options.theme.' + k, message: 'neutralFill, neutralEdge and neutralInk require three resolved hex, RGB or HSL colors' });
+            }
+          }
+        }
         for (const k of THEME_KEYS) {
           const v = singleQuote(t[k]);
           const ok = typeof v === 'string' && !CONTROL_RE.test(v) && (k === 'name' ? /^[A-Za-z0-9_-]+$/.test(v)
@@ -605,6 +635,11 @@
     const L = layoutOf(spec, glyphs);
     const t = o.theme && o.theme !== 'inherit' ? o.theme : null;
     const ink = t ? t.ink : 'var(--fg-1)', from = t ? t.fieldFrom : 'var(--bg-from)', to = t ? t.fieldTo : 'var(--bg-to)';
+    // A six-field resolved theme reproduces the original outline plates.
+    const legacyOutline = t && !own(t, 'neutralFill');
+    const nodeFill = legacyOutline ? 'none' : t ? t.neutralFill : 'var(--surface-fill-neutral)';
+    const nodeEdge = legacyOutline ? ink : t ? t.neutralEdge : 'var(--surface-fill-neutral-edge)';
+    const markInk = legacyOutline ? null : t ? t.neutralInk : 'var(--surface-fill-ink-on-neutral)';
     const sans = t ? singleQuote(t.fontFamily) : 'var(--font-sans)', mono = t ? singleQuote(t.monoFamily) : 'var(--font-mono)';
     const out = [];
     const ring = (p) => out.push('<circle class="ring" cx="' + fmt(p.x) + '" cy="' + fmt(p.y) + '" r="' + G.node + '"/>');
@@ -649,7 +684,8 @@
       + '#' + pre + ' .ti{font-style:italic;font-feature-settings:"cv05"}'
       + '#' + pre + ' .tm{font-family:' + mono + '}'
       + '#' + pre + ' .ts{font-weight:300}'
-      + '#' + pre + ' .ring{fill:none;stroke:' + ink + ';stroke-width:' + G.nodeStroke + '}'
+      + (markInk ? '#' + pre + ' .ann.mark .t{fill:' + markInk + '}' : '')
+      + '#' + pre + ' .ring{fill:' + nodeFill + ';stroke:' + nodeEdge + ';stroke-width:' + G.nodeStroke + '}'
       + '#' + pre + ' .edge{fill:none;stroke:' + ink + ';stroke-width:' + G.edge + '}'
       + '#' + pre + ' .head,#' + pre + ' .dot{fill:' + ink + ';stroke:none}'
       + '#' + pre + '>rect{stroke:none}'
