@@ -1,0 +1,125 @@
+/* The two-room specimen. The shared controls, roles and their inks are supplied
+   by the DS stylesheets. These rules arrange the figure, table and disclosure. */
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--fg-1);
+  background: var(--bg-gradient);
+  font: 400 17px/1.5 var(--font-sans);
+}
+main { max-width: 1050px; margin: auto; padding: 48px 34px 32px; }
+h1, h2, h3, p, dl, fieldset, figure, table { margin: 0; }
+h1, h2, h3, th, dt, legend { color: inherit; }
+h1 {
+  font-size: clamp(40px, 6vw, 71px);
+  font-weight: 550;
+  letter-spacing: -.066em;
+  line-height: .99;
+  margin: 16px 0;
+}
+h2 { font-size: clamp(23px, 3vw, 34px); font-weight: 560; letter-spacing: -.045em; line-height: 1.15; }
+h3, summary { font-size: 19px; font-weight: 590; letter-spacing: -.025em; }
+.meta, legend {
+  font: 500 12px/1.45 var(--font-mono);
+  letter-spacing: .075em;
+  text-transform: uppercase;
+}
+header { border-bottom: 1px solid var(--line-1); padding-bottom: 21px; }
+header p:last-child { max-width: 65ch; font-size: 18px; }
+.controls {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 16px 36px;
+  padding: 19px 0 22px;
+  border-bottom: 1px solid var(--line-1);
+}
+fieldset { border: 0; min-width: 0; padding: 0; }
+legend { padding: 0; margin-bottom: 7px; }
+.choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+.choices .surface-choice { width: 100%; min-height: 34px; font-weight: 450; }
+.spread {
+  display: grid;
+  grid-template-columns: minmax(225px, .75fr) minmax(300px, 1fr);
+  align-items: start;
+  gap: clamp(30px, 5vw, 74px);
+  padding: 26px 0 24px;
+}
+figure .meta { margin-bottom: 8px; }
+figure svg { width: 100%; height: auto; max-height: 620px; display: block; }
+.result-block { padding-top: 26px; }
+.result-block .basis { margin: 12px 0 22px; max-width: 46ch; font-size: 18px; line-height: 1.48; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { border-bottom: 1px solid var(--line-1); text-align: left; padding: 9px 4px; font-size: 16px; }
+th { font-weight: 550; }
+thead th { padding-top: 0; }
+tbody th { font-weight: 440; }
+th:first-child { padding-left: 0; }
+.results { table-layout: fixed; }
+.results th:first-child { width: 39%; }
+.results th, .results td { overflow-wrap: anywhere; }
+.reading {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  max-width: 100%;
+  padding-left: 12px;
+}
+.reading::before {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 2px;
+  background: var(--doc-compare-rail-color);
+  box-shadow: var(--doc-compare-rail-paint);
+}
+.reading strong { font-weight: 600; }
+.reading .doc-compare-word { font-size: 14px; }
+.rule { margin-top: 25px; }
+dl { margin: 8px 0 0; display: grid; grid-template-columns: max-content 1fr; gap: 4px 17px; font-size: 15px; }
+dt { font-weight: 600; }
+dd { margin: 0; }
+details { border-top: 1px solid var(--line-1); padding: 16px 0; }
+summary { cursor: pointer; }
+summary:focus-visible, a:focus-visible { outline: 2px solid var(--ask-emphasis-magenta); outline-offset: 3px; }
+.method p { margin: 10px 0; }
+.methods { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr)); gap: 24px; }
+.weights { font: 400 12px/1.45 var(--font-mono); }
+.weights td, .weights th { padding: 3px; font: inherit; }
+.weights caption { text-align: left; font: 550 16px var(--font-sans); padding: 8px 0; }
+.links { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 7px; }
+.links li { display: flex; align-items: center; gap: 13px; }
+.links li span { min-width: min(65%, 210px); }
+a { color: inherit; text-underline-offset: .2em; }
+footer { font: 400 13px/1.5 var(--font-sans); border-top: 1px solid var(--line-1); padding-top: 18px; }
+footer p { max-width: 90ch; margin: .15em 0; }
+
+@media (max-width: 690px) {
+  main { padding: 26px 18px; }
+  .spread { grid-template-columns: 1fr; gap: 5px; }
+  .result-block { padding: 0; }
+  figure svg { max-height: 470px; }
+  .controls {
+    row-gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--bg-gradient);
+    padding: 10px 0;
+  }
+  .controls legend { margin-bottom: 3px; }
+  .methods { grid-template-columns: 1fr; }
+}
+@media (max-width: 385px) {
+  main { padding: 22px 13px; }
+  .controls { column-gap: 12px; }
+  .choices .surface-choice { padding: 7px 9px; }
+  .spread { padding: 18px 0; }
+  .result-block .basis { margin-bottom: 14px; }
+  .results th, .results td { font-size: 14px; }
+}
+@media print {
+  .controls, .downloads { display: none; }
+  body { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}

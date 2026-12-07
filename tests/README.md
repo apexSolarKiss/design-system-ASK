@@ -1465,6 +1465,10 @@ comparison across runtimes is not claimed. The test renders no PNG and opens no 
 route, the tailed l in a standalone PNG and the rendering in Chrome are checked outside it. The plate
 under a host's inherited styles is checked in Chrome by network-host-inheritance.mjs.
 
+## network-assessment.test.mjs
+
+`node --test tests/network-assessment.test.mjs` exercises the separate [two-room temperature example](../patterns/diagram-static-network/two-room-temperatures.html). It recalculates the two outputs from the declared weights, checks the inclusive error thresholds and rejects contradictory roles, missing targets and invalid network data. It compares the rendered output identities, numerical key and neutral geometry across treatments. A fresh SVG export is compared with every downloadable SVG, and the corresponding PNG dimensions are checked against each plate.
+
 ## network-host-inheritance.mjs
 
 Guards the [`diagram-static-network`](../patterns/diagram-static-network/README.md) plate **under a

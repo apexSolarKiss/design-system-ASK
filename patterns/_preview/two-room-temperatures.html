@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- ============================================================
+     OWNER PREVIEW — design-system-ASK/patterns/_preview/two-room-temperatures.html
+     GENERATED from patterns/diagram-static-network/ by tools/gen-pattern-previews.mjs.
+     Consumes the CANONICAL pattern files by reference (../diagram-static-network/) + DS-root
+     tokens/fonts (../../). Opens directly via file:// — no server, no mirror.
+     OWNER PREVIEW ONLY — DO NOT VENDOR DOWNSTREAM. Do not hand-edit; regenerate
+     and parity-check (git diff --exit-code patterns/_preview/).
+     ============================================================ -->
+<meta name="dsa-owner-preview" content="do-not-vendor; generated from patterns/diagram-static-network/">
+<script>(function(){try{var t=(location.hash||'').replace('#','')||new URLSearchParams(location.search).get('theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Two room temperatures // Layered networks</title>
+  <meta name="description" content="A synthetic teaching example comparing two network predictions with their targets. View neutral or assessed output rings and inspect the calculation.">
+  <link rel="stylesheet" href="../../colors_and_type.css">
+  <link rel="stylesheet" href="../../surface-action.css">
+  <link rel="stylesheet" href="../../surface-panel.css">
+  <link rel="stylesheet" href="../../surface-treatments.css">
+  <link rel="stylesheet" href="../../spectral-state.css">
+  <link rel="stylesheet" href="../../criterion-assessment.css">
+  <link rel="stylesheet" href="../diagram-static-network/two-room-temperatures.css">
+</head>
+<body>
+<main>
+  <header>
+    <p class="meta"><a href="../view/diagram-static-network.html">Layered networks</a> / Criterion Assessment</p>
+    <h1>Two room temperatures</h1>
+    <p><strong>Synthetic teaching example.</strong> Follow three inputs to two room predictions. Switch between neutral and assessed rings to see how closely each output fits its target.</p>
+  </header>
+
+  <div class="controls">
+    <fieldset>
+      <legend>Output rings</legend>
+      <div class="choices" id="mode">
+        <button type="button" class="surface-choice" data-choice="neutral" aria-pressed="true">Neutral</button>
+        <button type="button" class="surface-choice" data-choice="assessed" aria-pressed="false">Assessed</button>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Appearance</legend>
+      <div class="choices" id="appearance">
+        <button type="button" class="surface-choice" data-choice="light" aria-pressed="true">Light</button>
+        <button type="button" class="surface-choice" data-choice="dark" aria-pressed="false">Dark</button>
+      </div>
+    </fieldset>
+  </div>
+
+  <section id="spread" class="spread" aria-label="Prediction and assessment"></section>
+  <noscript><p>Open a standalone plate below to see the network, target values and calculation.</p></noscript>
+
+  <details class="method" id="method">
+    <summary>Inputs, weights and calculation</summary>
+    <p id="calculation"></p>
+    <p>Each matrix lists one destination per row and a source in each column. A dash marks an absent connection.</p>
+    <div class="methods" id="weights"></div>
+    <p><a href="../diagram-static-network/two-room-temperatures.source.js">Numerical source</a></p>
+  </details>
+
+  <details class="downloads">
+    <summary>Standalone plates</summary>
+    <ul class="links">
+      <li><span>Neutral rings · light</span>
+        <a download href="../diagram-static-network/temperature-plates/network.two-room-temperatures_neutral-light.svg" aria-label="Download neutral light SVG">SVG</a>
+        <a download href="../diagram-static-network/temperature-plates/network.two-room-temperatures_neutral-light.png" aria-label="Download neutral light PNG">PNG</a>
+      </li>
+      <li><span>Neutral rings · dark</span>
+        <a download href="../diagram-static-network/temperature-plates/network.two-room-temperatures_neutral-dark.svg" aria-label="Download neutral dark SVG">SVG</a>
+        <a download href="../diagram-static-network/temperature-plates/network.two-room-temperatures_neutral-dark.png" aria-label="Download neutral dark PNG">PNG</a>
+      </li>
+      <li><span>Assessed outputs · light</span>
+        <a download href="../diagram-static-network/temperature-plates/network.two-room-temperatures_assessed-light.svg" aria-label="Download assessed light SVG">SVG</a>
+        <a download href="../diagram-static-network/temperature-plates/network.two-room-temperatures_assessed-light.png" aria-label="Download assessed light PNG">PNG</a>
+      </li>
+      <li><span>Assessed outputs · dark</span>
+        <a download href="../diagram-static-network/temperature-plates/network.two-room-temperatures_assessed-dark.svg" aria-label="Download assessed dark SVG">SVG</a>
+        <a download href="../diagram-static-network/temperature-plates/network.two-room-temperatures_assessed-dark.png" aria-label="Download assessed dark PNG">PNG</a>
+      </li>
+    </ul>
+  </details>
+  <footer><p id="credit"></p></footer>
+</main>
+<script src="../diagram-static-network/diagram-static-network.source.js"></script>
+<script src="../diagram-static-network/diagrams-static-network-glyphs.js"></script>
+<script src="../diagram-static-network/diagrams-static-network-engine.js"></script>
+<script src="../diagram-static-network/diagrams-static-network-assessment.js"></script>
+<script src="../diagram-static-network/two-room-temperatures.source.js"></script>
+<script src="../diagram-static-network/two-room-temperatures.js"></script>
+</body>
+</html>

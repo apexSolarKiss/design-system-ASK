@@ -11,6 +11,10 @@
                         (default: _dsa-tokens/colors_and_type.css beside this script)
      --source <file>    the network sources (default: diagram-static-network.source.js beside it)
      --spec <id>        export only this spec; repeat for more
+     --comparison <file> export the two keyed treatments of an output-fit comparison. Supply its source
+                        factory and exactly one --spec naming the source network to pass it.
+     --surface-treatments <file>  fill-ink owner for a comparison (defaults to the surface mirror)
+     --criterion-assessment <file> assessment role owner for a comparison (defaults to the surface mirror)
      --png              rasterize each SVG with headless Chrome or Chromium
      --chrome <path>    the browser to use (else $CHROME, else the platform's usual paths)
      --scale <n>        PNG pixels per SVG unit, 1 to 4 (default 1)
@@ -42,6 +46,7 @@ const require = createRequire(import.meta.url);
 const sha256 = (b) => crypto.createHash('sha256').update(b).digest('hex');
 
 const USAGE = `usage: export-network.mjs --out <dir> [--tokens <file>] [--source <file>] [--spec <id>]...
+                         [--comparison <file> --spec <id>] [--surface-treatments <file>] [--criterion-assessment <file>]
                          [--png] [--chrome <path>] [--scale <n>]`;
 function usage(message) { console.error(`${message}\n${USAGE}`); process.exit(2); }
 
@@ -55,6 +60,9 @@ function parseArgs(args) {
     else if (a === '--tokens') o.tokens = value();
     else if (a === '--source') o.source = value();
     else if (a === '--spec') o.specs.push(value());
+    else if (a === '--comparison') o.comparison = value();
+    else if (a === '--surface-treatments') o.surfaceTreatments = value();
+    else if (a === '--criterion-assessment') o.criterionAssessment = value();
     else if (a === '--png') o.png = true;
     else if (a === '--chrome') o.chrome = value();
     else if (a === '--scale') o.scale = Number(value());
@@ -102,7 +110,7 @@ function declarations(body, into) {
   }
 }
 
-export function readThemes(css) {
+export function readThemes(css, assessment = false) {
   const light = Object.create(null), dark = Object.create(null);
   for (const r of topLevelRules(css)) {
     if (r.selector.startsWith('@')) continue;
@@ -121,7 +129,13 @@ export function readThemes(css) {
   const theme = (name, scope) => {
     const v = Object.fromEntries(NEEDED.map((n) => [n, resolve(n, scope)]));
     for (const [n, value] of Object.entries(v)) if (/var\(/.test(value)) throw new Error(`token ${n} keeps an unresolved reference: ${value}`);
-    return { name, fieldFrom: v['--bg-from'], fieldTo: v['--bg-to'], ink: v['--fg-1'], fontFamily: v['--font-sans'], monoFamily: v['--font-mono'] };
+    const resolved = { name, fieldFrom: v['--bg-from'], fieldTo: v['--bg-to'], ink: v['--fg-1'], fontFamily: v['--font-sans'], monoFamily: v['--font-mono'] };
+    if (assessment) {
+      resolved.roles = Object.fromEntries(['favorable', 'caution', 'adverse'].map(role => [role, {
+        fill: resolve('--assessment-' + role, scope), ink: resolve('--assessment-' + role + '-ink', scope),
+      }]));
+    }
+    return resolved;
   };
   return { light: theme('light', light), dark: theme('dark', Object.assign(Object.create(null), light, dark)) };
 }
@@ -162,6 +176,47 @@ function pngSize(file) {
 
 /* ---------------------------------------------------------------- export */
 
+// A comparison carries its complete numerical key in each output. Use full roman font files
+// for degree signs, matrix arrows and role words outside the neutral notation carrier's alphabet.
+function comparisonJobs(o, ownerSpecs, engine, glyphs, tokenBytes) {
+  if (o.specs.length !== 1) throw new Error('--comparison requires exactly one --spec for its underlying network');
+  const network = ownerSpecs.find(spec => spec.id === o.specs[0]);
+  if (!network) throw new Error('unknown comparison source network: ' + o.specs[0]);
+  const make = require(path.resolve(o.comparison));
+  if (typeof make !== 'function') throw new Error('--comparison must name an example factory');
+  const spec = make(network);
+  const assessment = require(path.join(here, 'diagrams-static-network-assessment.js'));
+  const tokenDir = path.dirname(path.resolve(o.tokens));
+  const surfaceDir = path.basename(tokenDir) === '_dsa-tokens' ? path.join(tokenDir, '..', '_dsa-surface') : tokenDir;
+  const sheetPaths = [o.surfaceTreatments || path.join(surfaceDir, 'surface-treatments.css'),
+    o.criterionAssessment || path.join(surfaceDir, 'criterion-assessment.css')];
+  const sheets = [tokenBytes, ...sheetPaths.map(file => fs.readFileSync(file))];
+  const themes = readThemes(sheets.map(bytes => bytes.toString('utf8')).join('\n'), true);
+  const sourceHashes = [o.tokens, ...sheetPaths].map((file,i) => path.basename(file) + ' ' + sha256(sheets[i])).join('; ');
+  const fontDir = path.join(tokenDir, 'fonts');
+  let fontFaceCSS = '', metadata = 'design-system-ASK Layered networks // ' + sourceHashes;
+  const families = ['Inter', 'JetBrainsMono'].map((face,i) => {
+    const bytes = fs.readFileSync(path.join(fontDir, i ? 'JetBrainsMono.woff2' : 'InterVariable.woff2'));
+    const family = 'dsn-' + face + '-' + sha256(bytes).slice(0,12);
+    fontFaceCSS += "@font-face{font-family:'" + family + "';font-style:normal;font-weight:100 900;src:url(data:font/woff2;base64," + bytes.toString('base64') + ") format('woff2')}";
+    metadata += '\n' + fs.readFileSync(path.join(fontDir, face + '-OFL.txt'), 'utf8');
+    return family;
+  });
+  const jobs = [];
+  for (const mode of ['neutral','assessed']) {
+    for (const [name,theme] of Object.entries(themes)) {
+      const svg = assessment.renderPlate(spec, engine, glyphs, mode, {
+        theme, roles: theme.roles, fontFaceCSS, metadata, fontFamily: families[0], monoFamily: families[1],
+      });
+      const [,width,height] = /viewBox="0 0 (\d+) (\d+)"/.exec(svg);
+      jobs.push({id: spec.network.id, width: Number(width), height: Number(height),
+        file: path.join(o.out, spec.network.id + '_' + mode + '-' + name + '.svg'),
+        bytes: Buffer.from('<?xml version="1.0" encoding="UTF-8"?>\n' + svg + '\n', 'utf8')});
+    }
+  }
+  return {jobs, themes};
+}
+
 export function exportAll(o) {
   const ENGINE = require(path.join(here, 'diagrams-static-network-engine.js'));
   const GLYPHS = require(path.join(here, 'diagrams-static-network-glyphs.js'));
@@ -169,8 +224,10 @@ export function exportAll(o) {
   const specs = require(path.resolve(o.source));
   if (!Array.isArray(specs)) throw new Error(`${o.source} does not export an array of specs`);
   const tokenBytes = fs.readFileSync(o.tokens);
-  const themes = readThemes(tokenBytes.toString('utf8'));
-  const chosen = o.specs.length ? o.specs.map((id) => {
+  const comparison = o.comparison ? comparisonJobs(o, specs, ENGINE, GLYPHS, tokenBytes) : null;
+  if (!comparison && (o.surfaceTreatments || o.criterionAssessment)) throw new Error('assessment stylesheets require --comparison');
+  const themes = comparison ? comparison.themes : readThemes(tokenBytes.toString('utf8'));
+  const chosen = comparison ? [] : o.specs.length ? o.specs.map((id) => {
     const s = specs.find((x) => x && x.id === id);
     if (!s) throw new Error(`no spec "${id}" in ${o.source}`);
     return s;
@@ -189,7 +246,7 @@ export function exportAll(o) {
   });
   if (problems.length) throw new Error(`nothing written; ${problems.join('; ')}`);
 
-  const jobs = [];
+  const jobs = comparison ? comparison.jobs : [];
   for (const spec of chosen) {
     for (const mode of ['annotated', 'art']) {
       for (const name of ['light', 'dark']) {

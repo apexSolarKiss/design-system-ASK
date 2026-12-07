@@ -8,9 +8,9 @@ This is a **Class A static** diagram scaffold, distinct from the **Class B** pro
 
 A plate uses the foundation's 45-degree gradient field, neutral outlined rings, and a line with a filled, slightly notched head for each declared connection. Both maintained examples place inputs at the top and outputs at the bottom. In the paired reference, read down the left panel to calculate the outputs, then up the right panel to trace how changes in earlier values affect error. Corresponding layers stay level across the two panels. A panel may draw external signals at the last logical layer and equations beside their named layers. The notes and credit sit beneath the panels.
 
-A node carries no state, emphasis or selection, and a connector no meaning beyond its direction: the engine reads nothing into a connection. The spec owns the content — the layers, the connections, the marks, the weights, each panel's direction, signals and equations, the notes and the credit — and the engine owns placement, connectors, notation layout and presentation.
+In the base grammar, every node is neutral and every connector expresses direction. The spec declares layers, connections, marks, weights, panel directions, signals, equations, notes and credit. The engine owns placement, connectors, notation layout and presentation. The optional [Two room temperatures](two-room-temperatures.html) companion uses the same layout to compare two computed predictions with two declared targets under one criterion.
 
-Eight files:
+The neutral bundle contains eight files.
 
 - `README.md` // this file
 - `diagram-static-network.html` // the specimen: the reference specimen, the second specimen and the checks, drawn from the network sources, with one mode selector
@@ -95,6 +95,38 @@ Each plate is `role="img"`, named by its `<title>` alone (`aria-labelledby`) and
 
 `network.sparse-5-2-3` is synthetic: five inputs, two hidden units and three outputs, joined sparsely, with no source and no credit. It differs from the reference in layer count, populations and connections, carries a generic title, layer labels, two marks, one weight and one equation of its own, and is drawn by the same engine with no specimen-specific branch.
 
+## Optional output assessment
+
+[Two room temperatures](two-room-temperatures.html) shows one synthetic forward pass through the reference topology. The network predicts 24.0°C for Room A against a synthetic target of 26.5°C. Its 2.5°C error is **Adverse**. For Room B it predicts 18.0°C against 18.3°C. Its 0.3°C error is **Favorable**. The criterion evaluates the fit of each prediction to its own target.
+
+The companion opens with neutral rings. The Assessed control fills just the two output rings. Both readings carry the same labels, numbers, role words and inclusive thresholds. Errors up to 0.5°C are Favorable, errors above 0.5°C through 1.5°C are Caution, and larger errors are Adverse. The page discloses the complete inputs, activations, bias and weights. The borrowed topology and its renderings carry the reference credit and the exclusion recorded in [NOTICE](../../NOTICE). The numerical teaching example is ASK-authored.
+
+### Source and renderer
+
+[`two-room-temperatures.source.js`](two-room-temperatures.source.js) takes the released reference network and returns the complete example. [`diagrams-static-network-assessment.js`](diagrams-static-network-assessment.js) supplies the opt-in calculation, key and presentation. A consuming page loads it alongside the neutral engine and glyph carrier. Its browser binding is `DIAGRAM_NETWORK_ASSESSMENT`, and the same API is available through CommonJS.
+
+- `prepare(example, engine, glyphs)` checks the declaration, executes the forward pass and returns `levels`, a `values` lookup by node ID, the assessed `rows` in physical output order, and the neutral engine's panel geometry.
+- `renderComparison(example, engine, glyphs, treatment)` returns a graph and its accompanying HTML key. Pass `neutral` or `assessed`. The SVG inherits the current theme and the [Criterion Assessment](../../criterion-assessment.md) fill and ink roles. The comparison table labels each result in words.
+- `renderPlate(example, engine, glyphs, treatment, paint)` returns the complete standalone SVG. The native exporter resolves theme paints, embeds the fonts and records their licenses. Both treatments include the graph, criterion, scope, basis, prediction, target, error, role words, thresholds, calculation and full figure credit. The comparison supports keyed exports only.
+
+The declaration contains `network`, `inputs`, `weightsByDestination`, `activations`, `bias` and `semantic`. Supply one titled, credited, top-down forward panel with two output units. Each matrix has one row per destination and one column per preceding source. Use a finite weight or a numeric fraction such as `"2/3"` on each declared edge and `null` on every absent edge. Supply one finite input per input unit, a shared finite bias and one activation per transition (`relu` or `identity`). The renderer computes the values used by both the graph and the key.
+
+`semantic` declares `system: 'criterion-assessment'`, `direction: 'lower-absolute-error'`, a readable `criterion`, `scope`, `basis` and `unit`, plus `thresholds: { favorableAtMost, cautionAtMost }`. The bounds are finite, nonnegative and strictly increasing. Each of the two `outputs` supplies its final-layer `node` ID, a distinct `label`, its finite synthetic `target` and a declared `role`. The role must agree with the computed absolute error and thresholds. Invalid identities, missing fields, inconsistent weights and contradictory roles fail before rendering. Only named output units can receive a fill.
+
+### Rebuild the companion downloads
+
+From the repository root, run the following command. It writes the four keyed SVGs and their matching PNGs to the directory used by the specimen.
+
+```sh
+node patterns/diagram-static-network/export-network.mjs \
+  --spec network.forward-backward \
+  --comparison patterns/diagram-static-network/two-room-temperatures.source.js \
+  --tokens colors_and_type.css --png \
+  --out patterns/diagram-static-network/temperature-plates
+```
+
+For a vendored copy, the default token mirror supplies `_dsa-tokens/colors_and_type.css` and its `fonts/` directory. The neighboring `_dsa-surface/` mirror supplies `surface-treatments.css` and `criterion-assessment.css`. Override these two paths with `--surface-treatments` and `--criterion-assessment` as needed. The comparison embeds the full Inter and JetBrains Mono roman fonts so the degree sign, matrix arrow and dash travel with the keyed SVG. Its names use `<id>_<neutral|assessed>-<light|dark>`.
+
 ## Export
 
 ```text
@@ -130,8 +162,10 @@ This rule selects which existing render is embedded. It does not suppress, renam
 
 ## How to use it
 
-1. Copy the pattern's files, except this README if you wish, into your consuming project, beside each other.
-2. Sync `colors_and_type.css` and the fonts from design-system-ASK into a local `_dsa-tokens/` mirror, and `surface-text-link.css` and `surface-document.css` into a `_dsa-surface/` mirror, pinned to a known upstream commit. The page expects both mirrors beside it.
+1. Copy the neutral bundle into your consuming project, with its files beside each other. For the optional comparison, also copy its assessment module, application files, numerical source and keyed plates.
+2. Pin both mirrors to the same design-system-ASK commit and place them beside the pages. Copy `colors_and_type.css` and its fonts into `_dsa-tokens/`. Both pages load that stylesheet first. Copy each page’s shared stylesheets into `_dsa-surface/` and preserve their order.
+   - The neutral reference loads `surface-text-link.css`, then `surface-document.css`, followed by its local `diagrams-static-network.css`.
+   - The companion loads `surface-action.css`, `surface-panel.css`, `surface-treatments.css`, `spectral-state.css` and `criterion-assessment.css`, followed by its local `two-room-temperatures.css`.
 3. Replace `diagram-static-network.source.js` with your own network sources, and the page's title, lede, sections and figures with your own. Rename the page and the source if you wish, and update the `<script src>` reference.
 4. Open the page in a browser to see the plates, then run `export-network.mjs` to write the standalone files you embed.
 
