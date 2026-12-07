@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Compact choices // ASK Design System</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../colors_and_type.css">
+  <link rel="stylesheet" href="../surface-action.css">
+  <link rel="stylesheet" href="../surface-input.css">
+  <link rel="stylesheet" href="../surface-panel.css">
+  <link rel="stylesheet" href="../patterns/surface-shell/surface-shell.css">
+  <style>
+    .witnesses { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: var(--space-4); align-items: start; }
+    .witness { min-width: 0; container-type: inline-size; }
+    .map-witness { padding-block-start: calc(var(--space-6) + 1px); }
+    .witness h2 { margin: 0 0 var(--space-4); }
+    .witness fieldset { min-inline-size: 0; padding: 0; margin: 0; border: 0; }
+    .witness .fields { display: grid; gap: var(--space-4); }
+    .witness .options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2);
+      inline-size: max-content; max-inline-size: 100%; }
+    .options.triple { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .setting-and-action { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3) var(--space-5); }
+    .witness .section-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); justify-content: space-between; }
+    .witness legend, .witness .field-name, .record-picker label { display: block; margin: 0 0 var(--space-1); padding: 0; font: var(--fw-light) var(--fs-caption)/var(--lh-body) var(--font-mono); color: var(--fg-2); }
+    .witness .context { margin: 0; font-size: var(--fs-caption); }
+    .instrument-witness { padding-inline: var(--space-5); align-items: stretch; gap: 0; }
+    @container (max-width: 620px) {
+      #reading .options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @container (max-width: 380px) {
+      #map-basis .options, #reading .options { grid-template-columns: minmax(0, 1fr); }
+    }
+    @container (max-width: 344px) {
+      #show-options .options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @container (max-width: 280px) {
+      #algorithms .options, #frame .options { grid-template-columns: minmax(0, 1fr); }
+    }
+    .instrument-witness .work { width: 100%; height: auto; max-height: 200px; object-fit: contain; margin-block-start: var(--space-4); }
+    .sample-records { padding-block: var(--space-3); margin-block: var(--space-4); border-block: 1px solid var(--line-1); }
+    .sample-records svg { display: block; width: 100%; height: 116px; }
+    .sample-records ul { margin: 0; padding-inline-start: var(--space-4); font-size: var(--fs-caption); }
+    .sample-records line, .sample-records circle { stroke: var(--fg-2); }
+    .sample-records circle { fill: var(--bg-to); }
+    .sample-records text { fill: var(--fg-1); font: var(--fw-regular) 11px/1 var(--font-mono); }
+    .sample-records .selected circle { stroke: var(--fg-1); stroke-width: 2.5; }
+    .appearance { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); font-size: var(--fs-caption); }
+    .appearance a[aria-current] { font-weight: var(--fw-semibold); }
+    .record-picker { width: min(380px, calc(100% - 36px)); box-sizing: border-box; padding: var(--space-5);
+      border: 1px solid var(--line-1); border-radius: var(--radius-lg); background: var(--bg-to); color: var(--fg-1); }
+    .record-picker h2 { margin: 0 0 var(--space-4); }
+    .record-picker input { width: 100%; box-sizing: border-box; }
+    .record-picker ul { padding: 0; list-style: none; display: grid; gap: var(--space-1); }
+    .record-picker::backdrop { background: var(--surface-glass); }
+    [hidden] { display: none !important; }
+    @media (max-width: 860px) {
+      .witnesses { grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
+      .map-witness { padding-block-start: 0; }
+      .instrument-witness { padding: var(--space-4); }
+    }
+  </style>
+</head>
+<body>
+<div class="surface">
+  <header class="surface-head">
+    <div class="surface-head-main">
+      <a class="surface-mark" href="../index.html" aria-label="design-system-ASK home">
+        <img class="surface-mark-light" src="../assets/logo-ASK-white.png" alt="" width="2160" height="974">
+        <img class="surface-mark-dark" src="../assets/logo-ASK-lavender-ASK.png" alt="" width="2160" height="974">
+      </a>
+      <nav class="surface-breadcrumb" aria-label="Breadcrumb">
+        <h1 class="surface-title"><a class="org" href="../index.html">design-system-ASK</a> <span class="sep" aria-hidden="true">//</span> <a href="styleguide.html">style guide</a> <span class="sep" aria-hidden="true">//</span> <span class="page" aria-current="page">compact choices</span></h1>
+      </nav>
+      <p class="surface-lede">Change a setting, then move focus to another control. The check follows the selected value.</p>
+    </div>
+    <nav class="surface-head-aside appearance" aria-label="Preview theme">
+      <span>Theme</span><a href="?theme=auto" data-preview-theme="auto">Auto</a><a href="?theme=light" data-preview-theme="light">Light</a><a href="?theme=dark" data-preview-theme="dark">Dark</a>
+    </nav>
+  </header>
+  <hr class="surface-rule">
+  <main class="surface-payload witnesses">
+    <section class="witness map-witness" aria-labelledby="map-heading">
+      <h2 id="map-heading">Record map</h2>
+      <div class="fields">
+        <fieldset id="map-basis">
+          <legend>Map basis</legend>
+          <div class="options">
+            <button type="button" class="surface-choice" data-basis="expanded" aria-pressed="true">Objects + sources</button>
+            <button type="button" class="surface-choice" data-basis="primary" aria-pressed="false">Primary objects</button>
+          </div>
+        </fieldset>
+        <div class="setting-and-action">
+          <fieldset id="representation">
+            <legend>Representation</legend>
+            <div class="options">
+              <button type="button" class="surface-choice" data-panel="map" aria-pressed="true">Map</button>
+              <button type="button" class="surface-choice" data-panel="list" aria-pressed="false">List</button>
+            </div>
+          </fieldset>
+          <button type="button" class="surface-action" id="find-record" aria-haspopup="dialog">Find record</button>
+        </div>
+        <fieldset id="reading">
+          <legend>Reading</legend>
+          <div class="options triple">
+            <button type="button" class="surface-choice" data-reading="overview" aria-pressed="true">Whole map</button>
+            <button type="button" class="surface-choice" data-reading="opening" aria-pressed="false">Shared question</button>
+            <button type="button" class="surface-choice" data-reading="conflict" aria-pressed="false">Unresolved conflict</button>
+          </div>
+        </fieldset>
+        <div>
+          <label class="field-name" for="show-links">Show links</label>
+          <select id="show-links" class="surface-select">
+            <option value="all">All admitted links</option>
+            <option value="registeredOnly">Registered only</option>
+            <option value="questionsSuppressed">Suppress question links</option>
+          </select>
+        </div>
+      </div>
+      <div class="sample-records" id="sample-records" aria-label="Example records"></div>
+      <div class="section-actions">
+        <p class="context" id="reading-context" role="status"></p>
+        <button type="button" class="surface-action" id="explore-record">Explore neighbors</button>
+      </div>
+    </section>
+    <section class="witness instrument-witness surface-panel" aria-labelledby="maze-heading">
+      <h2 id="maze-heading">Maze instrument</h2>
+      <div class="fields">
+        <div class="setting-and-action">
+          <fieldset id="algorithms">
+            <legend>Algorithm</legend>
+            <div class="options">
+              <label class="surface-choice-label"><input type="radio" name="algorithm" value="backtracker" checked><span class="surface-choice">Backtracker</span></label>
+              <label class="surface-choice-label"><input type="radio" name="algorithm" value="prim"><span class="surface-choice">Prim</span></label>
+            </div>
+          </fieldset>
+          <button type="button" class="surface-action" id="save-png">Save PNG</button>
+        </div>
+        <fieldset id="show-options">
+          <legend>Show</legend>
+          <div class="options triple">
+            <label class="surface-choice-label"><input type="checkbox" value="ends" checked><span class="surface-choice">Ends</span></label>
+            <label class="surface-choice-label"><input type="checkbox" value="solution"><span class="surface-choice">Solution</span></label>
+            <label class="surface-choice-label"><input type="checkbox" value="label" checked><span class="surface-choice">Label</span></label>
+          </div>
+        </fieldset>
+        <div class="setting-and-action">
+          <fieldset id="frame">
+            <legend>Frame</legend>
+            <div class="options">
+              <label class="surface-choice-label"><input type="radio" name="frame" value="square" disabled><span class="surface-choice">Square</span></label>
+              <label class="surface-choice-label"><input type="radio" name="frame" value="wide" checked disabled><span class="surface-choice">Widescreen</span></label>
+            </div>
+          </fieldset>
+          <button type="button" class="surface-action surface-action--secondary" id="lock-frame">Unlock frame</button>
+        </div>
+      </div>
+      <canvas class="work" id="maze-preview" role="img" aria-label="Backtracker maze preview"></canvas>
+    </section>
+  </main>
+  <dialog class="record-picker" id="record-picker" aria-labelledby="picker-title">
+    <h2 id="picker-title">Find record</h2>
+    <label for="record-query">Example record name</label>
+    <input id="record-query" type="search" class="surface-input surface-input--query surface-input--compact surface-attention-edge" autofocus>
+    <ul id="matches"></ul>
+    <p id="no-matches" hidden>No matching record.</p>
+    <form method="dialog"><button class="surface-action" type="submit">Close</button></form>
+  </dialog>
+</div>
+<script src="glass-choices.js"></script>
+</body>
+</html>

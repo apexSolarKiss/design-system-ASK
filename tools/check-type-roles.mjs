@@ -141,7 +141,7 @@ const REGISTERED_SIZE = [
 const REGISTERED_TRACKING = [];
 
 /* R4 */
-const LABEL_CLASSES = ['caption', 'doc-label', 'doc-meta', 'surface-badge', 'surface-action', 'surface-cta', 'surface-emphasis-chip', 'surface-bordered-label'];
+const LABEL_CLASSES = ['caption', 'doc-label', 'doc-meta', 'surface-badge', 'surface-action', 'surface-choice', 'surface-select', 'surface-cta', 'surface-emphasis-chip', 'surface-bordered-label'];
 
 /* R5: every selector allowed to set mono in uppercase, with its role. The key
    pages' .sub and .arc-label are page-local names. */
@@ -982,9 +982,11 @@ function selfTest(root) {
     const label = added({ 'index.html': read('index.html').replace('</body>', '<h2 class="doc-label">x</h2>\n</body>') });
     const control = added({ 'index.html': read('index.html').replace('</body>', '<h2 class="doc-section-title">x</h2>\n</body>') });
     const role = added({ 'index.html': read('index.html').replace('</body>', '<p role="heading" aria-level="7" class="caption">x</p>\n</body>') });
-    const cta = added({ 'index.html': read('index.html').replace('</body>', '<h2 class="surface-cta">x</h2>\n</body>') });
-    record('a heading carrying a label or control class fails R4', one(label, 'R4') && control.length === 0 && one(role, 'R4') && one(cta, 'R4'),
-      'h2.doc-label: one R4; h2.doc-section-title: none; p[role=heading].caption: one R4; h2.surface-cta: one R4', { label, control, role, cta });
+    const controlFaces = ['surface-cta', 'surface-choice', 'surface-select'].map((className) =>
+      added({ 'index.html': read('index.html').replace('</body>', '<h2 class="' + className + '">x</h2>\n</body>') }));
+    record('a heading carrying a label or control class fails R4',
+      one(label, 'R4') && control.length === 0 && one(role, 'R4') && controlFaces.every((fault) => one(fault, 'R4')),
+      'doc-section-title passes; label, caption and each shaped control on a heading produce one R4', { label, control, role, controlFaces });
   }
   {
     const unregistered = added(append('surface-panel.css', '.x { font-family: var(--font-mono); text-transform: uppercase; letter-spacing: var(--tracking-wide); }'));
