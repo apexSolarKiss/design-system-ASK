@@ -245,6 +245,7 @@ check('P1 every specimen validates', SPECS.every((s) => N.validate(s, G).ok), SP
 check('P2 the reference specimen is the source-read topology: layers 3-4-3-2 and the 23 connections of Fig. 1c-d', referenceTopology(FB));
 check('P3 the marks are i, j, k, l on the marked units, and each weight labels a declared connection',
   JSON.stringify(FB.marks) === JSON.stringify({ 'in.1': 'i', 'h1.2': 'j', 'h2.1': 'k', 'out.1': 'l' })
+  && FB.weights.map((w) => FB.marks[w.from] + FB.marks[w.to]).sort().join() === 'ij,jk,kl'
   && FB.weights.every((w) => FB.edges.some(([a, b]) => a === w.from && b === w.to)));
 check('P4 the second specimen differs in layer count, populations and connections', SP.layers.length !== FB.layers.length
   && SP.layers.map((L) => L.n).join('-') === '5-2-3' && SP.edges.length === 10);
@@ -267,7 +268,8 @@ check('V8 a misspelled field is SPEC_KEY, LAYER_KEY, WEIGHT_KEY or PANEL_KEY, ea
   && bad((s) => { s.layers[0].count = 3; }).includes('LAYER_KEY') && bad((s) => { s.weights[0].lable = s.weights[0].label; }).includes('WEIGHT_KEY')
   && bad((s) => { s.panels[0].dir = 'up'; }).includes('PANEL_KEY'));
 check('V9 a mark on no node is MARK_NODE; a mark of two characters is MARK_TEXT', bad((s) => { s.marks['in.7'] = 'q'; }).includes('MARK_NODE') && bad((s) => { s.marks['in.0'] = 'ab'; }).includes('MARK_TEXT'));
-check('V10 a panel direction outside up and down is PANEL_DIRECTION', bad((s) => { s.panels[0].direction = 'left'; }).includes('PANEL_DIRECTION'));
+check('V10 an unknown panel direction is PANEL_DIRECTION', bad((s) => { s.panels[0].direction = 'left'; }).includes('PANEL_DIRECTION'));
+check('V24 an unknown layer order is LAYER_ORDER', bad((s) => { s.layerOrder = 'sideways'; }).includes('LAYER_ORDER'));
 check('V11 validate() never throws: a spec whose fields cannot be read is SPEC_UNREADABLE',
   (() => { const s = clone(FB); Object.defineProperty(s, 'edges', { get() { throw new Error('boom'); }, enumerable: true }); return codes(N, s).includes('SPEC_UNREADABLE'); })());
 check('V12 without a glyph carrier, validate() and render() report GLYPHS_MISSING, not a character error',
@@ -312,7 +314,9 @@ const shapes = (svg) => (svg.match(/<(circle class="ring"|path class="(edge|head
 check('R1 rendering is deterministic', ann === N.render(FB, { glyphs: G }) && art === N.render(FB, { glyphs: G, mode: 'art' }));
 check('R2 the art view keeps the annotated view\'s rings, connectors and heads exactly, and its plate size', shapes(ann) === shapes(art) && shapes(ann).length > 0
   && JSON.stringify(plateOf(ann)) === JSON.stringify(plateOf(art)), `${(shapes(ann).match(/\n/g) || []).length + 1} shapes`);
-check('R3 every view of the reference draws its credit', creditText(ann) === FB.credit && creditText(art) === FB.credit);
+const creditedReference = (svg) => creditText(svg) === FB.credit && FB.credit.includes('LeCun, Bengio and Hinton')
+  && FB.credit.includes('Fig. 1c–d. Redrawn by ASK.') && FB.credit.includes('Source-derived plate excluded from the Apache 2.0 grant.');
+check('R3 both reference views draw the scientific credit and the Apache exclusion', creditedReference(ann) && creditedReference(art));
 check('R4 the art view drops the marks, weights, equations, titles, layer labels and notes: it draws one text, the credit, and no dot', !/class="dot"/.test(art)
   && (drawn(art).match(/<text\b/g) || []).length === 1 && creditText(art) === FB.credit);
 const marksDrawn = (svg) => panelsOf(svg).flatMap((chunk) => { const paint = paintOf(chunk); return texts(chunk).filter((t) => isMark(t, paint)).map((t) => t.text); }).sort().join('');
@@ -363,6 +367,74 @@ check('R16 re-mounting into the same host keeps its id prefix; the same spec in 
 })());
 
 /* ---------------------------------------------------------------- L // layout, read back from the SVG */
+// Infer node identities from the spatial rows. Decode each arrow from its drawn tail and head.
+function readPass(chunk, spec, topDown) {
+  const paint = paintOf(chunk);
+  const levels = [...new Set(paint.rings.map((ring) => ring.y))].sort((a, b) => topDown ? a - b : b - a);
+  const nodes = [];
+  spec.layers.forEach((layer, index) => {
+    const row = paint.rings.filter((ring) => ring.y === levels[index]).sort((a, b) => a.x - b.x);
+    row.forEach((ring, k) => nodes.push({ ...ring, id: layer.id + '.' + k }));
+  });
+  function endpoint(point) {
+    const ring = nodes.find((node) => Math.hypot(node.x - point.x, node.y - point.y) <= 2 * node.r);
+    if (ring) return ring.id;
+    const output = nodes.find((node) => node.y === levels.at(-1) && node.x === point.x
+      && (topDown ? point.y > node.y : point.y < node.y));
+    return output ? 'outside ' + output.id : 'unknown';
+  }
+  const arrows = paint.lines.map(([tail], index) => {
+    if (!paint.heads[index]) return 'missing head';
+    const [tip, ...corners] = paint.heads[index];
+    // Every other corner of the head lies behind its tip in the direction of travel.
+    const pointed = corners.every((p) => (tip.x - p.x) * (tip.x - tail.x) + (tip.y - p.y) * (tip.y - tail.y) > 0);
+    return pointed ? endpoint(tail) + '>' + endpoint(tip) : 'reversed head';
+  });
+  if (paint.heads.length !== paint.lines.length) arrows.push('head count differs from shaft count');
+  return { levels, arrows };
+}
+function expectedArrows(spec, forward, signals) {
+  const arrows = spec.edges.map(([a, b]) => forward ? a + '>' + b : b + '>' + a);
+  const last = spec.layers.at(-1);
+  for (let i = 0; i < last.n; i++) {
+    const id = last.id + '.' + i;
+    if (signals === 'leaving') arrows.push(id + '>outside ' + id);
+    if (signals === 'entering') arrows.push('outside ' + id + '>' + id);
+  }
+  return arrows;
+}
+const sameArrows = (a, b) => a.slice().sort().join('|') === b.slice().sort().join('|');
+for (const [svg, spec, forward] of [[ann, FB, [true, false]], [spAnn, SP, [true]]]) {
+  const chunks = panelsOf(svg), passes = chunks.map((chunk) => readPass(chunk, spec, true));
+  check('L9 ' + spec.id + ' draws the declared connections and the output signals with their actual directions',
+    passes.length === forward.length && passes.every((pass, i) => sameArrows(pass.arrows, expectedArrows(spec, forward[i], forward[i] ? 'leaving' : 'entering'))));
+  check('L10 ' + spec.id + ' aligns layers across panels and draws equation lines at their named layers',
+    passes.every((pass, i) => {
+      const expectedRows = (spec.panels[i].equations || []).flatMap((q) => q.lines.map(() => spec.layers.findIndex((layer) => layer.id === q.layer)));
+      const equations = groupsOf(chunks[i]).filter((g) => g.kind === 'equation');
+      return pass.levels.join() === passes[0].levels.join() && equations.length === expectedRows.length && equations.every((g, j) => {
+        const box = groupBox(g), middle = (box.y0 + box.y1) / 2;
+        const distances = pass.levels.map((y) => Math.abs(y - middle));
+        return distances.indexOf(Math.min(...distances)) === expectedRows[j];
+      });
+    }));
+}
+const legacy = { id: 'probe.layer-order', layers: [{ id: 'input', n: 1 }, { id: 'output', n: 2 }],
+  edges: [['input.0', 'output.0'], ['input.0', 'output.1']], panels: [{ direction: 'up', signals: 'leaving' }, { direction: 'down', signals: 'entering' }] };
+// The released renderer at 9602e216 generated these SVGs before layerOrder existed.
+check('L11 omitted layer order and physical directions preserve the legacy SVG bytes in both modes',
+  sha256(N.render(legacy, { glyphs: G })) === '1ab24ce86e891063b4b55640669c7a7c4514a9959cc40247dd2229fec11091da'
+  && sha256(N.render(legacy, { glyphs: G, mode: 'art' })) === '732cb1b48373c259514391d873e4d4985673b24801f9a424aeba0c257f25424a');
+for (const layerOrder of ['top-down', 'bottom-up']) {
+  const topDown = layerOrder === 'top-down';
+  for (const direction of ['forward', 'backward', 'up', 'down']) {
+    const probe = { ...legacy, layerOrder, panels: [{ direction, signals: 'entering' }] };
+    const svg = N.render(probe, { glyphs: G });
+    const forward = direction === 'forward' || direction === (topDown ? 'down' : 'up');
+    check('L12 ' + direction + ' with ' + layerOrder + ' placement draws independent traversal and entering signals',
+      sameArrows(readPass(panelsOf(svg)[0], probe, topDown).arrows, expectedArrows(probe, forward, 'entering')));
+  }
+}
 const I = (x) => ({ i: x }), R = (x) => ({ r: x }), FR = (a, b) => ({ frac: [a, b] });
 const NESTED = { id: 'probe.nested', layers: [{ id: 'a', n: 1 }, { id: 'b', n: 1 }], edges: [['a.0', 'b.0']], panels: [{ direction: 'up', equations: [
   { layer: 'b', lines: [[FR([FR([I('a')], [I('b')])], [I('c')])], [FR([R('1')], [R('1 + '), FR([R('1')], [I('x')])])]] }] }] };
@@ -465,8 +537,8 @@ try {
   check('F6 the exporter writes eight files, and the same bytes twice', a.svg.length === 8 && a.svg.every((f, i) => f.sha256 === b.svg[i].sha256));
   const files = a.svg.map((f) => ({ name: path.basename(f.file), text: fs.readFileSync(f.file, 'utf8') }));
   const ref = files.filter((f) => f.name.includes('forward-backward')), sp = files.filter((f) => f.name.includes('sparse'));
-  check('F7 every file of the credited specimen draws the credit; no file of the uncredited one draws a credit',
-    ref.length === 4 && ref.every((f) => creditText(f.text) === FB.credit) && sp.length === 4 && sp.every((f) => !/class="t credit"/.test(f.text)));
+  check('F7 all four reference SVGs draw their scientific credit and the Apache exclusion, and the synthetic SVGs omit the credit',
+    ref.length === 4 && ref.every((f) => creditedReference(f.text)) && sp.length === 4 && sp.every((f) => !/class="t credit"/.test(f.text)));
   const xmlEsc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   check('F8 every file embeds the three subsets, names the private families first, carries both license texts in full and leaves no var()',
     files.every((f) => (f.text.match(/@font-face\{font-family:'dsn-(inter|mono)-[0-9a-f]{12}'/g) || []).length === 3
