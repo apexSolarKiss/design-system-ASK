@@ -2264,6 +2264,17 @@ The arrow fixture's controls, each in its own copy:
 node tests/fill-paint-engines.mjs        # --out DIR keeps the results
 ```
 
+## interactive-network.mjs
+
+Exercises [Production flow](../patterns/diagram-interactive-network/README.md) in headless Chrome over the standalone owner preview, using Node 22 or newer and an installed Chrome binary. Set `CHROME` to select another binary.
+
+```sh
+node tests/interactive-network.mjs
+node tests/interactive-network.mjs --out /tmp/network-review
+```
+
+At 1280, 390 and 320 pixels it checks both supplied layouts and their cameras, Fit, directional marks, parallel original rows, keyboard endpoint following, selection inside a neighborhood, Back, row filtering and inspection of an unpositioned search result. An adversarial pair of delimiter-bearing IDs checks that unrelated pairs remain distinct and that a reversed row retains its endpoints. The optional output includes one screenshot at each width and the per-check receipt.
+
 ## instrument.mjs
 
 The **rendered check** of [`instrument`](../patterns/instrument/README.md), on its specimen

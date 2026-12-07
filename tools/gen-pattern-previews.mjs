@@ -56,6 +56,7 @@ const SHELLS = [
   { src: 'diagram-static-network/diagram-static-network.html',     dir: 'diagram-static-network',     out: 'diagram-static-network.html' },
   // The spine preview takes the canonical Fit unchanged: it shows what a consumer receives.
   { src: 'diagram-interactive-spine/diagram-interactive-spine.html', dir: 'diagram-interactive-spine', out: 'diagram-interactive-spine.html' },
+  { src: 'diagram-interactive-network/diagram-interactive-network.html', dir: 'diagram-interactive-network', out: 'diagram-interactive-network.html' },
   // The radial surface pattern has seven shells. Its primary shell is the REFERENCE specimen: captured
   // research content under reference/ (a pattern-local subdirectory, declared in localDirs), drawn
   // through the complete module stack. The neutral shell runs the same stack on the generated synthetic
@@ -336,6 +337,7 @@ const HOST_SPECS = {
   'diagram-static-peer.html':                { stage: 'flow', why: 'a complete document with its own main landmark, h1 and page script' },
   'diagram-static-network.html':             { stage: 'flow', why: 'a complete document with its own main landmark, h1 and page script' },
   'diagram-interactive-spine.html':          { stage: 'viewport', why: FIXED_APP },
+  'diagram-interactive-network.html':        { stage: 'flow', why: 'a document with its own controls, bounded interactive drawing and record inspector', note: 'Production flow' },
   'diagram-interactive-radial.html':         { stage: 'viewport', why: FIXED_APP, note: 'Consciousness + free will, the captured research reference' },
   'diagram-interactive-radial.neutral.html': { stage: 'viewport', why: FIXED_APP, note: 'Vellmark parks, the synthetic composition' },
   'diagram-interactive-radial.facilities.html': { stage: 'viewport', why: FIXED_APP, note: 'Vellmark parks // visitor facilities, the synthetic composition under Criterion Assessment' },

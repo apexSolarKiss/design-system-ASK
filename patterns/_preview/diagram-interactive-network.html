@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- ============================================================
+     OWNER PREVIEW — design-system-ASK/patterns/_preview/diagram-interactive-network.html
+     GENERATED from patterns/diagram-interactive-network/ by tools/gen-pattern-previews.mjs.
+     Consumes the CANONICAL pattern files by reference (../diagram-interactive-network/) + DS-root
+     tokens/fonts (../../). Opens directly via file:// — no server, no mirror.
+     OWNER PREVIEW ONLY — DO NOT VENDOR DOWNSTREAM. Do not hand-edit; regenerate
+     and parity-check (git diff --exit-code patterns/_preview/).
+     ============================================================ -->
+<meta name="dsa-owner-preview" content="do-not-vendor; generated from patterns/diagram-interactive-network/">
+<script>(function(){try{var t=(location.hash||'').replace('#','')||new URLSearchParams(location.search).get('theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Production flow // interactive network</title>
+<link rel="stylesheet" href="../../colors_and_type.css">
+<link rel="stylesheet" href="../../surface-panel.css">
+<link rel="stylesheet" href="../../surface-treatments.css">
+<link rel="stylesheet" href="../../surface-action.css">
+<link rel="stylesheet" href="../../surface-input.css">
+<link rel="stylesheet" href="../../surface-text-link.css">
+<link rel="stylesheet" href="../diagram-interactive-network/network.css">
+<style>
+  .production { max-inline-size: 80rem; margin-inline: auto; padding: clamp(16px, 3vw, 48px); }
+  .production h1 { margin: 0; }
+  .production header > p { margin-block: var(--space-1) var(--space-5); }
+  .production .field-heading { margin-block-end: var(--space-4); }
+  .production .record-indexes { margin-block-start: var(--space-3); }
+</style>
+<script src="../diagram-interactive-network/network-map.js" defer></script>
+<script src="../diagram-interactive-network/network-view.js" defer></script>
+<script src="../diagram-interactive-network/production-flow.js" defer></script>
+</head>
+<body>
+<main class="production network-viewer">
+  <header>
+    <h1>Production flow</h1>
+    <p>Follow two shots from a brief to a reviewed cut. Select a mark to inspect its production notes.</p>
+  </header>
+  <div class="field-heading">
+    <div class="field-controls">
+      <div class="selectors" role="group" aria-label="Layout">
+        <button class="surface-choice" data-basis="plan">Shoot plan</button>
+        <button class="surface-choice" data-basis="cut">Edit plan</button>
+      </div>
+      <div class="selectors" role="group" aria-label="Representation">
+        <button class="surface-choice" data-panel="map">Map</button>
+        <button class="surface-choice" data-panel="list">List</button>
+      </div>
+      <button class="surface-action" id="find" aria-haspopup="dialog">Find record</button>
+    </div>
+  </div>
+  <div class="view-bar">
+    <h2 id="viewtitle">Whole map</h2>
+    <p class="count" id="coverage"></p>
+  </div>
+  <div class="workspace">
+    <section class="field" aria-labelledby="viewtitle">
+      <div id="drawing">
+        <svg id="graph" role="group" aria-label="Production relationships"></svg>
+        <div class="map-foot">
+          <div class="zoom" role="group" aria-label="Map camera">
+            <button class="surface-action" id="smaller" aria-label="Zoom out">−</button>
+            <button class="surface-action" id="bigger" aria-label="Zoom in">+</button>
+            <button class="surface-action" id="fit">Fit</button>
+          </div>
+        </div>
+      </div>
+      <div id="plain" aria-label="Production relationship rows" tabindex="-1" hidden></div>
+      <div class="reading-status">
+        <p id="reading-cue" aria-live="polite"></p>
+        <button class="surface-action compact-inspection" id="inspect-selected">Inspect selected record</button>
+      </div>
+      <div class="legend" aria-label="Map key">
+        <span><i class="solid" aria-hidden="true"></i>Production step</span>
+        <span><i class="dash" aria-hidden="true"></i>Equipment use</span>
+      </div>
+    </section>
+    <aside class="inspector-column surface-material-panel surface-attach-free surface-elevation-flush" aria-label="Record inspector">
+      <button class="surface-action compact-inspection" id="return-to-map">Return to map</button>
+      <div id="inspector"></div>
+    </aside>
+  </div>
+  <div class="tools">
+    <label for="filter">Show links
+      <select class="surface-select" id="filter">
+        <option value="all">All links</option>
+        <option value="equipment">Equipment use</option>
+      </select>
+    </label>
+    <div class="actions">
+      <button class="surface-action" id="whole">Whole map</button>
+      <button class="surface-action" id="back">Back</button>
+    </div>
+  </div>
+  <p id="caption">Arrows follow each production note from its first record to its second. Inspect the original row for its meaning. Nearby marks can be unrelated.</p>
+  <dialog id="catalog" aria-labelledby="catalogTitle">
+    <div class="catalog-surface">
+      <div class="modal-head"><h2 id="catalogTitle">Find record</h2><button class="surface-action" id="closeCatalog">Close</button></div>
+      <label for="query">Record name or ID</label>
+      <input class="surface-input surface-input--query surface-attention-edge" type="search" id="query" autocomplete="off">
+      <p id="resultCount" role="status"></p><div id="results"></div>
+      <button class="surface-action" id="nextResults">Show more</button>
+    </div>
+  </dialog>
+</main>
+</body>
+</html>
