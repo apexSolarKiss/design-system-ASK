@@ -699,6 +699,13 @@
   gap: var(--space-1) var(--space-5);
   margin: 0;
 }
+/* Give the native list marker the opening row's baseline. With a block flex
+   row, WebKit adds the marker's body leading inside the first review label.
+   Keep the row full-width so the item's prose still starts below it. */
+li.doc-annotation-range > .doc-annotations:first-child {
+  display: inline-flex;
+  inline-size: 100%;
+}
 /* In a table cell the row shares the cell's first baseline. */
 :where(td, th) > .doc-annotations { display: inline-flex; vertical-align: baseline; }
 
