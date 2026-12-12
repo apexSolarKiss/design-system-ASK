@@ -67,6 +67,7 @@
   "redirects": [],
   "held": [
     {"path": "AGENTS.md", "reason": "the repository's workflow rules for executors, not reading material for this site"},
+    {"path": "protocol/procedures/handoffs-and-transcripts.md", "reason": "executor instructions retrieved through AGENTS.md for handoffs and provenance transcripts"},
     {"path": "CLAUDE.md", "reason": "a runtime adapter that imports AGENTS.md"},
     {"path": "SKILL.md", "reason": "an agent skill manifest whose front matter stands where a document's title would"}
   ],
