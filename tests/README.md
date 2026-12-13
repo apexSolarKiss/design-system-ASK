@@ -837,7 +837,8 @@ node tools/check-role-conformance.mjs --url 'http://127.0.0.1:8080/surface-docum
 The first run checks the whole page at load and is expected to **fail** with exactly six
 `C9.unrendered` findings per theme and no other finding: the relation links of the two hidden
 views that hold any, four in `CFW-N-217` and two in `CFW-S-435`. It is kept because it is the
-only run that covers the rest of the page; 14 of the page's 20 governed links are driven in it.
+only run that covers the rest of the page. It drives every governed link outside the hidden views.
+Read the totals in each run’s `interaction.governed_links` and `interaction.tested` fields.
 The second is run once per record — `CFW-C-008`, `CFW-N-217`, `CFW-S-435` and `CFW-S-014` — with
 the address selecting that record and the scope narrowing the check to its view. Each run passes;
 the `CFW-S-014` view holds no governed link, so its run checks roles only. Together the runs drive
