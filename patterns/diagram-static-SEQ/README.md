@@ -4,7 +4,7 @@ A reusable static-artifact scaffold for diagrams whose natural topology is an **
 
 This is a **Class A static** diagram scaffold (system / architecture diagram templates), distinct from the **Class B** project-output artifact pattern. It sits alongside [`patterns/diagram-static-H/`](../diagram-static-H/README.md) (horizontal left→right cascade), [`patterns/diagram-static-V/`](../diagram-static-V/README.md) (vertical centered spine), and [`patterns/diagram-static-FLOW/`](../diagram-static-FLOW/README.md) (convergence flow — many sources converging into a resolved spec, realized, evaluated, governed, fed back). H / V / SEQ share the existing tree/sequence data grammar and export contract. FLOW is a distinct convergence-flow grammar (one shared source model, two render modes), but shares the same visual contract, PNG export discipline, and inheritance-by-reference posture.
 
-> **Provenance.** Graduated from an [asset-pipeline-ASK](https://github.com/apexSolarKiss/asset-pipeline-ASK) reference implementation (handoff `2026-06-11_asset-pipeline-ASK_to_design-system-ASK_sequence-scaffold-handoff`). This copy is canonical; the AP scratch original is a reference, not a source of truth. Consumers — AP included — vendor this copy by reference.
+> **Provenance.** Graduated from an [asset-pipeline-ASK](https://github.com/apexSolarKiss/pipeline) reference implementation (handoff `2026-06-11_asset-pipeline-ASK_to_design-system-ASK_sequence-scaffold-handoff`). This copy is canonical; the AP scratch original is a reference, not a source of truth. Consumers vendor this copy by reference. The original implementation in **pipeline** has been retired.
 
 ## When to use this vs `diagram-static-H` / `diagram-static-V`
 

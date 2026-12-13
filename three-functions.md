@@ -183,6 +183,6 @@ Artifact governance stays downstream and outside the three-function palette — 
 ## What is upstream vs consumer-local
 
 - **Upstream (this repo):** the three role names, their ASK mappings, the per-theme executive resolution, the rendering contract, the channel-coexistence rule, and the **function-admissibility criteria** — which *kinds* of thing qualify for each function, and which do not. General; family-reusable. Consumers inherit by reference and do not mint a divergent palette.
-- **Consumer-local (e.g. [`method-ASK`](https://github.com/apexSolarKiss/method-ASK), [`asset-pipeline-ASK`](https://github.com/apexSolarKiss/asset-pipeline-ASK)):** which **concrete element** instantiates a classified role, the domain vocabulary, additional neutral structural elements, geometry, and surface layout — all conforming to the upstream criteria. Those are the application, not the color system.
+- **Consumer-local (e.g. [`method-ASK`](https://github.com/apexSolarKiss/method-ASK), [pipeline](https://github.com/apexSolarKiss/pipeline)):** which **concrete element** instantiates a classified role, the domain vocabulary, additional neutral structural elements, geometry, and surface layout — all conforming to the upstream criteria. Those are the application, not the color system.
 
 **The limit runs one way.** A consumer-local realization may *specialize* the upstream rule; it may not contradict or redefine it. Naming the element is the consumer's; deciding what may be named is not.

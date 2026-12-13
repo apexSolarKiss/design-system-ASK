@@ -2,7 +2,7 @@
 
 A reusable **Class A static** scaffold for diagrams whose natural topology is a **convergence flow** — many normative sources converging into one resolved specification, which is then realized, evaluated, governed, and fed back. It is the **fourth** Class A sibling alongside [`patterns/diagram-static-H/`](../diagram-static-H/README.md), [`patterns/diagram-static-V/`](../diagram-static-V/README.md), and [`patterns/diagram-static-SEQ/`](../diagram-static-SEQ/README.md). FLOW carries its own **convergence-flow data grammar** (one shared source model, two render modes) — distinct from the tree/sequence grammar the other three share — but inherits the same visual contract, PNG export, and inheritance-by-reference discipline.
 
-> **Provenance.** Graduated from an [asset-pipeline-ASK](https://github.com/apexSolarKiss/asset-pipeline-ASK) reference implementation (handoff `2026-06-20_asset-pipeline-ASK_to_design-system-ASK_flow-scaffold-handoff`). This copy is canonical; the upstream reference is a reference, not a source of truth. Consumers vendor this copy by reference.
+> **Provenance.** Graduated from an [asset-pipeline-ASK](https://github.com/apexSolarKiss/pipeline) reference implementation (handoff `2026-06-20_asset-pipeline-ASK_to_design-system-ASK_flow-scaffold-handoff`). This copy is canonical; the upstream reference is a reference, not a source of truth. Consumers vendor this copy by reference.
 
 ## When to use this vs `diagram-static-H` / `-V` / `-SEQ`
 
