@@ -78,6 +78,13 @@
   .o-table :where(th, td) { text-align: left; vertical-align: top; padding: var(--space-2) var(--space-3) var(--space-2) 0;
                             border-bottom: 1px solid var(--line-2); }
 
+  /* Only this example pairs a chip and title in a single heading. */
+  #named-hypotheses h3 { margin: 0; }
+  :is(#named-hypotheses, #source-lines, #table-short-keys) { overflow-wrap: anywhere; }
+  /* The short keys in this table determine their own measure. */
+  #table-short-keys table { overflow-wrap: normal; word-break: normal; hyphens: manual; }
+  #table-short-keys tr > :first-child { white-space: nowrap; width: 1%; }
+
   /* Page-local, and consumer-owned in any real surface: an operable entry's
      element, row geometry and interaction. The module owns the entry's text only.
      This one keeps a 1px edge at rest, turns it magenta on hover and draws its own
@@ -878,8 +885,8 @@ one passage behind the magenta block rail</pre>
       <p class="doc-body">A framing states what a whole part will argue or ask before its sections do: the
         part's thesis, or the question space it opens. It takes the synthesis's composition unchanged — the
         flat panel, the chip and body-sized text — and differs in place and word: it opens the part, after
-        its introduction, and its chip names the framing. It concludes nothing, and a thesis or question set
-        apart inside the argument stays an authorial callout.</p>
+        its introduction, and its chip names the framing. A claim or question singled out in the reasoning
+        stays an authorial callout. A named hypothesis presented for comparison has its own heading.</p>
       <p class="doc-lede">A part's introduction and its framing read as one opening.</p>
       <section class="surface-separate surface-material-panel surface-attach-free surface-elevation-flush doc-group" id="framing-panel">
         <p class="surface-emphasis-chip surface-emphasis--magenta">thesis</p>
@@ -904,6 +911,68 @@ one passage behind the magenta block rail</pre>
         <p class="surface-emphasis-chip surface-emphasis--magenta">compression</p>
         <p class="doc-body"><strong>A section synthesis is one flat panel: tinted, neutral at its edge, free at its corners, with body-sized text and no rail.</strong></p>
       </section>
+    </section>
+
+    <section class="doc-section" id="named-hypotheses">
+      <h2 class="doc-section-title">Named hypotheses</h2>
+      <p class="doc-body">Give each hypothesis the same flat panel where it first appears. Its chip and name
+        form one heading. The panel holds the full proposition. The reasoning follows outside it.</p>
+      <p class="doc-body">A printed proof looks darker than the previous one. Compare
+        <a class="surface-text-link" href="#hypothesis-a">the paper</a> with
+        <a class="surface-text-link" href="#hypothesis-b">the ink</a> as possible explanations.</p>
+      <section class="surface-separate surface-material-panel surface-attach-free surface-elevation-flush doc-group" id="hypothesis-a" aria-labelledby="hypothesis-a-title">
+        <h3 class="doc-labeled" id="hypothesis-a-title" aria-label="Hypothesis A // The paper"><span class="surface-emphasis-chip surface-emphasis--magenta">Hypothesis A</span><span hidden> // </span><span class="doc-subsection-title">The paper</span></h3>
+        <p class="doc-body"><strong>The new stock is darker, so the image looks darker even with the same amount of ink.</strong></p>
+      </section>
+      <p class="doc-body">Compare the unprinted margins under the same light. Do they differ as much as the printed areas?</p>
+      <section class="surface-separate surface-material-panel surface-attach-free surface-elevation-flush doc-group" id="hypothesis-b" aria-labelledby="hypothesis-b-title">
+        <h3 class="doc-labeled" id="hypothesis-b-title" aria-label="Hypothesis B // The ink"><span class="surface-emphasis-chip surface-emphasis--magenta">Hypothesis B</span><span hidden> // </span><span class="doc-subsection-title">The ink</span></h3>
+        <p class="doc-body"><strong>The press laid down more ink on the second proof.</strong></p>
+      </section>
+      <p class="doc-body">Print both settings on the same stock to compare the ink alone.</p>
+    </section>
+
+    <section class="doc-section" id="source-lines">
+      <h2 class="doc-section-title">Trailing source lines</h2>
+      <p class="doc-body">Keep a source line closer to the passage it supports than to the next heading.
+        Check the gap below the last line when the references wrap.</p>
+      <section class="doc-section">
+        <h3 class="doc-subsection-title">A quotation</h3>
+        <div class="doc-labeled">
+          <p class="doc-body">A violet rail marks the speaker’s words. A quoted block keeps the same outer rail.</p>
+          <p class="doc-meta"><a class="surface-text-link" href="#passage-quote">The studio brief and its attribution</a> · <a class="surface-text-link" href="#passage-quoted-code">A code excerpt inside a quotation</a></p>
+        </div>
+      </section>
+      <section class="doc-section">
+        <h3 class="doc-subsection-title">An authorial callout</h3>
+        <div class="doc-labeled">
+          <p class="doc-body">A magenta rail sets apart a claim the author makes in the course of the argument.</p>
+          <p class="doc-meta"><a class="surface-text-link" href="#passage-callout">The author’s claim</a></p>
+        </div>
+      </section>
+      <section class="doc-section">
+        <h3 class="doc-subsection-title">Choosing the rail</h3>
+        <p class="doc-body">Whose words does the reader see?</p>
+      </section>
+      <details class="surface-disclosure surface-material-panel surface-attach-free surface-elevation-flush">
+        <summary><span class="surface-disclosure-label">Several paragraphs with one source line</span><span class="surface-disclosure-indicator" aria-hidden="true">&#9660;</span></summary>
+        <div class="surface-disclosure-body doc-section">
+          <section class="doc-section">
+            <h3 class="doc-subsection-title">A passage in two parts</h3>
+            <div class="doc-labeled">
+              <div class="doc-prose">
+                <p class="doc-body">A lead-in can introduce a block of code. One rail groups the sentence and the block.</p>
+                <p class="doc-body">The outer rail carries the color of the passage. The code retains its own type.</p>
+              </div>
+              <p class="doc-meta"><a class="surface-text-link" href="#passage-emphasis">A callout introducing a block</a> · <a class="surface-text-link" href="#passage-quoted-code">A block quoted from another author</a></p>
+            </div>
+          </section>
+          <section class="doc-section">
+            <h3 class="doc-subsection-title">A change of speaker</h3>
+            <p class="doc-body">End the quotation before the author resumes the argument.</p>
+          </section>
+        </div>
+      </details>
     </section>
 
     <!-- TABLE OF CONTENTS — structural navigation. Each entry takes the navigation
@@ -931,6 +1000,9 @@ one passage behind the magenta block rail</pre>
             <li><a class="doc-toc-link surface-text-link" href="#passage">Set-apart passages</a></li>
             <li><a class="doc-toc-link surface-text-link" href="#framing">Section framing</a></li>
             <li><a class="doc-toc-link surface-text-link" href="#synthesis">Section synthesis</a></li>
+            <li><a class="doc-toc-link surface-text-link" href="#named-hypotheses">Named hypotheses</a></li>
+            <li><a class="doc-toc-link surface-text-link" href="#source-lines">Trailing source lines</a></li>
+            <li><a class="doc-toc-link surface-text-link" href="#table-short-keys">Short keys in a narrative table</a></li>
           </ul>
         </nav>
       </details>
@@ -983,6 +1055,24 @@ one passage behind the magenta block rail</pre>
                   <td class="doc-body">its navigation panel keeps its own material for navigation composed over another surface: the <code class="doc-code">--surface-glass-2</code> fill with a 14px blur</td></tr>
               <tr><td class="doc-body"><code class="doc-code">patterns/_preview/</code></td><td class="doc-body">generated</td>
                   <td class="doc-body"><code class="doc-code">tools/gen-pattern-previews.mjs</code> writes it from the canonical templates, and <code class="doc-code">--check</code> verifies it</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="doc-labeled" id="table-short-keys">
+        <h3 class="doc-subsection-title" id="short-keys-title">Short keys in a narrative table</h3>
+        <p class="doc-body">Keep each short key intact and let the description wrap. The choice belongs to
+          this table. Longer claims in a first column still need room to wrap.</p>
+        <div class="doc-table-scroll" role="region" aria-labelledby="short-keys-title" tabindex="0">
+          <table class="doc-table">
+            <thead>
+              <tr><th class="doc-label" scope="col">Check</th><th class="doc-label" scope="col">Where to look</th><th class="doc-label" scope="col">What to compare</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="doc-body">Paper</td><td class="doc-body">The unprinted margin</td><td class="doc-body">Compare the two stocks under the same light.</td></tr>
+              <tr><td class="doc-body">Ink</td><td class="doc-body">A solid patch</td><td class="doc-body">Compare the same patch at two press settings on one stock.</td></tr>
+              <tr><td class="doc-body">Registration</td><td class="doc-body">The alignment marks</td><td class="doc-body">Look for a shift between the impressions of two colors.</td></tr>
             </tbody>
           </table>
         </div>
