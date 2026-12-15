@@ -160,7 +160,7 @@ This rule selects which existing render is embedded. It does not suppress, renam
 
 Static diagram artifacts inherit at generation time and freeze for audit. The Tier 1 + Tier 2 tokens, type families, theme bridges, and font files come from the local mirror (`./_dsa-tokens/colors_and_type.css` plus `./_dsa-tokens/fonts/`). `diagrams.css` in this bundle is the diagram-specific compiled style layer and is not a substitute for the upstream tokens. The responsive chrome's trigger grammar comes the same way, from the surface-module mirror (`./_dsa-surface/`). There is no runtime fetch from the design-system-ASK repo and no Google Fonts CDN dependency. Re-sync the local mirrors when upstream tokens, fonts or surface modules change; bump the `source-vN` / `render-vN` stamp in the HTML each time.
 
-Production code, by contrast, may use a live dependency or import model.
+On [maintained surfaces](../../README.md#consumers), pages in this repository can reference the canonical files directly. Independent deployments ship pinned local copies, which the build can prepare. Maintainers re-sync those copies when the upstream contract changes. Neither route loads these files from a CDN or another deployment at runtime.
 
 ## Source-truth boundary
 

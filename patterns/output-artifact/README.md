@@ -158,7 +158,7 @@ A project that needs a distinct aesthetic (e.g. a sub-brand) layers it here as T
 
 Static artifacts inherit at generation time and freeze for audit. The rendered HTML reads the local copies of `colors_and_type.css` and the register modules synced into the artifact bundle (or inlined at seal time), not a live upstream URL. Re-render only when upstream tokens or the consuming template change in a way that affects the rendered surface; record a new SHA each time.
 
-Production code, by contrast, may use a live dependency or import model.
+On [maintained surfaces](../../README.md#consumers), pages in this repository can reference the canonical files directly. Independent deployments ship pinned local copies, which the build can prepare. Maintainers re-sync those copies when the upstream contract changes. Neither route loads these files from a CDN or another deployment at runtime.
 
 ## Source-truth boundary
 
