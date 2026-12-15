@@ -56,8 +56,8 @@ For static artifacts, also:
 - let `colors_and_type.css` handle light/dark: explicit `data-theme="dark"`, explicit `data-theme="light"`, the `.theme-dark` class, and the `prefers-color-scheme` OS preference all resolve correctly without artifact-side overrides
 - follow cardinal rule #1 for type and cardinal rule #3 for color
 
-Static artifacts freeze inheritance at render time; production code may use a live dependency or import model if appropriate.
+Static artifacts freeze inheritance at render time. On maintained surfaces, re-sync pinned local copies when the upstream contract changes. Never load design-system files from a CDN or another deployment at runtime.
 
-If working on production code, inherit the canonical token carrier rather than transcribing its values: use a live import or a pinned vendored copy of `colors_and_type.css`, keeping the `--ask-` namespace intact. Where the host architecture requires semantic aliases, map them through an explicit adapter that resolves to the imported or pinned vendored canonical carrier. A transcription or adapter is not the canonical token source and does not establish ASK-family parity. Read the rules here to become an expert in designing with this brand.
+In this repository, reference the canonical `colors_and_type.css` directly. For an independent deployment, ship a pinned local copy. The build can prepare that copy. Keep the `--ask-` namespace intact. Where the host architecture requires semantic aliases, map them through an explicit adapter that resolves to that stylesheet. A transcription or adapter is not the canonical token source and does not establish ASK-family parity. Read the rules here to become an expert in designing with this brand.
 
 If the user invokes this skill without any other guidance, ask them what they want to build or design, ask some questions, and act as an expert designer who outputs HTML artifacts _or_ production code, depending on the need.
