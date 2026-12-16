@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>design-system-ASK // DS inheritance</title>
+<meta name="description" content="How a glass panel, a compact action and a diagram node inherit their corners and fills.">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="../../colors_and_type.css">
+<link rel="stylesheet" href="../../surface-panel.css">
+<link rel="stylesheet" href="../../surface-action.css">
+<link rel="stylesheet" href="../../surface-document.css">
+<link rel="stylesheet" href="../surface-shell/surface-shell.css">
+<link rel="stylesheet" href="diagram-reader.css">
+<style>
+  .inheritance { max-width: 56ch; }
+  .inheritance figure { margin: 0; }
+  .inheritance h2 { text-wrap: balance; }
+  .inheritance figure > svg { align-self: center; max-width: 18rem; }
+
+  /* The examples depict the actual roles. Only the surrounding panel is raised. */
+  .diagram-reader rect:is(.node-box, .node-hit).sample-panel {
+    rx: var(--radius-lg);
+    ry: var(--radius-lg);
+  }
+  .diagram-reader rect.sample-panel:not(.node-hit) {
+    fill: var(--surface-glass);
+    stroke: var(--line-1);
+  }
+  /* In SVG the two axes clamp separately. Bound both by half the sample's
+     52-unit height so the ends remain circular at every width. */
+  .diagram-reader rect:is(.node-box, .node-hit).sample-action {
+    rx: min(var(--radius-pill), 26px);
+    ry: min(var(--radius-pill), 26px);
+  }
+</style>
+</head>
+<body>
+<div class="surface">
+  <header class="surface-head">
+    <div class="surface-head-main">
+      <a class="surface-mark" href="../../index.html" aria-label="design-system-ASK home">
+        <img class="surface-mark-light" src="../../assets/logo-ASK-white.png" alt="" aria-hidden="true" width="2160" height="974">
+        <img class="surface-mark-dark" src="../../assets/logo-ASK-lavender-ASK.png" alt="" aria-hidden="true" width="2160" height="974">
+      </a>
+      <nav class="surface-breadcrumb" aria-label="Breadcrumb">
+        <h1 class="surface-title"><a class="org" href="https://a-s-k.studio/">ASK</a> <span class="sep" aria-hidden="true">//</span> <a href="https://a-s-k.studio/apex-solar-kiss">apex solar kiss</a> <span class="sep" aria-hidden="true">//</span> <a href="../../index.html">design-system-ASK</a> <span class="sep" aria-hidden="true">//</span> <a href="../index.html">pattern previews</a> <span class="sep" aria-hidden="true">//</span> <span class="page" aria-current="page">DS inheritance</span></h1>
+      </nav>
+    </div>
+  </header>
+  <hr class="surface-rule">
+
+  <main class="surface-payload">
+    <article class="doc-flow inheritance" aria-labelledby="article-title">
+      <div class="doc-titled">
+        <h2 class="doc-title" id="article-title">Where the corners come from</h2>
+        <p class="doc-body" id="corner-summary">A panel has large corners. A compact action curves into a pill. A diagram node has medium corners. All three inherit their radii from the same design system.</p>
+      </div>
+
+      <figure class="surface-panel diagram-reader" data-diagram="inheritance" id="corners"
+              aria-labelledby="corner-title" aria-describedby="corner-summary">
+        <figcaption>
+          <span class="surface-panel-title" id="corner-title">Three radii</span>
+        </figcaption>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 208" role="group"
+             aria-label="Corner choices" aria-describedby="corner-summary" text-anchor="middle">
+          <path class="edge" d="M118 104 H158 M158 32 H138 V176 H158"/>
+          <rect class="node-box" x="6" y="78" width="112" height="52"/>
+          <text class="node-label root" x="62" y="104">Foundations</text>
+          <rect class="node-box sample-panel" x="158" y="6" width="156" height="52"/>
+          <text class="node-label root" x="236" y="22">Panel</text>
+          <text class="node-label" x="236" y="42">--radius-lg</text>
+          <rect class="node-box sample-action" x="158" y="78" width="156" height="52"/>
+          <text class="node-label root" x="236" y="94">Compact action</text>
+          <text class="node-label" x="236" y="114">--radius-pill</text>
+          <rect class="node-box" x="158" y="150" width="156" height="52"/>
+          <text class="node-label root" x="236" y="166">Diagram node</text>
+          <text class="node-label" x="236" y="186">--radius-md</text>
+          <g class="hit-layer" fill="transparent">
+            <rect class="node-hit" data-id="foundations" x="6" y="78" width="112" height="52"/>
+            <rect class="node-hit sample-panel" data-id="panel" x="158" y="6" width="156" height="52"/>
+            <rect class="node-hit sample-action" data-id="action" x="158" y="78" width="156" height="52"/>
+            <rect class="node-hit" data-id="node" x="158" y="150" width="156" height="52"/>
+          </g>
+        </svg>
+      </figure>
+
+      <p class="doc-body" id="glass-summary">The button and the node share a glass fill. In dark mode they change tint together, while each keeps its own shape.</p>
+
+      <!-- The second drawing needs only the stylesheet. -->
+      <figure class="surface-panel diagram-reader" id="glass"
+              aria-labelledby="glass-title" aria-describedby="glass-summary">
+        <figcaption>
+          <span class="surface-panel-title" id="glass-title">One fill, two shapes</span>
+        </figcaption>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 122" role="img"
+             aria-label="A compact action and a diagram node share a glass fill" text-anchor="middle">
+          <text class="node-label root" x="160" y="14">--surface-glass-2</text>
+          <path class="edge" d="M160 30 V46 M78 64 V46 H242 V64"/>
+          <rect class="node-box sample-action" x="6" y="64" width="144" height="52"/>
+          <text class="node-label root" x="78" y="90">Compact action</text>
+          <rect class="node-box" x="170" y="64" width="144" height="52"/>
+          <text class="node-label root" x="242" y="90">Diagram node</text>
+        </svg>
+      </figure>
+    </article>
+  </main>
+
+  <footer class="surface-footer">
+    <a class="surface-action surface-action--secondary" href="../index.html">pattern previews</a>
+    <a class="surface-action surface-action--secondary" href="../../preview/styleguide.html">style guide</a>
+  </footer>
+  <template class="surface-nav-source">
+    <ul class="surface-nav-local">
+      <li data-surface-nav-current>
+        <ul>
+          <li><a href="#corners">Three radii</a></li>
+          <li><a href="#glass">One fill, two shapes</a></li>
+        </ul>
+      </li>
+    </ul>
+  </template>
+</div>
+<script src="../surface-shell/surface-shell.js"></script>
+<script src="diagram-reader.js"></script>
+<script>
+  if (window.DiagramReader) {
+    DiagramReader.mountFigures(document.querySelector('.inheritance'), {
+      inheritance: {
+        details: {
+          foundations: ['Foundations', 'A token gives a design choice a name. When a radius changes at its source, every shape using that name follows.'],
+          panel: ['Panel', 'The large radius traces the outside of the glass panel. Its border and shadow hold the drawing, controls and this note together.'],
+          action: ['Compact action', 'Look at Fit. Its rounded ends mark a control. A longer label adds width between the ends and keeps the pill shape.'],
+          node: ['Diagram node', 'Medium corners leave room for text near each edge. The outline that appears when you select this box follows the same curve.']
+        },
+        export: { name: 'ds-inheritance', fonts: '../../fonts-embedded.js' }
+      }
+    });
+  }
+</script>
+</body>
+</html>

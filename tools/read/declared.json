@@ -53,6 +53,7 @@
        {"path": "patterns/diagram-interactive-spine/README.md", "label": "diagram-interactive-spine", "output": "diagram-interactive-spine.html"},
        {"path": "patterns/diagram-interactive-network/README.md", "label": "diagram-interactive-network", "output": "diagram-interactive-network.html"},
        {"path": "patterns/diagram-interactive-radial/README.md", "label": "diagram-interactive-radial", "output": "diagram-interactive-radial.html"},
+       {"path": "patterns/diagram-reader/README.md", "label": "diagram-reader", "output": "diagram-reader.html"},
        {"path": "patterns/_diagram-shared/README.md", "label": "shared diagram support", "output": "diagram-shared.html"},
        {"path": "patterns/output-artifact/README.md", "label": "output-artifact", "output": "output-artifact.html"},
        {"path": "patterns/output-artifact/hard-fail-checklist.md", "label": "output-artifact hard-fail checklist", "output": "output-artifact-hard-fail-checklist.html"},

@@ -1,0 +1,213 @@
+/* Inline diagram reader. Load after surface-panel and surface-action. */
+.diagram-reader {
+  --wire: var(--ask-white);
+  align-items: stretch;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.diagram-reader figcaption, .diagram-reader .reader-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.diagram-reader figcaption { column-gap: var(--space-2); }
+.diagram-reader > svg { display: block; width: 100%; height: auto; }
+.diagram-reader > svg .hit-layer { display: none; }
+.diagram-reader .surface-panel-title { margin-right: auto; }
+:where(.diagram-reader) .reader-tools { justify-content: flex-end; }
+:where(.diagram-reader) .reader-tools .surface-action { flex-shrink: 0; }
+:where(.diagram-reader) .reader-tools [disabled] { cursor: default; opacity: .65; }
+:where(.diagram-reader) .reader-status:empty, :where(.diagram-reader) .reader-detail:empty { display: none; }
+:where(.diagram-reader) .reader-status, :where(.diagram-reader) .reader-detail {
+  font: var(--fw-light) var(--fs-caption)/1.5 var(--font-sans);
+  color: var(--fg-1);
+}
+:where(.diagram-reader) .reader-detail {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line-1);
+}
+:where(.diagram-reader) .reader-detail strong { display: block; margin-bottom: var(--space-1); }
+:where(.diagram-reader) .reader-detail p { margin: var(--space-1) 0 0; }
+:where(.diagram-reader) .reader-detail button { float: right; margin-left: var(--space-3); }
+:where(.diagram-reader) .reader-stage {
+  position: relative;
+  min-height: 0;
+  width: 100%;
+  overflow: auto;
+  display: flex;
+  align-items: safe center;
+  justify-content: safe center;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-inverse) transparent;
+  touch-action: pan-x pan-y pinch-zoom;
+}
+:where(.diagram-reader) .reader-stage:focus-visible { outline: 1px solid var(--ask-emphasis-magenta); }
+:where(.diagram-reader) .reader-stage svg { display: block; flex: none; max-width: none; user-select: none; }
+:where(.diagram-reader) .reader-stage[data-pan] { cursor: grab; }
+:where(.diagram-reader) .reader-stage[data-drag] { cursor: grabbing; }
+:where(.diagram-reader) .reader-stage:not([data-pan]) svg { cursor: zoom-in; }
+:where(.diagram-reader) .reader-stage .node-hit { cursor: pointer; fill: transparent; }
+
+/* Plain secondary glass like a surface-action. Only the outer panel casts a shadow.
+   Preserve cutouts and opt-in semantic paint. */
+/* Content boxes and inspector targets follow the DS default corner.
+   The compact actions in the toolbar keep their own DS pill geometry. */
+.diagram-reader rect.node-box:not(.fn-cut, .fn-jud), .diagram-reader .node-hit {
+  rx: var(--radius-md);
+  ry: var(--radius-md);
+}
+.diagram-reader .node-box:not(.surface-fill, .fn-cut) {
+  fill: var(--surface-glass-2);
+  stroke: var(--line-2);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.diagram-reader .node-box.held:not(.surface-fill) {
+  stroke: var(--wire);
+  stroke-dasharray: 4 3;
+  fill: transparent;
+}
+.diagram-reader .node-hit:is(:focus-visible, :hover), .diagram-reader .node-hit[aria-pressed="true"] {
+  stroke: var(--ask-emphasis-magenta);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+  outline: none;
+}
+.diagram-reader :is(.edge, .edge-loop, .edge-rail, .edge-return, .edge-tap, .converge, .section-rule, .flow-group, .fn-cut) {
+  stroke: var(--wire);
+  stroke-width: 1;
+  fill: none;
+}
+.diagram-reader .flow-group { stroke: var(--line-1); }
+.diagram-reader .edge-arrowhead { fill: var(--wire); }
+.diagram-reader .edge-loop { stroke-dasharray: 2 5; }
+.diagram-reader .edge-tap { stroke-dasharray: 2 2.5; }
+.diagram-reader .edge-return { stroke-dasharray: 1 4; stroke-linecap: round; }
+.diagram-reader text {
+  font-family: var(--font-mono);
+  font-weight: var(--fw-light);
+  font-size: 13px;
+  dominant-baseline: middle;
+}
+.diagram-reader text:not(.surface-fill-ink) { fill: var(--fg-1); }
+.diagram-reader .node-label.root { font-weight: 450; font-size: 14px; }
+.diagram-reader .node-note { font-size: 10px; font-weight: 380; }
+.diagram-reader .flow-tag, .diagram-reader .section-tag, .diagram-reader .node-label.section {
+  font-size: 10px;
+  font-weight: 450;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+.diagram-reader .flow-railband { fill: none; stroke: none; }
+
+/* Keep the key in normal reading order, outside the zoom and pan viewport. */
+:where(.diagram-reader) .reader-key {
+  font: var(--fw-light) var(--fs-caption)/var(--lh-body) var(--font-sans);
+  color: var(--fg-1);
+  border-top: 1px solid var(--line-1);
+  container-type: inline-size;
+}
+:where(.diagram-reader) .reader-key > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+}
+:where(.diagram-reader) .reader-key > div + div {
+  margin-top: var(--space-4);
+  border-top: 1px dotted var(--line-inverse);
+}
+:where(.diagram-reader) .reader-key span {
+  font-weight: var(--fw-regular);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+:where(.diagram-reader) .reader-key dl {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  display: grid;
+  margin: 0;
+  gap: var(--space-3) var(--space-5);
+}
+:where(.diagram-reader) .reader-key dt {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-mono);
+  font-weight: var(--fw-regular);
+}
+:where(.diagram-reader) .reader-key i {
+  display: block;
+  flex: none;
+  width: var(--space-5);
+  height: var(--space-3);
+  border-width: 1px;
+  border-style: solid;
+  border-radius: var(--radius-xs);
+  box-sizing: border-box;
+}
+:where(.diagram-reader) .reader-key i:not(.surface-fill) {
+  background: var(--surface-glass-2);
+  border-color: var(--line-2);
+}
+:where(.diagram-reader) .reader-key dd { margin: var(--space-1) 0 0 var(--space-6); }
+@container (min-width: 660px) {
+  :where(.diagram-reader) .reader-key dl { grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr)); }
+  :where(.diagram-reader) .reader-key > div dl > div:only-child { display: flex; gap: var(--space-4); }
+  :where(.diagram-reader) .reader-key > div dl > div:only-child dd { margin: 0; }
+}
+@container (min-width: 920px) {
+  :where(.diagram-reader) .reader-key > div { grid-template-columns: 10rem 1fr; }
+}
+.reader-dialog[data-diagram-dialog] .reader-key {
+  flex: none;
+  max-height: 40dvh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.reader-dialog[data-diagram-dialog] {
+  border: 0;
+  padding: 0;
+  background: var(--bg-gradient);
+  color: var(--fg-1);
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+}
+.reader-dialog[data-diagram-dialog] .diagram-reader {
+  max-width: none;
+  box-sizing: border-box;
+  height: 100%;
+  overflow: auto;
+  width: 100%;
+  border-radius: 0;
+  border: 0;
+  margin: 0;
+  padding: max(var(--space-4),env(safe-area-inset-top)) var(--space-4) max(var(--space-4),env(safe-area-inset-bottom));
+}
+.reader-dialog[data-diagram-dialog] .reader-stage { flex: 1; min-height: min(20dvh, 80px); }
+.reader-dialog[data-diagram-dialog] .reader-detail { flex: 0 0 min(22dvh, 155px); overflow: auto; }
+html:has(.reader-dialog[data-diagram-dialog][open]) { overflow: hidden; }
+.theme-dark .diagram-reader, .diagram-reader.theme-dark, :root[data-theme="dark"] .diagram-reader { --wire: var(--ask-lavender-ask); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .diagram-reader { --wire: var(--ask-lavender-ask); }
+}
+@media (max-width: 820px) {
+  .diagram-reader { padding: var(--space-4); gap: var(--space-3); }
+  .diagram-reader .surface-panel-title { width: 100%; }
+  :where(.diagram-reader) .reader-tools { justify-content: flex-start; }
+  .diagram-reader figcaption { align-items: flex-start; }
+}
+@media (max-width: 350px) {
+  .diagram-reader .reader-long { display: none; }
+  .diagram-reader .reader-tools { gap: var(--space-1); }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .reader-dialog[data-diagram-dialog] .diagram-reader { gap: var(--space-2); padding: var(--space-2); }
+  .reader-dialog[data-diagram-dialog] .surface-panel-title { width: auto; }
+}
