@@ -76,6 +76,7 @@ const SHELLS = [
     localDirs: ['reference/'] },
   { src: 'diagram-interactive-radial/diagram-interactive-radial.rm-exp-016-coverage.html', dir: 'diagram-interactive-radial', out: 'diagram-interactive-radial.rm-exp-016-coverage.html',
     localDirs: ['reference/'] },
+  { src: 'diagram-reader/diagram-reader.html',                      dir: 'diagram-reader',              out: 'diagram-reader.html' },
   // The output artifact is a document-register consumer: it loads the register's four root modules,
   // and the two profile modules an assessed comparison needs, by bare filename, as a consumer vendors
   // them beside its template, so they are declared in rootRefs rather than routed through
@@ -348,6 +349,7 @@ const HOST_SPECS = {
   'diagram-interactive-radial.review.html':  { stage: 'viewport', why: FIXED_APP, note: 'Vellmark parks // works plan, the synthetic composition under Review State' },
   'diagram-interactive-radial.rm-exp-016-nesting.html': { stage: 'viewport', why: FIXED_APP, note: 'RM-EXP-016 // observed nesting, RightMinds Maxwell example data under CC BY 4.0' },
   'diagram-interactive-radial.rm-exp-016-coverage.html': { stage: 'viewport', why: FIXED_APP, note: 'RM-EXP-016 // role classification coverage, the same RightMinds Maxwell example data under Criterion Assessment' },
+  'diagram-reader.html':                     { stage: 'viewport', why: 'an article with its own shell, navigation and dialog for expanded drawings', note: 'DS inheritance', dialog: true },
   'output-artifact.html':                    { stage: 'flow', why: 'a sealed-use document scaffold with its own root theme rules, main landmark and h1' },
   'message-archive-default-ASK.html':        { stage: 'viewport', why: 'a document whose sticky search bar and day headings scroll inside its own window' },
   'surface-shell.html':                      { stage: 'viewport', why: SHELL_SPECIMEN },
@@ -415,7 +417,23 @@ const HOST_STYLE = `<style>
 // A file:// frame is not readable from its host: there a flow stage keeps its starting height and
 // scrolls inside, so the specimen scrolls to its own fragment, and a link inside the specimen opens in
 // the frame; the standalone action opens the specimen alone.
-const HOST_SCRIPT = `<script>
+// A dialog inside a viewport frame is bounded by that frame. Keep its toolbar
+// clear of the gallery’s fixed desktop mark, then restore the article position.
+const REVEAL_DIALOG = `
+    var previousY = null;
+    d.addEventListener('toggle', function (event) {
+      if (!event.target.matches('dialog')) return;
+      if (event.target.open && previousY === null) {
+        previousY = window.scrollY;
+        clear();
+        frame.scrollIntoView({ block: 'start', behavior: 'instant' });
+      } else if (!event.target.open && previousY !== null) {
+        window.scrollTo({ top: previousY, behavior: 'instant' });
+        previousY = null;
+      }
+    }, true);`;
+
+const hostScript = h => `<script>
 (function () {
   var frame = document.currentScript.previousElementSibling;
   var base = frame.getAttribute('data-pv-src');
@@ -522,7 +540,7 @@ const HOST_SCRIPT = `<script>
       if (h0) try { w.location.replace(base + location.search + h0); } catch (e) {}
       return;
     }
-    leaveWhole(d);
+    leaveWhole(d);${h.dialog ? REVEAL_DIALOG : ''}
     if (!flow) return;
     ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (t) { d.addEventListener(t, touch, { capture: true, passive: true }); });
     if (keep && anchor(d, w.location.hash)) {
@@ -623,7 +641,7 @@ ${HOST_STYLE}
     <figure class="pv-stage">
       <figcaption class="caption">specimen</figcaption>
       <iframe class="pv-frame" data-pv-src="${specimen}" data-pv-stage="${h.stage}" title="${name} specimen"></iframe>
-${HOST_SCRIPT}
+${hostScript(h)}
       <noscript><p class="caption">the frame needs JavaScript // open the standalone specimen above</p></noscript>
     </figure>
   </main>
