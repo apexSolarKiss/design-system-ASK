@@ -1228,16 +1228,17 @@ viewport is describing a **different composition**, not a shell parameter. It
 owns that composition outside this generic shell rather than redefining the
 slot — the way a front-door homepage owns its own hero.
 
-**Live same-repo surfaces** reference the canonical file directly.
-design-system-ASK's own root, style guide, pattern gallery page and five root
-keys consume the shell this way: no copied bundle, no pin, resolving the
-canonical owner file at repo `HEAD`. When the shell contract changes, verify
-their rendering, landmarks, interaction, and behavior. They are hand-maintained
-pages, and they are not regenerated merely because the stylesheet they
-reference changed. The pattern-preview hosts under `patterns/view/` consume it
-the same way, but they are generated: their chrome is authored in the owner
-generator, so a shell contract change is made there, regenerated, checked and
-verified.
+**Live same-repo surfaces** load the canonical shell files directly at repo `HEAD`
+without a copy or pin. When the shell contract changes, verify rendering,
+landmarks, interaction and behavior on the home page, the style guide, the
+pattern gallery and every root key in the
+[first-party consumer list](../../CONSUMERS.md#first-party-consumers),
+including [Criterion Assessment](../../criterion-assessment.html).
+These hand-maintained pages need no regeneration for a stylesheet change.
+
+The pattern-preview hosts under `patterns/view/` also load the shell directly.
+Their generator supplies the chrome. When the shell contract changes, update
+the generator, regenerate the hosts, run `--check` and verify the result visually.
 
 **The generated owner previews are a distinct artifact.**
 `patterns/_preview/surface-shell.html` and its expanded-identity variant
