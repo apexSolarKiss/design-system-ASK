@@ -44,7 +44,8 @@
         wide panel to the wide Fit; on a desktop page narrowed, a centered node kept in view and a
         framed group framed again; and the chrome and the inspector settling in one step where they
         meet
-     Q  facets and search: the index; ranking and ties; what a result opens; OR within and AND
+     Q  facets and search: the index; ranking and ties; optional quote folding before the result limit;
+        what a result opens; OR within and AND
         across facets, counts, census and readout; relations; refit, and none for an empty result;
         a filter clearing a hidden selection but not a record; the Escape order; the drawer's
         bound, edge and refit; exclusivity on a compact canvas; the result keyboard; no match; is-out;
@@ -511,6 +512,43 @@ window.C = (function () {
     const r1 = S(idx, 'alpha', 40).map((e) => e.key), r2 = S(idx, 'x-al', 40, /^x-/).map((e) => e.key), r3 = S(idx, 'x-al', 40).map((e) => e.key);
     const r4 = S(idx, 'Álpha', 40).map((e) => e.key);
     return { ok: J(r1) === J(['alpha', 'b', 'a', 'c', 'd', 'e']) && J(r2) === J(['x-alp']) && J(r3) === J([]) && J(r4) === J(r1), d: { r1, r2, r3, r4 } }; };
+  C.quoteRank = () => {
+    const many = Array.from({ length: 52 }, (_, i) => ({ id: 'r' + (100 + i), label: i % 2 ? "A's" : 'A’s' }));
+    const data = { ...FX.DATA.specimen(), edges: [], nodes: [
+      { id: 'prefix', label: '"free will" today', kind: 'lawn', state: 'partial' },
+      { id: 'group', label: '‘open’', container: true }
+    ], records: [
+      { id: 'exact', label: '“free will”' }, { id: 'hint', label: 'Other' },
+      { id: "ref'a", label: 'One' }, { id: 'ref’a', label: 'Two' }, ...many
+    ] };
+    const before = J(data), keys = (rows) => rows.map((e) => e.key);
+    // Aliases alone match all 52 by text, but a literal label match outranks that fallback.
+    const mount = (options) => fresh(data, { modules: ['facets'], adapter: { facets: { declared: [], search: {
+      prefix: /^ref/, text: (e) => e.key === 'hint' ? '“free will”' : /^r\d/.test(e.key) ? "'s ’s" : '', ...options
+    } } } }).service('facets');
+    let refused = false;
+    try { mount({ foldQuotes: 'true' }); } catch (e) { refused = e.code === 'HOOK_MISSING' && /foldQuotes must be a boolean/.test(e.message); }
+    const literals = [{}, { foldQuotes: false }].every((opts) => {
+      const f = mount(opts);
+      return J(keys(f.search('"free will"'))) === J(['prefix']) && J(keys(f.search('“free will”'))) === J(['exact', 'hint']);
+    });
+    const all = mount({ foldQuotes: true, limit: 60 }).search("'s");
+    const f = mount({ foldQuotes: true });
+    f.open(true);
+    const fails = [];
+    const expect = (query, want) => {
+      const rows = f.search(query), shown = f.query(query);
+      if (J(keys(rows)) !== J(want) || J(shown) !== J(rows) || st().facets.query !== query ||
+          J(qa('#D .radial-drawer-rl').map((el) => el.textContent)) !== J(rows.map((e) => e.label))) fails.push(query);
+    };
+    for (const query of ['"free will"', '“free will”', '“free will"', '"free will”']) expect(query, ['exact', 'prefix', 'hint']);
+    for (const query of ["'open'", '‘open’', "‘open'"]) expect(query, ['group']);
+    for (const query of ["'s", '’s']) expect(query, many.slice(0, 40).map((r) => r.id));
+    for (const id of ["ref'a", 'ref’a']) { expect(id, [id]); expect(id.slice(0, -1), [id]); }
+    const original = J(data) === before && f.search('"free will"')[0]?.label === '“free will”';
+    return { ok: refused && literals && original && !fails.length && J(keys(all)) === J(many.map((r) => r.id)),
+             d: { refused, literals, original, fails, total: all.length } };
+  };
   C.activate = async () => { const m = fresh(); const f = m.service('facets'), fits = []; m.on('fit', (e) => fits.push(e.cause));
     f.open(true); f.query('OFFICE-N'); f.activate(0); await frames(); const a = st().inspector;
     const c = m.layout.nodes.find((n) => n.kind === 'container' && n.depth === 1);
@@ -3036,6 +3074,7 @@ async function run() {
     console.log('# Q  facets and search');
     await W('Q1 the index holds every placed container and item and every record', 'index');
     await W('Q2 ranking: exact identifier, identifier prefix only where declared, name, prefix, word, substring, search text; ties by kind, length, identifier; marks folded', 'rank');
+    await W('Q19 optional quote folding ranks names and search text before the limit, preserving identifiers, queries and labels', 'quoteRank');
     await W('Q3 a result opens a record, frames and selects a container, or selects and centers an item', 'activate');
     await W('Q4 OR within a facet, AND across facets; counts over the whole data; census, readout and trigger state', 'counts');
     await W('Q5 a relations facet draws only its member relations; a never-drawn value is locked', 'relationFacet');
@@ -3378,6 +3417,9 @@ async function run() {
 
     console.log('# X  controls: a planted fault fails the check written for it');
     const plants = [
+      ['X127 leaving labels literal fails Q19 on both apostrophe queries even with all 52 records indexed by both forms',
+       'diagrams-radial-facets.js', 'e.nlabel = searchText(e.label);', 'e.nlabel = norm(e.label);', 'quoteRank', {},
+       (r) => r.d.total === 52 && r.d.fails.includes("'s") && r.d.fails.includes('’s')],
       ['X1 OR within a facet planted as AND fails Q4', 'diagrams-radial-facets.js', 'return vs.some(function (v) { return f.chosen.has(v); });',
        'return Array.from(f.chosen).every(function (v) { return vs.indexOf(v) >= 0; });', 'counts', {}],
       ['X2 the record view\'s Escape layer planted below the selection\'s fails U6', 'diagrams-radial-inspector.js', "name: 'record', priority: 11", "name: 'record', priority: 9", 'escapeOrder', {}],

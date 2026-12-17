@@ -195,11 +195,14 @@ facets     { declared: [facet], search, name?, title?, close?, note?, reset?, fa
 facet      { id, title, family: items | relations, value(x) -> value | [values] | undefined, label?(value), note?,
              order?: 'count' | 'value' | [values] | comparator, swatch?, locked?: [values] }
              x is the declared node (items) or the assembled relation { key, from, to, plane, directed, id?, type?, note? }
-search     { label?, placeholder?, text?(entry) -> string, prefix?: RegExp, tag?(entry), sub?(entry), limit? (40), labelMax? (88) }
+search     { label?, placeholder?, text?(entry) -> string, prefix?: RegExp, tag?(entry), sub?(entry),
+             limit? (40), labelMax? (88), foldQuotes?: boolean (false) }
              entry is { type: item | container | record, key, label, node (the declared object), depth?, count? }
 ```
 
 **Search** covers every placed container, every placed item and every record. A query is normalized (lower case, compatibility decomposition, combining marks removed) and ranked: the exact identifier; an identifier prefix, for identifiers `prefix` names; the exact name; a name prefix; a word in the name; anywhere in the name; anywhere in the adapter's search `text`. Ties go to items, then containers by depth, then records; then the shorter name; then the identifier. Choosing a result opens a record's view (with the inspector module; without it, the record's name is announced), frames and selects a container, or selects and centers an item; a node a filter hides resets the filter first, and a node still hidden moves nothing. The input is a combobox: Down to the first result, Up from it back to the input, Enter chooses the first.
+
+**Quotation marks.** Set `adapter.facets.search.foldQuotes` to `true` to match `‘` and `’` as `'`, and `“` and `”` as `"`. The drawer and the facets service’s `search` and `query` methods apply this to the query, indexed names and adapter search text before ranking and limiting results. The input, source data and displayed names keep their punctuation. Exact identifier and identifier prefix matches always distinguish these marks. With the option omitted or `false`, name and text matches distinguish them too.
 
 **Facets** are the adapter's dimensions over one of two families: `items` (which items are members) or `relations` (which relations between members are drawn). Values are OR'd within a facet and AND'd across facets; a facet with nothing chosen is inactive. Every option shows its count over the whole data; a `locked` value is listed and cannot be chosen; a note's `{present}` and `{total}` are the items that carry the facet and all items.
 

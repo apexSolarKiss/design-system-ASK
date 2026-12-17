@@ -1841,6 +1841,12 @@ Q  facets and search: the index, ranking and ties, what a result opens, OR withi
    by a real press, then a real press on the drawer's reset, clearing every option and the
    membership, the census back to 220 of 220 places, the readout empty and "filters reset, 220"
    said, on a wide canvas and, by touch, on a phone at 390x844
+   Q19 checks optional quote folding in search and in the drawer. Straight, curly and mixed queries
+   give the same order for names and search text, including the first 40 of 52 possessives. The
+   source, displayed labels and input stay intact. Identifier and prefix matches remain distinct.
+   The default and explicit false keep literal matches. A nonboolean option fails at mount.
+   X127 leaves the indexed labels literal. Both apostrophe queries fail Q19 at the limit even
+   though the adapter indexes both forms in every one of those 52 records.
 W  export with the whole stack in use, a plate with a record context held equal to the neutral
    one, and the reference plates
 H  theme: the cycle, one owner per document, teardown
