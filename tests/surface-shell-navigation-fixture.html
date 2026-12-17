@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>design-system-ASK // deep navigation regression fixture</title>
+<!-- Serve from the repo root and load at 320 × 568 CSS pixels. The panel opens,
+     checks its rows and closes. Reopen it with the mark for visual inspection.
+     Negative control: remove overflow-wrap from .surface-nav-row and reload. -->
+<link rel="stylesheet" href="../colors_and_type.css">
+<link rel="stylesheet" href="../surface-action.css">
+<link rel="stylesheet" href="../patterns/surface-shell/surface-shell.css">
+</head>
+<body>
+<div class="surface">
+  <header class="surface-head">
+    <div class="surface-head-main">
+      <a class="surface-mark" href="../" aria-label="Home">
+        <svg viewBox="0 0 116 40" aria-hidden="true"><rect width="116" height="40" fill="currentColor"/></svg>
+      </a>
+      <nav class="surface-breadcrumb" aria-label="Breadcrumb">
+        <h1 class="surface-title">
+          <a class="org" href="../">Home</a> <span class="sep" aria-hidden="true">//</span>
+          <a href="../patterns/">Patterns</a> <span class="sep" aria-hidden="true">//</span>
+          <span>Navigation</span> <span class="sep" aria-hidden="true">//</span>
+          <span class="page" aria-current="page">Guide</span>
+        </h1>
+      </nav>
+    </div>
+  </header>
+  <hr class="surface-rule">
+  <main class="surface-payload">
+    <p id="overall">Load at 320 × 568 CSS pixels.</p>
+    <h2 id="start">Start</h2>
+    <h2 id="levels">Levels</h2>
+    <h2 id="measure">Measurements</h2>
+    <h2 id="controls">Controls</h2>
+    <h2 id="links">Links</h2>
+    <h2 id="scroll">Scrolling</h2>
+    <h2 id="end">End</h2>
+  </main>
+  <footer class="surface-footer">
+    <a class="surface-action surface-action--secondary" href="../preview/styleguide.html">Style guide</a>
+  </footer>
+</div>
+<template class="surface-nav-source">
+  <ul class="surface-nav-local">
+    <li data-surface-nav-current>
+      <ul>
+        <li><a href="#start">Start</a></li>
+        <li><a href="#levels">Levels</a></li>
+        <li><a href="#measure">Measurements</a></li>
+        <li><a href="#controls">Controls</a></li>
+        <li><a href="#links">Links</a></li>
+        <li><a href="#scroll">Scrolling</a></li>
+        <li><a href="#end">End</a></li>
+      </ul>
+    </li>
+    <li><a href="../patterns/view/surface-shell.html">Example</a></li>
+  </ul>
+  <p class="surface-nav-utilities">
+    <a class="surface-action surface-action--secondary" href="../preview/styleguide.html">Style guide</a>
+  </p>
+</template>
+<script src="../patterns/surface-shell/surface-shell.js"></script>
+<script>
+window.addEventListener('load', async () => {
+  if (innerWidth !== 320 || innerHeight !== 568) return;
+  const result = document.getElementById('overall');
+  const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
+  const center = box => box.left + box.width / 2;
+  const failures = [];
+  try {
+    await document.fonts.ready;
+    document.querySelector('button.surface-mark:enabled').click();
+    const panel = document.querySelector('dialog.surface-nav-panel[open]');
+    await frame();
+    await frame();
+    await Promise.all(panel.getAnimations().map(animation => animation.finished));
+    await document.fonts.ready;
+
+    const inner = panel.querySelector('.surface-nav-panel-inner');
+    const head = panel.querySelector('.surface-nav-head');
+    const tree = panel.querySelector('.surface-nav-tree');
+    const handle = panel.querySelector('.surface-nav-handle').getBoundingClientRect();
+    const deep = tree.querySelectorAll('ol ol ol ol [aria-current="page"] + ol > li > a');
+    if (deep.length !== 7) failures.push('four levels below the root');
+    if (head.scrollWidth > head.clientWidth || tree.scrollWidth > head.clientWidth ||
+        inner.scrollWidth > inner.clientWidth) failures.push('horizontal overflow');
+    if (!handle.width || Math.abs(center(handle) - center(panel.getBoundingClientRect())) > 0.5)
+      failures.push('handle off center');
+    const word = document.createRange();
+    word.selectNodeContents(tree.querySelector('[href="#measure"]'));
+    if (word.getClientRects().length < 2) failures.push('long word did not wrap');
+
+    // Scroll to each target and hit-test it, including the sibling, Close and utility.
+    if (!tree.querySelector('a[href="../patterns/view/surface-shell.html"]') ||
+        !panel.querySelector('.surface-nav-utilities a[href]')) failures.push('missing sibling or utility');
+    for (const target of panel.querySelectorAll('a[href], button')) {
+      target.scrollIntoView({block: 'center', inline: 'nearest'});
+      const box = target.getBoundingClientRect();
+      if (!target.contains(document.elementFromPoint(center(box), box.top + box.height / 2)))
+        failures.push('unreachable ' + target.textContent);
+    }
+    if (!inner.scrollTop) failures.push('panel did not scroll');
+    result.textContent = failures.length ? 'FAIL // ' + failures.join(', ') : 'PASS';
+  } catch (error) {
+    result.textContent = 'FAIL // ' + error.message;
+  } finally {
+    document.querySelector('dialog[open] .surface-nav-close')?.click();
+  }
+});
+</script>
+</body>
+</html>
