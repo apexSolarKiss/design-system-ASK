@@ -16,9 +16,10 @@ GitHub stays the source of record. Every reading page links its file on GitHub a
 
 ## The front doors
 
-Three authored pages are composed on their way into the site, and no other authored file changes.
+The build composes four authored pages.
 
 - **[`patterns/index.html`](../../patterns/index.html)** links each pattern's README and each semantic primitive's Markdown. Opened from a clone it opens those raw files; in the composed site each of those links opens the file's reading page. A query or `#fragment` on the link is kept.
+- **[`three-functions.html`](../../three-functions.html)** links to the consumer registry, the Three Functions contract and the repository README. A clone opens the Markdown files. The published page opens the corresponding reading pages and keeps each section link.
 - **[`index.html`](../../index.html)** gains a documents route, and documents joins its footer and its navigation panel. Each entrance sits in a `<template data-read-build>` element, whose content is inert, so a clone shows no dead link; the build removes the template tags, each with its line where it stands alone on one, so the entrances render.
 - **`patterns/index.html`** and **[`preview/styleguide.html`](../../preview/styleguide.html)** gain the same documents entrance in their footers and navigation panels, in the same build-only elements.
 
@@ -111,7 +112,7 @@ Only then does the staging tree become `--out`.
 - `redirects` and `held` — what is not rendered, each with its target or reason;
 - `source_views` // empty: no front door links a source file;
 - `site_exclude` // what the repository root holds that is not site: `vercel.json`, and `_site/`, where the build writes;
-- `front_doors` // the authored pages the build composes: `index.html`, `patterns/index.html` and `preview/styleguide.html`;
+- `front_doors` // the authored pages the build composes: `index.html`, `patterns/index.html`, `preview/styleguide.html` and `three-functions.html`;
 - `link_preview` // the site's public origin and name, and its social image, a site path, with that image's alt text. Every generated page's head names its canonical address on that origin, a directory's `index.html` by its directory, and carries Open Graph and Twitter large-image card metadata for the image, with the page's own title and description. The build reads the image's type and dimensions from the PNG itself. An optional `addresses` object maps a front door to the public address a deployment rewrite serves it at: here `preview/styleguide.html` at `styleguide/`. Each authored front door carries the same set in its own head, which the build checks;
 - `home_page` // the authored `index.html`, which the build serves as the home page;
 - `passages` // the role of each blockquote: the README's foundation statement and each status or provenance note are callouts;
