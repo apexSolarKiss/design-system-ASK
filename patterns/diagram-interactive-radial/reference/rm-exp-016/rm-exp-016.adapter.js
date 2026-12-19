@@ -101,7 +101,7 @@
     };
 
     var plate = function (c) {
-      var lines = [c.items + ' artifacts · ' + (c.containers[3] || 0) + ' hosts · ' + (c.relations.observed || 0) + ' observed nestings drawn · ' + (c.relations.registry || 0) + ' registry readings listed, not drawn', CREDIT + ' // ' + LICENSE, MODIFIED];
+      var lines = [c.items + ' artifacts · ' + (c.containers[3] || 0) + ' hosts · ' + (c.relations.observed || 0) + ' observed nestings drawn · ' + (c.relations.registry || 0) + ' registry readings listed, not drawn', CREDIT + ' // rightminds.ai // ' + LICENSE, MODIFIED];
       if (cov) lines.push(RULE_LINE);
       if (!pub) lines.push('Private review view: source labels, not for publication');
       return lines;
